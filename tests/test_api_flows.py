@@ -193,13 +193,14 @@ def test_tm_api_07_db_lab_demo_endpoints():
     admin_tok = login_token("admin")
     headers = auth_headers(admin_tok)
 
-    # 1. Concurrency test via API
+    # 1. Concurrency test via API (N=5 bots with real SQL Server @@SPID)
     play_date = next_weekday(25).isoformat()
     cc = client.post("/api/demo/concurrency-test", json={
-        "branch_id": 1, "court_id": 7, "play_date": play_date, "slot_id": 26
+        "branch_id": 1, "court_id": 7, "play_date": play_date, "slot_id": 26, "bot_count": 5
     }, headers=headers)
     assert cc.status_code == 200, cc.text
-    assert cc.json()["summary"] == {"winners": 1, "blocked": 1}
+    summary = cc.json()["summary"]
+    assert summary["winners"] == 1 and summary["blocked"] == 4 and summary["unique_spids"] >= 2
 
     # 2. SQLi compare sandbox
     sqli = client.get("/api/demo/sqli-compare", params={"keyword": "' OR 1=1 --"}, headers=headers)

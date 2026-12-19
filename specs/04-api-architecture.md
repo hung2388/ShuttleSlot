@@ -108,9 +108,7 @@ ShuttleSlot/
 │   ├── profile.html                      # [Member C] Profile + Tier Progress + Wallet History
 │   └── about.html                        # [Member C] About + Reviews Showcase
 └── docs/
-    ├── test-cases.md                     # [Member B] Manual Test Cases & Screenshots
-    ├── playbook-member-b.md              # [Lead] Step-by-step guide cho Bạn B
-    └── playbook-member-c.md              # [Lead] Step-by-step guide cho Bạn C
+    └── test-cases.md                     # [Member B] Manual Test Cases & Screenshots
 ```
 
 ---
@@ -158,6 +156,7 @@ ShuttleSlot/
 ### 4.3 Bookings, Recurring & Lookup (`/api/bookings`, `/api/recurring`)
 | Method | Endpoint | Role | Mô tả & SQL Mapping |
 |---|---|---|---|
+| `POST` | `/api/bookings/quote` | Public / Customer | Tính thử giá chi tiết live cho Bước 2 Checkout (Tổng gốc, Giảm thành viên, Kiểm tra & tính Giảm Voucher, Tổng phải trả — không ghi DB) |
 | `POST` | `/api/bookings` | Public / Customer | Đặt 1 hoặc nhiều slot/sân (`EXEC booking.usp_CreateBooking`). Trả `booking_id`, `booking_code`, `invoice`, `hold_expires_at` |
 | `POST` | `/api/bookings/{booking_id}/confirm-payment` | Public / Customer | Xác nhận thanh toán VietQR mô phỏng hoặc Ví (`EXEC booking.usp_ConfirmBookingPayment`) |
 | `GET` | `/api/bookings/lookup?phone=09...` | Public | Guest tra cứu nhanh danh sách đơn & hóa đơn chỉ bằng **Số điện thoại** (`IX_Bookings_GuestPhone`) |

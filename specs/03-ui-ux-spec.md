@@ -15,9 +15,14 @@
   - Secondary Dark: `#0F172A` (Slate Navy)
   - Surface / Background: `#F8FAFC` / `#FFFFFF`
   - Font: `Be Vietnam Pro` (Google Fonts, hỗ trợ dấu tiếng Việt sắc nét) + `JetBrains Mono` cho giờ (`17:30`), giá (`120.000đ`), mã đơn (`SS-20261219-0001`).
-- **Quy tắc chống lỗi UX tối thiểu:**
-  - Không dùng `alert()` / `prompt()` mặc định; dùng Bootstrap Toast góc trên phải + Modal xác nhận cho hành động Hủy/Bảo trì/Xóa mềm.
-  - Phản hồi lỗi API rõ ràng (hiển thị đúng `message` từ SQL Server/FastAPI) và tự động reload lưới sân khi dính lỗi `409 SLOT_ALREADY_BOOKED`.
+- **Quy tắc chống lỗi UX (UX v2 Standard):**
+  - Không dùng `alert()` / `prompt()` / `confirm()` mặc định.
+  - **Hệ thống báo lỗi kép (Inline + Center Error Panel):** Lỗi nhập thiếu form báo đỏ ngay dưới ô input (`is-invalid`); mọi lỗi nghiệp vụ/API (`400`, `403`, `409`, `422` Pydantic array, `500`) hiển thị **Center Error Panel Modal** nổi bật ở chính giữa màn hình kèm danh sách trường lỗi rõ ràng, mã lỗi kỹ thuật thu gọn và nút Đóng / Tải lại lưới.
+  - **Modal xác nhận hủy đơn riêng** trên `my-bookings.html`: Hiển thị chi tiết đơn, số giờ còn lại, mốc chính sách hoàn tiền (`>=24h: 100%`, `6-24h: 50%`, `<6h: 0%`), số tiền dự kiến được hoàn, kênh hoàn tiền và ô lý do hủy.
+  - **Checkout 3 bước rõ ràng** trên `booking.html`: (1) Nhập SĐT + Họ tên + checkbox *"Dùng thông tin tài khoản sẵn có"* khi đã đăng nhập → (2) Xác nhận Sân/Ngày/Giờ + nhập & bấm **Áp dụng Voucher live** (`POST /api/bookings/quote`) hiển thị Tổng gốc − Giảm hạng − Giảm Voucher = Còn phải thanh toán → (3) VietQR 15:00 / Hoàn tất Ví & PayLater.
+  - **Staff POS (`staff.html`) chuẩn thực tế:** Tạo đơn vãng lai chọn bằng **Tên sân + Ngày (mặc định hôm nay) + Lưới slot mini** (tuyệt đối không bắt nhập `CourtID`/`SlotID`); sắp xếp Panel chi tiết đúng thứ tự (1. Header & Check-in → 2. POS Nước/Cầu → 3. Thuê vợt/giày → 4. **Cuối cùng:** Tổng kết + Chọn PT thanh toán + Chốt hóa đơn + **In hóa đơn chuẩn Bill nhiệt POS K80 80mm**).
+  - **Quản trị phân quyền & Bảng giá:** `admin.html` có đầy đủ form Tạo/Đổi Role/Đổi chi nhánh/Khóa-Mở tài khoản `StaffUsers`; `manager.html` có Tab **Nhân sự chi nhánh** (tạo & khóa/mở `Staff` chi nhánh mình) và bảng **Sửa giá trực tiếp** (`PUT /api/manager/pricing`) ngay phía trên phần truy vấn Temporal `AS OF`.
+  - **DB Lab Demo (`admin.html`):** Nâng cấp Concurrency Test cho phép chọn **N = 2..50 bots** cùng tranh 1 slot, hiển thị **`@@SPID` thật của SQL Server** và mốc thời gian mili-giây của từng kết nối.
 
 ---
 

@@ -120,7 +120,44 @@ body {
   padding: 16px;
 }
 
+/* Real-World K80 (80mm) Thermal POS Receipt */
+.k80-receipt {
+  width: 302px;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #000000;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 14px 12px;
+  border: 1px dashed #94a3b8;
+}
+.k80-divider {
+  border-top: 1px dashed #000;
+  margin: 8px 0;
+}
+.k80-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 @media print {
+  body.printing-k80 * {
+    visibility: hidden !important;
+  }
+  body.printing-k80 #k80-receipt-print-area,
+  body.printing-k80 #k80-receipt-print-area * {
+    visibility: visible !important;
+  }
+  body.printing-k80 #k80-receipt-print-area {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 80mm !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 4mm !important;
+  }
   .no-print, nav, .navbar, .btn, .toast-container { display: none !important; }
-  body { background: #fff !important; }
 }

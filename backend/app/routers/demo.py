@@ -25,23 +25,32 @@ class ConcurrencyDemoRequest(BaseModel):
     court_id: int = 1
     play_date: date
     slot_id: int = Field(..., ge=1, le=36)
+    bot_count: int = Field(default=5, ge=2, le=50)
 
 
 @router.post("/concurrency-test")
 def run_concurrency_demo(body: ConcurrencyDemoRequest, user: dict[str, Any] = Depends(require_roles("Admin", "Manager"))):
     """
-    Fires 2 simultaneous SQL Server connections using a Thread Barrier to book the exact same
-    (CourtID, PlayDate, SlotID). Proves UPDLOCK/HOLDLOCK + sp_getapplock + UX_BookingSlots_NoDoubleBook!
+    Fires N (2..50) independent SQL Server connections synced by threading.Barrier(N)
+    to book the exact same (CourtID, PlayDate, SlotID).
+    Reports each bot's REAL SQL Server @@SPID and millisecond timestamps!
     """
+    n = body.bot_count
     slots_json = json.dumps([{"court_id": body.court_id, "play_date": body.play_date.isoformat(), "slot_id": body.slot_id}])
-    barrier = threading.Barrier(2)
+    barrier = threading.Barrier(n)
 
-    def worker(label: str, phone: str) -> dict[str, Any]:
-        t0 = time.perf_counter()
+    def worker(idx: int) -> dict[str, Any]:
+        label = f"Bot #{idx:02d}"
+        phone = f"0908{idx:06d}"
         conn = get_raw_pyodbc_conn(autocommit=True)
+        spid = None
+        hit_ts = None
         try:
             cur = conn.cursor()
-            barrier.wait(timeout=5)
+            spid = cur.execute("SELECT @@SPID").fetchone()[0]
+            barrier.wait(timeout=10)
+            t0 = time.perf_counter()
+            hit_ts = cur.execute("SELECT CONVERT(VARCHAR(23), SYSDATETIME(), 121)").fetchone()[0]
             cur.execute(
                 "EXEC booking.usp_CreateBooking @BranchID=?, @GuestName=?, @GuestPhone=?, @SlotsJson=?",
                 (body.branch_id, label, phone, slots_json),
@@ -49,25 +58,38 @@ def run_concurrency_demo(body: ConcurrencyDemoRequest, user: dict[str, Any] = De
             cols = [c[0] for c in cur.description]
             row = cur.fetchone()
             ms = round((time.perf_counter() - t0) * 1000, 2)
-            return {"worker": label, "status": "SUCCESS", "http_equivalent": 201, "elapsed_ms": ms, "data": row_to_dict(cols, tuple(row))}
+            return {
+                "worker": label, "spid": spid, "hit_timestamp": hit_ts,
+                "status": "SUCCESS", "http_equivalent": 201, "elapsed_ms": ms,
+                "data": row_to_dict(cols, tuple(row)),
+            }
         except pyodbc.Error as exc:
-            ms = round((time.perf_counter() - t0) * 1000, 2)
-            return {"worker": label, "status": "BLOCKED", "http_equivalent": 409, "elapsed_ms": ms, "sql_error": str(exc)[:260]}
+            ms = round((time.perf_counter() - t0) * 1000, 2) if 't0' in locals() else 0.0
+            return {
+                "worker": label, "spid": spid, "hit_timestamp": hit_ts,
+                "status": "BLOCKED", "http_equivalent": 409, "elapsed_ms": ms,
+                "sql_error": str(exc)[:220],
+            }
         finally:
             conn.close()
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        f1 = pool.submit(worker, "Concurrent User A", "0908111111")
-        f2 = pool.submit(worker, "Concurrent User B", "0908222222")
-        results = [f1.result(), f2.result()]
+    with ThreadPoolExecutor(max_workers=n) as pool:
+        futures = [pool.submit(worker, i) for i in range(1, n + 1)]
+        results = [f.result() for f in futures]
 
+    latencies = [r["elapsed_ms"] for r in results]
     return {
-        "target": {"branch_id": body.branch_id, "court_id": body.court_id, "play_date": body.play_date.isoformat(), "slot_id": body.slot_id},
+        "target": {"branch_id": body.branch_id, "court_id": body.court_id, "play_date": body.play_date.isoformat(), "slot_id": body.slot_id, "bot_count": n},
         "summary": {
+            "bot_count": n,
+            "unique_spids": len({r["spid"] for r in results if r["spid"] is not None}),
             "winners": sum(1 for r in results if r["status"] == "SUCCESS"),
             "blocked": sum(1 for r in results if r["status"] == "BLOCKED"),
+            "min_ms": min(latencies) if latencies else 0,
+            "avg_ms": round(sum(latencies) / len(latencies), 2) if latencies else 0,
+            "max_ms": max(latencies) if latencies else 0,
         },
-        "results": results,
+        "results": sorted(results, key=lambda r: (0 if r["status"] == "SUCCESS" else 1, r["elapsed_ms"])),
     }
 
 

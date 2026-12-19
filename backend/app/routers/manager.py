@@ -7,8 +7,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from backend.app.core.errors import raise_from_sql_error
-from backend.app.core.security import require_roles
-from backend.app.db.session import exec_sp_resultsets, execute_write, query_all
+from backend.app.core.security import hash_password, require_roles
+from backend.app.db.session import exec_sp_resultsets, execute_write, query_all, query_one
 
 router = APIRouter(prefix="/api/manager", tags=["Manager Operations & Analytics"])
 
@@ -294,3 +294,57 @@ def create_voucher(body: CreateVoucherRequest, user: dict[str, Any] = Depends(re
         return {"message": "Đã tạo mã Voucher mới."}
     except Exception as exc:
         raise_from_sql_error(exc)
+
+
+class ManagerCreateStaffRequest(BaseModel):
+    username: str = Field(..., min_length=3, max_length=50)
+    password: str = Field(..., min_length=6, max_length=100)
+    full_name: str = Field(..., min_length=2, max_length=100)
+
+
+class ManagerToggleStaffRequest(BaseModel):
+    is_active: bool
+
+
+@router.get("/staff")
+def manager_list_branch_staff(user: dict[str, Any] = Depends(require_roles("Manager"))):
+    """Manager views Staff in their branch (cannot modify Admin/Manager)."""
+    bid = user.get("branch_id")
+    rows = query_all(
+        """
+        SELECT s.StaffID, s.BranchID, b.BranchCode, b.BranchName, s.Username, s.FullName, s.Role, s.IsActive, s.CreatedAt
+        FROM org.StaffUsers AS s
+        LEFT JOIN org.Branches AS b ON b.BranchID = s.BranchID
+        WHERE s.Role = 'Staff' AND (:bid IS NULL OR s.BranchID = :bid)
+        ORDER BY s.StaffID
+        """,
+        {"bid": bid},
+    )
+    return {"branch_id": bid, "staff_users": rows}
+
+
+@router.post("/staff", status_code=201)
+def manager_create_branch_staff(body: ManagerCreateStaffRequest, user: dict[str, Any] = Depends(require_roles("Manager"))):
+    """Manager creates a new Staff account strictly assigned to their own branch."""
+    bid = user.get("branch_id") or 1
+    try:
+        execute_write(
+            """
+            INSERT INTO org.StaffUsers (BranchID, Username, PasswordHash, FullName, Role)
+            VALUES (:bid, :u, :ph, :fn, 'Staff')
+            """,
+            {"bid": bid, "u": body.username.strip(), "ph": hash_password(body.password), "fn": body.full_name.strip()},
+        )
+        return {"message": "Đã tạo tài khoản Lễ tân (Staff) mới cho chi nhánh."}
+    except Exception as exc:
+        raise_from_sql_error(exc)
+
+
+@router.patch("/staff/{staff_id}")
+def manager_toggle_branch_staff(staff_id: int, body: ManagerToggleStaffRequest, user: dict[str, Any] = Depends(require_roles("Manager"))):
+    bid = user.get("branch_id")
+    target = query_one("SELECT StaffID, BranchID, Role FROM org.StaffUsers WHERE StaffID = :id", {"id": staff_id})
+    if not target or target["Role"] != "Staff" or (bid is not None and target["BranchID"] != bid):
+        raise HTTPException(status_code=403, detail={"error_code": "FORBIDDEN", "message": "Manager chỉ được khóa/mở tài khoản Staff thuộc chi nhánh mình quản lý."})
+    execute_write("UPDATE org.StaffUsers SET IsActive = :act WHERE StaffID = :id", {"act": 1 if body.is_active else 0, "id": staff_id})
+    return {"message": "Đã cập nhật trạng thái nhân viên."}

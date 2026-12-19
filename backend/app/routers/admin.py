@@ -96,6 +96,27 @@ def admin_create_staff(body: CreateStaffRequest, user: dict[str, Any] = Depends(
         raise_from_sql_error(exc)
 
 
+class UpdateStaffRequest(BaseModel):
+    role: str | None = Field(default=None, pattern="^(Staff|Manager|Admin)$")
+    branch_id: int | None = None
+    is_active: bool | None = None
+
+
+@router.patch("/staff-users/{staff_id}")
+def admin_update_staff(staff_id: int, body: UpdateStaffRequest, user: dict[str, Any] = Depends(require_roles("Admin"))):
+    try:
+        if body.role is not None:
+            execute_write("UPDATE org.StaffUsers SET Role = :r WHERE StaffID = :id", {"r": body.role, "id": staff_id})
+        if body.branch_id is not None:
+            bid = None if body.branch_id == 0 else body.branch_id
+            execute_write("UPDATE org.StaffUsers SET BranchID = :b WHERE StaffID = :id", {"b": bid, "id": staff_id})
+        if body.is_active is not None:
+            execute_write("UPDATE org.StaffUsers SET IsActive = :a WHERE StaffID = :id", {"a": 1 if body.is_active else 0, "id": staff_id})
+        return {"message": "Đã cập nhật phân quyền nhân sự nội bộ."}
+    except Exception as exc:
+        raise_from_sql_error(exc)
+
+
 @router.get("/settings")
 def admin_get_settings(user: dict[str, Any] = Depends(require_roles("Admin"))):
     return {
