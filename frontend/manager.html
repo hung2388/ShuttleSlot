@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShuttleSlot — Quản lý & Phân tích Doanh thu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/assets/css/app.css" rel="stylesheet">
+</head>
+<body>
+  <div id="ss-navbar"></div>
+
+  <main class="container-fluid px-3 py-3">
+    <h4 class="fw-bold mb-3"><i class="bi bi-graph-up-arrow text-success"></i> Manager Dashboard — Phân tích SQL Server & Vận hành</h4>
+
+    <ul class="nav nav-tabs mb-3">
+      <li class="nav-item"><button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-analytics">1. Analytics & Thống kê SQL</button></li>
+      <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-maintenance">2. Sân & Bảo trì Đổi sân</button></li>
+      <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-pricing">3. Bảng giá & Temporal History</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- TAB 1: ANALYTICS -->
+      <div class="tab-pane fade show active" id="tab-analytics">
+        <div class="row g-3 mb-3" id="kpi-cards"></div>
+        <div class="row g-3 mb-3">
+          <div class="col-lg-8">
+            <div class="card border-0 shadow-sm"><div class="card-body">
+              <h6 class="fw-bold">Doanh thu theo ngày (Indexed View <code>WITH (NOEXPAND)</code>)</h6>
+              <canvas id="revChart" height="110"></canvas>
+            </div></div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100"><div class="card-body">
+              <h6 class="fw-bold">Peak Hour MODE (Khung giờ đặt nhiều nhất)</h6>
+              <div id="mode-list" class="small"></div>
+            </div></div>
+          </div>
+        </div>
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <h6 class="fw-bold">Xếp hạng Sân theo Chi nhánh (Window Functions: <code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code>)</h6>
+            <div class="table-responsive">
+              <table class="table table-sm table-striped small mb-0">
+                <thead><tr><th>Chi nhánh</th><th>Sân</th><th>Loại</th><th>Slot đặt</th><th>Doanh thu</th><th>ROW_NUMBER</th><th>RANK</th><th>DENSE_RANK</th></tr></thead>
+                <tbody id="rank-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MAINTENANCE -->
+      <div class="tab-pane fade" id="tab-maintenance">
+        <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+          <h6 class="fw-bold">Tạo lịch Bảo trì sân (Tự phát hiện đơn trùng & Gợi ý sân trống thay thế)</h6>
+          <div class="row g-2 align-items-end">
+            <div class="col-md-2"><label class="form-label small">Court ID</label><input id="m-court" type="number" class="form-control form-control-sm" value="1"></div>
+            <div class="col-md-3"><label class="form-label small">Ngày bảo trì</label><input id="m-date" type="date" class="form-control form-control-sm"></div>
+            <div class="col-md-2"><label class="form-label small">Slot từ</label><input id="m-s1" type="number" class="form-control form-control-sm" value="25"></div>
+            <div class="col-md-2"><label class="form-label small">Slot đến</label><input id="m-s2" type="number" class="form-control form-control-sm" value="26"></div>
+            <div class="col-md-3"><label class="form-label small">Lý do</label><input id="m-reason" class="form-control form-control-sm" value="Bảo dưỡng đèn LED"></div>
+          </div>
+          <button class="btn btn-sm btn-warning mt-2 fw-semibold" id="btn-create-maint">Kiểm tra & Tạo lịch bảo trì</button>
+          <div id="maint-result" class="mt-3"></div>
+        </div></div>
+      </div>
+
+      <!-- TAB 3: PRICING & TEMPORAL -->
+      <div class="tab-pane fade" id="tab-pricing">
+        <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+          <h6 class="fw-bold">Truy vấn Bảng giá lịch sử — SQL Server Temporal Table (<code>FOR SYSTEM_TIME AS OF</code>)</h6>
+          <div class="d-flex gap-2 align-items-center mb-3">
+            <input id="as-of-input" type="text" class="form-control form-control-sm font-mono" style="max-width:260px" placeholder="YYYY-MM-DDTHH:MM:SS (UTC)">
+            <button class="btn btn-sm btn-outline-primary" id="btn-temporal-query">Truy vấn giá tại thời điểm UTC này</button>
+          </div>
+          <div id="temporal-result" class="small"></div>
+        </div></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script type="module">
+    import { apiFetch } from '/assets/js/api.js';
+    import { renderNavbar, requireRolePage } from '/assets/js/auth.js';
+    import { formatVND, showToast, todayISO } from '/assets/js/utils.js';
+
+    requireRolePage(['Manager']);
+    await renderNavbar('manager');
+    document.getElementById('m-date').value = todayISO(1);
+    document.getElementById('as-of-input').value = new Date().toISOString().slice(0, 19);
+
+    const an = await apiFetch('/api/manager/analytics');
+    const k = an.kpi_and_stats;
+
+    document.getElementById('kpi-cards').innerHTML = `
+      <div class="col-md-3"><div class="kpi-card"><div class="small text-muted">Tổng doanh thu (Paid)</div><div class="fs-4 fw-bold font-mono text-success">${formatVND(k.TotalRevenue)}</div><div class="small text-muted">${k.TotalPaidInvoices} hóa đơn</div></div></div>
+      <div class="col-md-3"><div class="kpi-card"><div class="small text-muted">Trung bình (Mean) / Hóa đơn</div><div class="fs-4 fw-bold font-mono">${formatVND(k.MeanInvoiceAmount)}</div><div class="small text-muted">SQL <code>AVG()</code></div></div></div>
+      <div class="col-md-3"><div class="kpi-card"><div class="small text-muted">Trung vị (Median) / Hóa đơn</div><div class="fs-4 fw-bold font-mono text-primary">${formatVND(k.MedianInvoiceAmount)}</div><div class="small text-muted"><code>PERCENTILE_CONT(0.5)</code></div></div></div>
+      <div class="col-md-3"><div class="kpi-card"><div class="small text-muted">Độ lệch chuẩn (StdDev) Ngày</div><div class="fs-4 fw-bold font-mono text-warning">${formatVND(k.DailyRevenueStdDev)}</div><div class="small text-muted">VAR: ${Number(k.DailyRevenueVariance || 0).toLocaleString('vi-VN')}</div></div></div>`;
+
+    const daily = an.daily_revenue_indexed_view || [];
+    new Chart(document.getElementById('revChart'), {
+      type: 'bar',
+      data: {
+        labels: daily.map(d => `${d.InvoiceDate} (${d.BranchCode})`),
+        datasets: [{ label: 'Doanh thu ròng (VND)', data: daily.map(d => d.TotalNetRevenue), backgroundColor: '#059669' }]
+      },
+      options: { responsive: true }
+    });
+
+    document.getElementById('mode-list').innerHTML = (an.peak_hour_mode || []).map(m =>
+      `<div class="p-2 border-bottom"><strong>${m.BranchName}</strong><br><span class="font-mono text-success">${m.StartTime} - ${m.EndTime}</span> (${m.TimeBand}) — <strong>${m.BookingCount}</strong> lượt</div>`
+    ).join('') || '<div class="text-muted">Chưa có dữ liệu.</div>';
+
+    document.getElementById('rank-tbody').innerHTML = (an.court_rankings || []).slice(0, 15).map(r => `
+      <tr>
+        <td>${r.BranchName}</td><td>${r.CourtName}</td><td>${r.CourtType}</td>
+        <td class="font-mono">${r.BookedSlots}</td><td class="font-mono fw-semibold">${formatVND(r.CourtRevenue)}</td>
+        <td class="font-mono">${r.RowNum}</td><td class="font-mono">${r.RankPos}</td><td class="font-mono">${r.DenseRankPos}</td>
+      </tr>`).join('');
+
+    document.getElementById('btn-create-maint').addEventListener('click', async () => {
+      try {
+        const res = await apiFetch('/api/manager/maintenance', {
+          method: 'POST',
+          body: JSON.stringify({
+            court_id: Number(document.getElementById('m-court').value),
+            maintenance_date: document.getElementById('m-date').value,
+            start_slot_id: Number(document.getElementById('m-s1').value),
+            end_slot_id: Number(document.getElementById('m-s2').value),
+            reason: document.getElementById('m-reason').value,
+          }),
+        });
+        const box = document.getElementById('maint-result');
+        if (res.maintenance.Status === 'Active') {
+          box.innerHTML = `<div class="alert alert-success small">Không có đơn trùng! Lịch bảo trì #${res.maintenance.MaintenanceID} đã kích hoạt (Active).</div>`;
+        } else {
+          const repOpts = (res.replacement_courts || []).map(c => `<option value="${c.CourtID}">${c.CourtName} (${c.CourtType})</option>`).join('');
+          box.innerHTML = `
+            <div class="alert alert-warning small">Phát hiện <strong>${res.conflicts.length}</strong> đơn trùng! Chọn sân thay thế miễn phí hoặc hủy hoàn 100%:</div>
+            ${res.conflicts.map(c => `
+              <div class="d-flex gap-2 align-items-center mb-2 small">
+                <span class="font-mono fw-bold">${c.BookingCode}</span> (${c.GuestPhone})
+                <select class="form-select form-select-sm rep-sel" style="max-width:240px">${repOpts}</select>
+                <button class="btn btn-sm btn-emerald reassign-btn" data-bid="${c.BookingID}">Chuyển sân miễn phí</button>
+              </div>`).join('')}`;
+          box.querySelectorAll('.reassign-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const newCourt = Number(btn.parentElement.querySelector('.rep-sel').value);
+              await apiFetch(`/api/bookings/${btn.dataset.bid}/accept-reassignment`, {
+                method: 'POST',
+                body: JSON.stringify({ old_court_id: Number(document.getElementById('m-court').value), new_court_id: newCourt, play_date: document.getElementById('m-date').value }),
+              });
+              showToast('Đã chuyển sân miễn phí & kích hoạt lịch bảo trì!');
+            });
+          });
+        }
+      } catch (e) { showToast(e.message, 'danger'); }
+    });
+
+    document.getElementById('btn-temporal-query').addEventListener('click', async () => {
+      try {
+        const asOf = document.getElementById('as-of-input').value.trim();
+        const res = await apiFetch(`/api/manager/pricing/history?as_of=${encodeURIComponent(asOf)}&branch_id=1`);
+        document.getElementById('temporal-result').innerHTML = `
+          <div class="alert alert-info py-2">Tìm thấy <strong>${res.count}</strong> dòng bảng giá lịch sử tại mốc UTC <code>${res.as_of_utc}</code> (Hiển thị 8 dòng đầu):</div>
+          <table class="table table-sm table-bordered"><thead><tr><th>CourtType</th><th>DayCategory</th><th>TimeBand</th><th>PricePerSlot</th></tr></thead>
+          <tbody>${res.pricing_rules.slice(0, 8).map(p => `<tr><td>${p.CourtType}</td><td>${p.DayCategory}</td><td>${p.TimeBand}</td><td class="font-mono">${formatVND(p.PricePerSlot)}</td></tr>`).join('')}</tbody></table>`;
+      } catch (e) { showToast(e.message, 'danger'); }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShuttleSlot — System Admin & DB Lab Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/assets/css/app.css" rel="stylesheet">
+</head>
+<body>
+  <div id="ss-navbar"></div>
+
+  <main class="container-fluid px-3 py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h4 class="fw-bold mb-0"><i class="bi bi-shield-lock text-success"></i> System Admin & DB Lab Defense Showcase</h4>
+        <small class="text-muted">System Admin quản trị hạ tầng & Audit Logs phi-PII — bị <code>DENY SELECT</code> trên toàn bộ schema <code>customer</code>.</small>
+      </div>
+    </div>
+
+    <ul class="nav nav-tabs mb-3">
+      <li class="nav-item"><button class="nav-link active fw-bold text-success" data-bs-toggle="tab" data-bs-target="#tab-dblab"><i class="bi bi-cpu"></i> DB Lab Demo (Bảo vệ)</button></li>
+      <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-infra">Chi nhánh & Nhân sự</button></li>
+      <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-audit">Audit Logs (Phi-PII)</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- TAB 1: DB LAB DEMO -->
+      <div class="tab-pane fade show active" id="tab-dblab">
+        <div class="row g-3">
+          <!-- Demo 1: Concurrency -->
+          <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <h6 class="fw-bold text-primary">1. Concurrency Double-Booking Test</h6>
+                <p class="small text-muted">Bắn 2 thread SQL Server đồng thời đặt cùng 1 slot bằng <code>sp_getapplock + UPDLOCK + UX_BookingSlots_NoDoubleBook</code>.</p>
+                <div class="row g-2 mb-2">
+                  <div class="col-4"><input id="cc-court" type="number" class="form-control form-control-sm" value="4" title="CourtID"></div>
+                  <div class="col-5"><input id="cc-date" type="date" class="form-control form-control-sm"></div>
+                  <div class="col-3"><input id="cc-slot" type="number" class="form-control form-control-sm" value="28" title="SlotID"></div>
+                </div>
+                <button class="btn btn-sm btn-primary w-100 fw-semibold" id="btn-run-cc">Bắn 2 Request đồng thời!</button>
+                <div id="cc-output" class="mt-3 small"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Demo 2: SQL Injection Sandbox -->
+          <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <h6 class="fw-bold text-danger">2. SQL Injection Sandbox (Read-Only)</h6>
+                <p class="small text-muted">Đối chiếu trực tiếp nối chuỗi (Vulnerable) vs Parameterized Query trên bảng <code>org.Courts</code>.</p>
+                <div class="input-group input-group-sm mb-2">
+                  <input id="sqli-input" type="text" class="form-control font-mono" value="' OR 1=1 --">
+                  <button class="btn btn-danger fw-semibold" id="btn-run-sqli">So sánh</button>
+                </div>
+                <div id="sqli-output" class="mt-3 small"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Demo 3: SQL Server Role Privacy Proof -->
+          <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <h6 class="fw-bold text-success">3. SQL Server Role Privacy Proof (<code>DENY</code>)</h6>
+                <p class="small text-muted">Chạy thật <code>EXECUTE AS USER = 'user_sys_admin_demo'</code> trong SQL Server để chứng minh chặn PII khách.</p>
+                <button class="btn btn-sm btn-emerald w-100 fw-semibold" id="btn-run-priv">Chạy kiểm chứng phân quyền DB</button>
+                <div id="priv-output" class="mt-3 small"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: INFRA -->
+      <div class="tab-pane fade" id="tab-infra">
+        <div class="row g-3">
+          <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body">
+            <h6 class="fw-bold">Danh sách Chi nhánh (<code>org.Branches</code>)</h6>
+            <div id="admin-branches" class="small"></div>
+          </div></div></div>
+          <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body">
+            <h6 class="fw-bold">Tài khoản Nội bộ (<code>org.StaffUsers</code>)</h6>
+            <div id="admin-staff" class="small"></div>
+          </div></div></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: AUDIT LOGS -->
+      <div class="tab-pane fade" id="tab-audit">
+        <div class="card border-0 shadow-sm"><div class="card-body">
+          <h6 class="fw-bold">Nhật ký Hệ thống (<code>audit.AuditLogs</code>)</h6>
+          <div class="table-responsive">
+            <table class="table table-sm table-striped small mb-0">
+              <thead><tr><th>ID</th><th>Bảng</th><th>Hành động</th><th>Giá trị cũ</th><th>Giá trị mới</th><th>Người thực hiện</th><th>Thời gian</th></tr></thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module">
+    import { apiFetch } from '/assets/js/api.js';
+    import { renderNavbar, requireRolePage } from '/assets/js/auth.js';
+    import { showToast, todayISO } from '/assets/js/utils.js';
+
+    requireRolePage(['Admin']);
+    await renderNavbar('admin');
+    document.getElementById('cc-date').value = todayISO(5);
+
+    document.getElementById('btn-run-cc').addEventListener('click', async () => {
+      try {
+        const res = await apiFetch('/api/demo/concurrency-test', {
+          method: 'POST',
+          body: JSON.stringify({
+            branch_id: 1,
+            court_id: Number(document.getElementById('cc-court').value),
+            play_date: document.getElementById('cc-date').value,
+            slot_id: Number(document.getElementById('cc-slot').value),
+          }),
+        });
+        document.getElementById('cc-output').innerHTML = `
+          <div class="alert alert-light border py-2">Kết quả: <strong class="text-success">${res.summary.winners} Thành công</strong> | <strong class="text-danger">${res.summary.blocked} Bị chặn (409)</strong></div>
+          ${res.results.map(r => `
+            <div class="p-2 mb-1 rounded border ${r.status === 'SUCCESS' ? 'bg-success-subtle' : 'bg-danger-subtle'}">
+              <strong>${r.worker}</strong> (${r.elapsed_ms}ms) → <code>${r.status}</code>
+              ${r.data ? `<div class="font-mono">Mã đơn: ${r.data.BookingCode}</div>` : `<div class="text-danger small">${r.sql_error}</div>`}
+            </div>`).join('')}`;
+      } catch (e) { showToast(e.message, 'danger'); }
+    });
+
+    document.getElementById('btn-run-sqli').addEventListener('click', async () => {
+      try {
+        const kw = document.getElementById('sqli-input').value;
+        const res = await apiFetch(`/api/demo/sqli-compare?keyword=${encodeURIComponent(kw)}`);
+        document.getElementById('sqli-output').innerHTML = `
+          <div class="p-2 mb-2 rounded bg-danger-subtle border">
+            <strong>❌ Vulnerable (Nối chuỗi):</strong> Trả về <strong>${res.vulnerable.row_count}</strong> sân!<br>
+            <code class="small">${res.vulnerable.sql}</code>
+          </div>
+          <div class="p-2 rounded bg-success-subtle border">
+            <strong>✅ Parameterized Query:</strong> Trả về <strong>${res.parameterized.row_count}</strong> sân (An toàn tuyệt đối!)<br>
+            <code class="small">${res.parameterized.sql}</code>
+          </div>`;
+      } catch (e) { showToast(e.message, 'danger'); }
+    });
+
+    document.getElementById('btn-run-priv').addEventListener('click', async () => {
+      try {
+        const res = await apiFetch('/api/demo/role-privacy-proof');
+        document.getElementById('priv-output').innerHTML = res.probes.map(p => `
+          <div class="p-2 mb-1 rounded border ${p.allowed ? 'bg-success-subtle' : 'bg-danger-subtle'}">
+            <strong>${p.allowed ? '✅' : '🚫'} ${p.label}</strong>
+            <div class="font-mono small text-muted">${p.sql}</div>
+            ${p.allowed ? `<div class="small">Kết quả: ${p.result}</div>` : `<div class="text-danger small">${p.sql_error}</div>`}
+          </div>`).join('');
+      } catch (e) { showToast(e.message, 'danger'); }
+    });
+
+    // Load infra & audit
+    const [bRes, sRes, aRes] = await Promise.all([
+      apiFetch('/api/admin/branches'),
+      apiFetch('/api/admin/staff-users'),
+      apiFetch('/api/admin/audit-logs'),
+    ]);
+    document.getElementById('admin-branches').innerHTML = bRes.branches.map(b => `<div class="py-1 border-bottom"><strong>${b.BranchCode}</strong> — ${b.BranchName} (${b.City})</div>`).join('');
+    document.getElementById('admin-staff').innerHTML = sRes.staff_users.map(s => `<div class="py-1 border-bottom"><code>${s.Username}</code> — ${s.FullName} <span class="badge bg-secondary">${s.Role}</span></div>`).join('');
+    document.getElementById('audit-tbody').innerHTML = aRes.audit_logs.map(a => `
+      <tr><td>${a.AuditLogID}</td><td><code>${a.TableName}</code></td><td><span class="badge bg-info text-dark">${a.ActionType}</span></td>
+      <td class="font-mono">${a.OldValues || ''}</td><td class="font-mono">${a.NewValues || ''}</td><td>${a.ChangedByActor}</td><td>${a.ChangedAt}</td></tr>`).join('') || '<tr><td colspan="7" class="text-muted text-center">Chưa có bản ghi AuditLog.</td></tr>';
+  </script>
+</body>
+</html>

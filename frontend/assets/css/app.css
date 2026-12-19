@@ -1,0 +1,126 @@
+:root {
+  --ss-primary: #059669;
+  --ss-primary-dark: #047857;
+  --ss-navy: #0f172a;
+  --ss-bg: #f8fafc;
+  --ss-surface: #ffffff;
+  --ss-border: #e2e8f0;
+  --ss-peak-bg: #fef9c3;
+  --ss-held-bg: #fde68a;
+  --ss-booked-bg: #cbd5e1;
+}
+
+body {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  background-color: var(--ss-bg);
+  color: var(--ss-navy);
+  min-height: 100vh;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.navbar-brand {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.btn-emerald {
+  background-color: var(--ss-primary);
+  border-color: var(--ss-primary);
+  color: #fff;
+}
+.btn-emerald:hover {
+  background-color: var(--ss-primary-dark);
+  border-color: var(--ss-primary-dark);
+  color: #fff;
+}
+
+/* Booking Matrix Grid */
+.grid-wrapper {
+  overflow-x: auto;
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: 10px;
+}
+
+.booking-grid-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 0;
+  font-size: 0.78rem;
+}
+
+.booking-grid-table th.sticky-col,
+.booking-grid-table td.sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: #fff;
+  min-width: 175px;
+  border-right: 2px solid var(--ss-border);
+}
+
+.booking-grid-table thead th {
+  background: #f1f5f9;
+  text-align: center;
+  white-space: nowrap;
+  padding: 6px 4px;
+}
+
+.slot-cell {
+  min-width: 62px;
+  height: 44px;
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  border: 1px solid #e2e8f0;
+  transition: all 0.12s ease;
+  user-select: none;
+  padding: 2px;
+}
+
+.slot-available { background: #ffffff; }
+.slot-available:hover { background: #ecfdf5; border-color: var(--ss-primary); }
+.slot-peak { background: var(--ss-peak-bg); }
+.slot-peak:hover { background: #fef08a; border-color: #ca8a04; }
+.slot-selected { background: var(--ss-primary) !important; color: #fff !important; font-weight: 700; }
+.slot-booked { background: var(--ss-booked-bg); color: #475569; cursor: not-allowed; }
+.slot-held { background: var(--ss-held-bg); color: #92400e; cursor: not-allowed; }
+.slot-maintenance {
+  background: repeating-linear-gradient(45deg, #e2e8f0, #e2e8f0 6px, #cbd5e1 6px, #cbd5e1 12px);
+  color: #334155;
+  cursor: not-allowed;
+}
+.slot-past { background: #f1f5f9; opacity: 0.45; cursor: not-allowed; }
+
+.sticky-summary-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  background: var(--ss-navy);
+  color: #fff;
+  padding: 12px 0;
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.2);
+}
+
+#branch-map {
+  height: 420px;
+  border-radius: 12px;
+  border: 1px solid var(--ss-border);
+}
+
+.kpi-card {
+  background: #fff;
+  border: 1px solid var(--ss-border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+@media print {
+  .no-print, nav, .navbar, .btn, .toast-container { display: none !important; }
+  body { background: #fff !important; }
+}
