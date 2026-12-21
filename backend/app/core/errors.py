@@ -32,6 +32,7 @@ SQL_ERROR_MAP: dict[str, tuple[int, str, str]] = {
     "UNRETURNED_RENTALS": (409, "UNRETURNED_RENTALS", "Khách chưa trả hết dụng cụ thuê, chưa thể hoàn tất hóa đơn."),
     "50013": (400, "INVALID_OPERATION", "Trạng thái hoặc dữ liệu không hợp lệ cho thao tác này."),
     "CANCEL_OR_RESCHEDULE_NOT_ALLOWED": (400, "CANCEL_OR_RESCHEDULE_NOT_ALLOWED", "Trạng thái đơn hoặc thời gian hiện tại không cho phép hủy/đổi lịch."),
+    "UQ_StaffUsers_Username": (409, "DUPLICATE_USERNAME", "Tên đăng nhập nội bộ này đã tồn tại trong hệ thống. Vui lòng chọn tên đăng nhập khác."),
     "2601": (409, "DUPLICATE_KEY", "Dữ liệu bị trùng khóa duy nhất."),
     "2627": (409, "DUPLICATE_KEY", "Dữ liệu bị trùng khóa duy nhất."),
     "229": (403, "DB_PERMISSION_DENIED", "SQL Server từ chối quyền truy cập (DENY)."),

@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from backend.app.core.errors import raise_from_sql_error
@@ -104,6 +104,15 @@ class UpdateStaffRequest(BaseModel):
 
 @router.patch("/staff-users/{staff_id}")
 def admin_update_staff(staff_id: int, body: UpdateStaffRequest, user: dict[str, Any] = Depends(require_roles("Admin"))):
+    if staff_id == user.get("staff_id"):
+        if body.is_active is False or (body.role is not None and body.role != "Admin"):
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "error_code": "CANNOT_MODIFY_SELF_ADMIN",
+                    "message": "Không thể tự khóa hoặc tự hạ quyền tài khoản System Admin đang đăng nhập.",
+                },
+            )
     try:
         if body.role is not None:
             execute_write("UPDATE org.StaffUsers SET Role = :r WHERE StaffID = :id", {"r": body.role, "id": staff_id})

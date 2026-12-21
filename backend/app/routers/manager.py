@@ -205,11 +205,15 @@ def get_pricing_rules(branch_id: int | None = Query(default=None), user: dict[st
 @router.put("/pricing")
 def update_pricing_rule(body: UpdatePricingRequest, user: dict[str, Any] = Depends(require_roles("Manager"))):
     try:
+        pre_row = query_one("SELECT CONVERT(VARCHAR(19), DATEADD(SECOND, -1, SYSUTCDATETIME()), 126) AS pre_utc")
         execute_write(
             "UPDATE org.PricingRules SET PricePerSlot = :price WHERE PricingRuleID = :id",
             {"price": body.price_per_slot, "id": body.pricing_rule_id},
         )
-        return {"message": "Đã cập nhật bảng giá (Temporal History & AuditLog đã tự động ghi nhận)."}
+        return {
+            "message": "Đã cập nhật bảng giá (Temporal History & AuditLog đã tự động ghi nhận).",
+            "pre_update_utc": pre_row["pre_utc"] if pre_row else None,
+        }
     except Exception as exc:
         raise_from_sql_error(exc)
 

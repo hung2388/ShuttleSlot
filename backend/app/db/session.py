@@ -17,8 +17,9 @@ def build_engine() -> Engine:
     return create_engine(
         f"mssql+pyodbc:///?odbc_connect={odbc_str}",
         pool_pre_ping=True,
-        pool_size=10,
-        max_overflow=20,
+        pool_size=20,
+        max_overflow=40,
+        pool_timeout=30,
         future=True,
     )
 
@@ -42,8 +43,8 @@ def row_to_dict(columns: list[str], row: tuple) -> dict[str, Any]:
     return {col: _serialize_val(val) for col, val in zip(columns, row)}
 
 
-def get_raw_pyodbc_conn(autocommit: bool = True) -> pyodbc.Connection:
-    return pyodbc.connect(settings.odbc_connection_string(), autocommit=autocommit)
+def get_raw_pyodbc_conn(autocommit: bool = True, timeout: int = 15) -> pyodbc.Connection:
+    return pyodbc.connect(settings.odbc_connection_string(), autocommit=autocommit, timeout=timeout)
 
 
 def query_all(sql: str, params: dict[str, Any] | None = None) -> list[dict[str, Any]]:

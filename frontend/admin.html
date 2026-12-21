@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ShuttleSlot — System Admin & DB Lab Demo</title>
+  <title>ShuttleSlot — System Admin, RBAC & DB Lab Demo</title>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -13,168 +13,1080 @@
   <div id="ss-navbar"></div>
 
   <main class="container-fluid px-3 py-3">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
-        <h4 class="fw-bold mb-0"><i class="bi bi-shield-lock text-success"></i> System Admin & DB Lab Defense Showcase</h4>
-        <small class="text-muted">System Admin quản trị hạ tầng & Audit Logs phi-PII — bị <code>DENY SELECT</code> trên toàn bộ schema <code>customer</code>.</small>
+        <h4 class="fw-bold mb-0"><i class="bi bi-shield-lock text-success"></i> System Admin — Phân quyền Nội bộ &amp; DB Lab Defense Showcase</h4>
+        <small class="text-muted">System Admin quản trị hạ tầng, RBAC <code>org.StaffUsers</code> &amp; Audit Logs phi-PII — bị <code>DENY SELECT</code> trên toàn bộ schema <code>customer</code>.</small>
       </div>
+      <span class="badge bg-dark px-3 py-2 font-mono"><i class="bi bi-database-lock text-success me-1"></i>role_sys_admin · PII-Free</span>
     </div>
 
-    <ul class="nav nav-tabs mb-3">
-      <li class="nav-item"><button class="nav-link active fw-bold text-success" data-bs-toggle="tab" data-bs-target="#tab-dblab"><i class="bi bi-cpu"></i> DB Lab Demo (Bảo vệ)</button></li>
-      <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-infra">Chi nhánh & Nhân sự</button></li>
-      <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tab-audit">Audit Logs (Phi-PII)</button></li>
+    <ul class="nav nav-tabs mb-3" id="admin-tabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-bold text-success" id="tab-btn-dblab" data-bs-toggle="tab" data-bs-target="#tab-dblab" type="button" role="tab">
+          <i class="bi bi-cpu me-1"></i>1. DB Lab Demo (Bảo vệ)
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold" id="tab-btn-staff" data-bs-toggle="tab" data-bs-target="#tab-staff" type="button" role="tab">
+          <i class="bi bi-person-gear me-1"></i>2. Nhân sự Nội bộ (RBAC)
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold" id="tab-btn-infra" data-bs-toggle="tab" data-bs-target="#tab-infra" type="button" role="tab">
+          <i class="bi bi-building-gear me-1"></i>3. Chi nhánh &amp; Cấu hình
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold" id="tab-btn-audit" data-bs-toggle="tab" data-bs-target="#tab-audit" type="button" role="tab">
+          <i class="bi bi-journal-code me-1"></i>4. Audit Logs (Phi-PII)
+        </button>
+      </li>
     </ul>
 
     <div class="tab-content">
-      <!-- TAB 1: DB LAB DEMO -->
-      <div class="tab-pane fade show active" id="tab-dblab">
-        <div class="row g-3">
-          <!-- Demo 1: Concurrency -->
-          <div class="col-lg-4">
-            <div class="card border-0 shadow-sm h-100">
-              <div class="card-body">
-                <h6 class="fw-bold text-primary">1. Concurrency Double-Booking Test</h6>
-                <p class="small text-muted">Bắn 2 thread SQL Server đồng thời đặt cùng 1 slot bằng <code>sp_getapplock + UPDLOCK + UX_BookingSlots_NoDoubleBook</code>.</p>
-                <div class="row g-2 mb-2">
-                  <div class="col-4"><input id="cc-court" type="number" class="form-control form-control-sm" value="4" title="CourtID"></div>
-                  <div class="col-5"><input id="cc-date" type="date" class="form-control form-control-sm"></div>
-                  <div class="col-3"><input id="cc-slot" type="number" class="form-control form-control-sm" value="28" title="SlotID"></div>
-                </div>
-                <button class="btn btn-sm btn-primary w-100 fw-semibold" id="btn-run-cc">Bắn 2 Request đồng thời!</button>
-                <div id="cc-output" class="mt-3 small"></div>
+      <!-- ================================================================ -->
+      <!-- TAB 1: DB LAB DEMO (CONCURRENCY N=2..50 @@SPID + SQLI + DENY)    -->
+      <!-- ================================================================ -->
+      <div class="tab-pane fade show active" id="tab-dblab" role="tabpanel">
+        <!-- Demo 1: Full-width Concurrency Race Condition N=2..50 Bots -->
+        <div class="card border-0 shadow-sm mb-3 border-start border-4 border-primary">
+          <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <h6 class="fw-bold text-primary mb-1">
+                  <i class="bi bi-lightning-charge-fill me-1"></i>1. Concurrency Double-Booking Stress Test (<code>N = 2..50</code> Bots &amp; Real SQL Server <code>@@SPID</code>)
+                </h6>
+                <p class="small text-muted mb-0">
+                  Đồng bộ <code>N</code> kết nối thật tới SQL Server bằng <code>threading.Barrier(N)</code> cùng gọi <code>EXEC booking.usp_CreateBooking</code> tranh đúng 1 slot.
+                  Bảo vệ kép bởi <code>sp_getapplock + UPDLOCK/HOLDLOCK + UX_BookingSlots_NoDoubleBook</code>.
+                </p>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="btn-cc-pick-free">
+                <i class="bi bi-magic"></i> Tự chọn Slot trống kế tiếp
+              </button>
+            </div>
+
+            <div class="row g-2 align-items-start mb-2">
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1" for="cc-branch">Chi nhánh</label>
+                <select id="cc-branch" class="form-select form-select-sm"></select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1" for="cc-date">Ngày tranh chấp</label>
+                <input id="cc-date" type="date" class="form-control form-control-sm">
+                <div class="invalid-feedback">Chọn ngày hợp lệ.</div>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1" for="cc-court">Sân cầu lông (<code>CourtID</code>)</label>
+                <select id="cc-court" class="form-select form-select-sm"></select>
+                <div class="invalid-feedback">Vui lòng chọn sân.</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1" for="cc-slot">Khung giờ 30 phút (<code>SlotID</code>)</label>
+                <select id="cc-slot" class="form-select form-select-sm font-mono"></select>
+                <div class="invalid-feedback">Vui lòng chọn khung giờ hợp lệ (1..36).</div>
               </div>
             </div>
-          </div>
 
+            <div class="row g-2 align-items-center bg-light border rounded p-2 mb-2 mx-0">
+              <div class="col-lg-5">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label small fw-bold mb-0" for="cc-bots-slider">
+                    Số lượng Bots tranh đồng thời (<code>N = 2..50</code>):
+                  </label>
+                  <div class="btn-group btn-group-sm" role="group" aria-label="Preset số lượng bot">
+                    <button type="button" class="btn btn-outline-secondary btn-xs cc-preset-btn" data-n="2">2</button>
+                    <button type="button" class="btn btn-outline-primary btn-xs cc-preset-btn" data-n="10">10</button>
+                    <button type="button" class="btn btn-outline-primary btn-xs cc-preset-btn" data-n="25">25</button>
+                    <button type="button" class="btn btn-outline-danger btn-xs cc-preset-btn" data-n="50">50</button>
+                  </div>
+                </div>
+                <input type="range" class="form-range mb-0" id="cc-bots-slider" min="2" max="50" step="1" value="10">
+              </div>
+
+              <div class="col-sm-4 col-lg-3">
+                <div class="input-group input-group-sm has-validation">
+                  <span class="input-group-text fw-semibold">N =</span>
+                  <input id="cc-bots-input" type="number" min="2" max="50" step="1" value="10" class="form-control font-mono fw-bold text-primary" aria-label="Số lượng bots từ 2 đến 50">
+                  <span class="input-group-text">bots</span>
+                  <div class="invalid-feedback" id="cc-bots-err">N phải là số nguyên từ 2 đến 50.</div>
+                </div>
+              </div>
+
+              <div class="col-sm-8 col-lg-4">
+                <button class="btn btn-sm btn-primary w-100 fw-bold py-2" id="btn-run-cc">
+                  <i class="bi bi-rocket-takeoff-fill me-1"></i>Bắn đồng thời <span id="cc-btn-n-label">10</span> Bots tranh Slot!
+                </button>
+              </div>
+            </div>
+
+            <div id="cc-output" class="mt-2 small"></div>
+          </div>
+        </div>
+
+        <div class="row g-3">
           <!-- Demo 2: SQL Injection Sandbox -->
-          <div class="col-lg-4">
-            <div class="card border-0 shadow-sm h-100">
+          <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-danger">
               <div class="card-body">
-                <h6 class="fw-bold text-danger">2. SQL Injection Sandbox (Read-Only)</h6>
-                <p class="small text-muted">Đối chiếu trực tiếp nối chuỗi (Vulnerable) vs Parameterized Query trên bảng <code>org.Courts</code>.</p>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <h6 class="fw-bold text-danger mb-0"><i class="bi bi-bug-fill me-1"></i>2. SQL Injection Sandbox (Read-Only)</h6>
+                  <div class="d-flex gap-1">
+                    <button type="button" class="btn btn-xs btn-outline-danger sqli-sample-btn" data-val="' OR 1=1 --">Mẫu <code>' OR 1=1 --</code></button>
+                    <button type="button" class="btn btn-xs btn-outline-secondary sqli-sample-btn" data-val="Sân số 1">Tên bình thường</button>
+                  </div>
+                </div>
+                <p class="small text-muted mb-2">Đối chiếu trực tiếp nối chuỗi (Vulnerable — chạy trong transaction <code>ROLLBACK</code>) vs Parameterized Query trên bảng <code>org.Courts</code>.</p>
                 <div class="input-group input-group-sm mb-2">
                   <input id="sqli-input" type="text" class="form-control font-mono" value="' OR 1=1 --">
-                  <button class="btn btn-danger fw-semibold" id="btn-run-sqli">So sánh</button>
+                  <button class="btn btn-danger fw-semibold" id="btn-run-sqli"><i class="bi bi-play-fill"></i> So sánh SQL</button>
                 </div>
-                <div id="sqli-output" class="mt-3 small"></div>
+                <div id="sqli-output" class="mt-2 small"></div>
               </div>
             </div>
           </div>
 
           <!-- Demo 3: SQL Server Role Privacy Proof -->
-          <div class="col-lg-4">
-            <div class="card border-0 shadow-sm h-100">
+          <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-4 border-success">
               <div class="card-body">
-                <h6 class="fw-bold text-success">3. SQL Server Role Privacy Proof (<code>DENY</code>)</h6>
-                <p class="small text-muted">Chạy thật <code>EXECUTE AS USER = 'user_sys_admin_demo'</code> trong SQL Server để chứng minh chặn PII khách.</p>
-                <button class="btn btn-sm btn-emerald w-100 fw-semibold" id="btn-run-priv">Chạy kiểm chứng phân quyền DB</button>
-                <div id="priv-output" class="mt-3 small"></div>
+                <h6 class="fw-bold text-success mb-1"><i class="bi bi-shield-check me-1"></i>3. SQL Server Role Privacy Proof (<code>DENY</code> PII)</h6>
+                <p class="small text-muted mb-2">Chạy thật <code>EXECUTE AS USER = 'user_sys_admin_demo'</code> (thuộc <code>role_sys_admin</code>) ngay trong SQL Server Engine để chứng minh chặn truy cập PII khách hàng (Error 229).</p>
+                <button class="btn btn-sm btn-emerald w-100 fw-semibold" id="btn-run-priv">
+                  <i class="bi bi-terminal-fill me-1"></i>Chạy kiểm chứng phân quyền trực tiếp từ SQL Server
+                </button>
+                <div id="priv-output" class="mt-2 small"></div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: INFRA -->
-      <div class="tab-pane fade" id="tab-infra">
+      <!-- ================================================================ -->
+      <!-- TAB 2: INTERNAL STAFF RBAC MANAGEMENT (/api/admin/staff-users)   -->
+      <!-- ================================================================ -->
+      <div class="tab-pane fade" id="tab-staff" role="tabpanel">
         <div class="row g-3">
-          <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body">
-            <h6 class="fw-bold">Danh sách Chi nhánh (<code>org.Branches</code>)</h6>
-            <div id="admin-branches" class="small"></div>
-          </div></div></div>
-          <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body">
-            <h6 class="fw-bold">Tài khoản Nội bộ (<code>org.StaffUsers</code>)</h6>
-            <div id="admin-staff" class="small"></div>
-          </div></div></div>
+          <!-- Create Internal Staff User -->
+          <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <h6 class="fw-bold text-success"><i class="bi bi-person-plus-fill me-1"></i>Tạo Tài khoản Nhân sự Nội bộ</h6>
+                <p class="small text-muted mb-3">Cấp tài khoản cho Lễ tân (<code>Staff</code>), Quản lý chi nhánh (<code>Manager</code>) hoặc Quản trị hệ thống (<code>Admin</code>). Mật khẩu được băm <code>bcrypt</code>.</p>
+                <form id="form-admin-create-staff" novalidate>
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1" for="as-username">Tên đăng nhập / Email nội bộ <span class="text-danger">*</span></label>
+                    <input id="as-username" type="text" class="form-control form-control-sm font-mono" placeholder="vd: staff_hcm1_02" maxlength="50" autocomplete="off">
+                    <div class="invalid-feedback" id="as-username-err">Tên đăng nhập 3–50 ký tự, không chứa khoảng trắng.</div>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1" for="as-fullname">Họ và tên <span class="text-danger">*</span></label>
+                    <input id="as-fullname" type="text" class="form-control form-control-sm" placeholder="vd: Trần Minh Quân" maxlength="100">
+                    <div class="invalid-feedback">Vui lòng nhập họ tên (2–100 ký tự).</div>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold mb-1" for="as-password">Mật khẩu khởi tạo <span class="text-danger">*</span></label>
+                    <input id="as-password" type="password" class="form-control form-control-sm" placeholder="Tối thiểu 6 ký tự" maxlength="100" autocomplete="new-password">
+                    <div class="invalid-feedback">Mật khẩu tối thiểu 6 ký tự.</div>
+                  </div>
+                  <div class="row g-2 mb-3">
+                    <div class="col-5">
+                      <label class="form-label small fw-semibold mb-1" for="as-role">Vai trò (Role)</label>
+                      <select id="as-role" class="form-select form-select-sm">
+                        <option value="Staff">Staff (Lễ tân)</option>
+                        <option value="Manager">Manager (Quản lý)</option>
+                        <option value="Admin">Admin (Hệ thống)</option>
+                      </select>
+                    </div>
+                    <div class="col-7">
+                      <label class="form-label small fw-semibold mb-1" for="as-branch">Chi nhánh công tác</label>
+                      <select id="as-branch" class="form-select form-select-sm"></select>
+                      <div class="invalid-feedback" id="as-branch-err">Vai trò Staff/Manager cần gắn với 1 chi nhánh cụ thể.</div>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-sm btn-emerald w-100 fw-semibold" id="btn-admin-create-staff">
+                    <i class="bi bi-person-fill-add me-1"></i>Tạo tài khoản nội bộ
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- StaffUsers RBAC Table -->
+          <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-people-fill text-primary me-1"></i>Danh sách Tài khoản Nội bộ (<code>org.StaffUsers</code>)</h6>
+                    <small class="text-muted">Đổi Role, điều chuyển Chi nhánh hoặc Khóa/Mở khóa trực tiếp qua <code>PATCH /api/admin/staff-users/{id}</code>.</small>
+                  </div>
+                  <div class="d-flex gap-2 align-items-center">
+                    <select id="staff-role-filter" class="form-select form-select-sm" style="max-width:155px">
+                      <option value="">Tất cả Role</option>
+                      <option value="Staff">Staff</option>
+                      <option value="Manager">Manager</option>
+                      <option value="Admin">Admin</option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-reload-staff">
+                      <i class="bi bi-arrow-clockwise"></i> Làm mới
+                    </button>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>ID</th>
+                        <th>Tài khoản / Họ tên</th>
+                        <th style="min-width:130px">Vai trò (Role)</th>
+                        <th style="min-width:185px">Chi nhánh</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end" style="min-width:185px">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-staff-tbody">
+                      <tr><td colspan="6" class="text-center text-muted py-3">Đang tải danh sách nhân sự nội bộ...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- TAB 3: AUDIT LOGS -->
-      <div class="tab-pane fade" id="tab-audit">
-        <div class="card border-0 shadow-sm"><div class="card-body">
-          <h6 class="fw-bold">Nhật ký Hệ thống (<code>audit.AuditLogs</code>)</h6>
-          <div class="table-responsive">
-            <table class="table table-sm table-striped small mb-0">
-              <thead><tr><th>ID</th><th>Bảng</th><th>Hành động</th><th>Giá trị cũ</th><th>Giá trị mới</th><th>Người thực hiện</th><th>Thời gian</th></tr></thead>
-              <tbody id="audit-tbody"></tbody>
-            </table>
+      <!-- ================================================================ -->
+      <!-- TAB 3: BRANCHES, SYSTEM SETTINGS & HOLIDAYS                      -->
+      <!-- ================================================================ -->
+      <div class="tab-pane fade" id="tab-infra" role="tabpanel">
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <h6 class="fw-bold"><i class="bi bi-geo-alt-fill text-success me-1"></i>Danh sách Chi nhánh (<code>org.Branches</code>)</h6>
+                <div class="table-responsive mb-3">
+                  <table class="table table-sm table-striped small mb-0">
+                    <thead><tr><th>ID</th><th>Mã</th><th>Tên chi nhánh</th><th>Thành phố</th><th>SĐT</th></tr></thead>
+                    <tbody id="admin-branches-tbody"></tbody>
+                  </table>
+                </div>
+                <h6 class="fw-bold small text-muted border-top pt-2">Thêm Chi nhánh Mới</h6>
+                <form id="form-create-branch" novalidate>
+                  <div class="row g-2 mb-2">
+                    <div class="col-4">
+                      <input id="b-code" class="form-control form-control-sm font-mono text-uppercase" placeholder="Mã (HN-CG)" maxlength="20">
+                      <div class="invalid-feedback">Mã 2–20 ký tự.</div>
+                    </div>
+                    <div class="col-8">
+                      <input id="b-name" class="form-control form-control-sm" placeholder="Tên chi nhánh" maxlength="150">
+                      <div class="invalid-feedback">Nhập tên chi nhánh.</div>
+                    </div>
+                  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-5">
+                      <select id="b-city" class="form-select form-select-sm">
+                        <option value="Hà Nội">Hà Nội</option>
+                        <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                      </select>
+                    </div>
+                    <div class="col-7">
+                      <input id="b-phone" class="form-control form-control-sm font-mono" placeholder="SĐT (0243888999)" maxlength="20">
+                      <div class="invalid-feedback">SĐT từ 9–20 ký tự số.</div>
+                    </div>
+                  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-6"><input id="b-addr" class="form-control form-control-sm" placeholder="Địa chỉ chi tiết"></div>
+                    <div class="col-3"><input id="b-lat" type="number" step="0.0001" class="form-control form-control-sm font-mono" value="21.0285" title="Latitude"></div>
+                    <div class="col-3"><input id="b-lng" type="number" step="0.0001" class="form-control form-control-sm font-mono" value="105.8542" title="Longitude"></div>
+                  </div>
+                  <button type="submit" class="btn btn-sm btn-outline-success fw-semibold" id="btn-create-branch">
+                    <i class="bi bi-plus-circle"></i> Thêm chi nhánh
+                  </button>
+                </form>
+              </div>
+            </div>
           </div>
-        </div></div>
+
+          <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <h6 class="fw-bold"><i class="bi bi-sliders text-primary me-1"></i>Tham số Hệ thống (<code>org.SystemSettings</code>)</h6>
+                <div id="admin-settings-box" class="small mb-3"></div>
+
+                <h6 class="fw-bold border-top pt-2"><i class="bi bi-calendar-heart text-danger me-1"></i>Danh mục Ngày lễ (<code>org.Holidays</code> — áp giá <code>Holiday</code>)</h6>
+                <form id="form-add-holiday" class="row g-2 mb-2" novalidate>
+                  <div class="col-5">
+                    <input id="h-date" type="date" class="form-control form-control-sm">
+                    <div class="invalid-feedback">Chọn ngày lễ.</div>
+                  </div>
+                  <div class="col-5">
+                    <input id="h-name" class="form-control form-control-sm" placeholder="Tên ngày lễ" maxlength="150">
+                    <div class="invalid-feedback">Nhập tên lễ.</div>
+                  </div>
+                  <div class="col-2">
+                    <button type="submit" class="btn btn-sm btn-primary w-100" id="btn-add-holiday">Thêm</button>
+                  </div>
+                </form>
+                <div id="admin-holidays-box" class="small" style="max-height:170px;overflow-y:auto"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- TAB 4: PII-FREE AUDIT LOGS                                       -->
+      <!-- ================================================================ -->
+      <div class="tab-pane fade" id="tab-audit" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <h6 class="fw-bold mb-0"><i class="bi bi-journal-text text-info me-1"></i>Nhật ký Hệ thống Phi-PII (<code>audit.AuditLogs</code>)</h6>
+              <div class="d-flex gap-2">
+                <input id="audit-filter-input" type="text" class="form-control form-control-sm" placeholder="Lọc theo bảng / hành động..." style="max-width:220px">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-reload-audit">
+                  <i class="bi bi-arrow-clockwise"></i> Làm mới
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive" style="max-height:480px;overflow-y:auto">
+              <table class="table table-sm table-striped small mb-0">
+                <thead class="table-light sticky-top">
+                  <tr><th>ID</th><th>Bảng</th><th>Hành động</th><th>Giá trị cũ</th><th>Giá trị mới</th><th>Người thực hiện</th><th>Thời gian</th></tr>
+                </thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </main>
 
+  <div id="ss-footer"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script type="module">
     import { apiFetch } from '/assets/js/api.js';
-    import { renderNavbar, requireRolePage } from '/assets/js/auth.js';
-    import { showToast, todayISO } from '/assets/js/utils.js';
+    import { getUser, renderFooter, renderNavbar, requireRolePage } from '/assets/js/auth.js';
+    import { escapeHtml, formatDateTimeVN, formatDateVN, showErrorModal, showToast, todayISO } from '/assets/js/utils.js';
 
-    requireRolePage(['Admin']);
+    const currentUser = requireRolePage(['Admin']);
     await renderNavbar('admin');
+    renderFooter();
+
+    let branchesList = [];
+    let staffUsersList = [];
+    let auditLogsList = [];
+    let currentGridCourts = [];
+
+    function setInvalid(el, isInvalid, msg = '') {
+      if (!el) return;
+      if (isInvalid) {
+        el.classList.add('is-invalid');
+        const fb = el.parentElement?.querySelector('.invalid-feedback');
+        if (fb && msg) fb.textContent = msg;
+      } else {
+        el.classList.remove('is-invalid');
+      }
+    }
+
     document.getElementById('cc-date').value = todayISO(5);
 
-    document.getElementById('btn-run-cc').addEventListener('click', async () => {
+    // =========================================================================
+    // CONCURRENCY DEMO CONTROLS (N = 2..50 BOTS + REAL @@SPID TABLE)
+    // =========================================================================
+    const ccSlider = document.getElementById('cc-bots-slider');
+    const ccInput = document.getElementById('cc-bots-input');
+    const ccBtnLabel = document.getElementById('cc-btn-n-label');
+
+    function validateAndSyncBotCount(rawVal, fromSlider = false) {
+      const n = Number(rawVal);
+      if (String(rawVal).trim() === '' || Number.isNaN(n) || !Number.isInteger(n) || n < 2 || n > 50) {
+        setInvalid(ccInput, true, 'Số lượng bot N bắt buộc là số nguyên từ 2 đến 50.');
+        return null;
+      }
+      setInvalid(ccInput, false);
+      if (!fromSlider) ccSlider.value = String(n);
+      ccInput.value = String(n);
+      ccBtnLabel.textContent = String(n);
+      return n;
+    }
+
+    ccSlider.addEventListener('input', () => validateAndSyncBotCount(ccSlider.value, true));
+    ccInput.addEventListener('input', () => validateAndSyncBotCount(ccInput.value, false));
+    document.querySelectorAll('.cc-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => validateAndSyncBotCount(btn.dataset.n, false));
+    });
+
+    async function loadConcurrencyGridSlots(autoPickFree = false) {
+      const branchId = Number(document.getElementById('cc-branch').value || 1);
+      const playDate = document.getElementById('cc-date').value || todayISO(5);
+      const grid = await apiFetch(`/api/branches/${branchId}/grid?play_date=${encodeURIComponent(playDate)}`);
+      currentGridCourts = grid.courts || [];
+
+      const courtSel = document.getElementById('cc-court');
+      const prevCourt = courtSel.value;
+      courtSel.innerHTML = currentGridCourts.map(c => {
+        const freeCnt = (c.cells || []).filter(x => x.status === 'Available').length;
+        return `<option value="${c.CourtID}">#${c.CourtID} — ${escapeHtml(c.CourtName)} (${escapeHtml(c.CourtType)} · ${freeCnt} slot trống)</option>`;
+      }).join('') || '<option value="">Không có sân hoạt động</option>';
+
+      if (!autoPickFree && prevCourt && currentGridCourts.some(c => String(c.CourtID) === String(prevCourt))) {
+        courtSel.value = prevCourt;
+      } else {
+        const courtWithFree = currentGridCourts.find(c => (c.cells || []).some(x => x.status === 'Available'));
+        if (courtWithFree) courtSel.value = String(courtWithFree.CourtID);
+      }
+      populateSlotSelectForCourt(autoPickFree);
+    }
+
+    function populateSlotSelectForCourt(forceFirstAvailable = false) {
+      const courtId = Number(document.getElementById('cc-court').value);
+      const slotSel = document.getElementById('cc-slot');
+      const prevSlot = slotSel.value;
+      const courtObj = currentGridCourts.find(c => c.CourtID === courtId);
+      const cells = courtObj?.cells || [];
+
+      if (!cells.length) {
+        slotSel.innerHTML = '<option value="">Không có slot mở cửa</option>';
+        return;
+      }
+
+      slotSel.innerHTML = cells.map(cell => {
+        const statusTag = cell.status === 'Available'
+          ? '✅ Trống'
+          : (cell.status === 'Held' ? '⏳ Đang giữ chỗ' : (cell.status === 'Booked' ? '🔒 Đã đặt' : `⛔ ${cell.status}`));
+        return `<option value="${cell.slot_id}">Slot #${cell.slot_id} (${escapeHtml(cell.start_time)}-${escapeHtml(cell.end_time)}) — ${statusTag}</option>`;
+      }).join('');
+
+      if (!forceFirstAvailable && prevSlot && cells.some(c => String(c.slot_id) === String(prevSlot) && c.status === 'Available')) {
+        slotSel.value = prevSlot;
+      } else {
+        const firstFree = cells.find(c => c.status === 'Available');
+        if (firstFree) slotSel.value = String(firstFree.slot_id);
+      }
+    }
+
+    document.getElementById('cc-branch').addEventListener('change', () => {
+      loadConcurrencyGridSlots(true).catch(err => showErrorModal(err));
+    });
+    document.getElementById('cc-date').addEventListener('change', () => {
+      loadConcurrencyGridSlots(true).catch(err => showErrorModal(err));
+    });
+    document.getElementById('cc-court').addEventListener('change', () => {
+      populateSlotSelectForCourt(false);
+    });
+    document.getElementById('btn-cc-pick-free').addEventListener('click', async () => {
+      try {
+        await loadConcurrencyGridSlots(true);
+        const freeCellExists = currentGridCourts.some(c => (c.cells || []).some(x => x.status === 'Available'));
+        if (!freeCellExists) {
+          // Move forward 1 day to find an open day
+          const curDate = new Date(document.getElementById('cc-date').value || todayISO(5));
+          curDate.setDate(curDate.getDate() + 1);
+          document.getElementById('cc-date').value = curDate.toISOString().slice(0, 10);
+          await loadConcurrencyGridSlots(true);
+        }
+        showToast('Đã chọn sẵn sân và khung giờ đang trống để sẵn sàng bắn N bots!');
+      } catch (err) {
+        showErrorModal(err);
+      }
+    });
+
+    document.getElementById('btn-run-cc').addEventListener('click', async (e) => {
+      const botCount = validateAndSyncBotCount(ccInput.value, false);
+      const branchId = Number(document.getElementById('cc-branch').value || 1);
+      const courtEl = document.getElementById('cc-court');
+      const dateEl = document.getElementById('cc-date');
+      const slotEl = document.getElementById('cc-slot');
+
+      const courtId = Number(courtEl.value);
+      const playDate = dateEl.value;
+      const slotId = Number(slotEl.value);
+
+      let hasErr = botCount === null;
+      if (!courtId) { setInvalid(courtEl, true); hasErr = true; } else setInvalid(courtEl, false);
+      if (!playDate) { setInvalid(dateEl, true); hasErr = true; } else setInvalid(dateEl, false);
+      if (!slotId || slotId < 1 || slotId > 36) { setInvalid(slotEl, true); hasErr = true; } else setInvalid(slotEl, false);
+      if (hasErr) return;
+
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      const origHtml = btn.innerHTML;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Đang đồng bộ Barrier &amp; bắn ${botCount} kết nối SQL...`;
+
       try {
         const res = await apiFetch('/api/demo/concurrency-test', {
           method: 'POST',
           body: JSON.stringify({
-            branch_id: 1,
-            court_id: Number(document.getElementById('cc-court').value),
-            play_date: document.getElementById('cc-date').value,
-            slot_id: Number(document.getElementById('cc-slot').value),
+            branch_id: branchId,
+            court_id: courtId,
+            play_date: playDate,
+            slot_id: slotId,
+            bot_count: botCount,
           }),
         });
+
+        const s = res.summary;
+        const winner = (res.results || []).find(r => r.status === 'SUCCESS');
+        const winnerBookingId = winner?.data?.BookingID || null;
+        const winnerBookingCode = winner?.data?.BookingCode || '';
+        const invariantOk = s.winners === 1 && s.blocked === (s.bot_count - 1);
+
         document.getElementById('cc-output').innerHTML = `
-          <div class="alert alert-light border py-2">Kết quả: <strong class="text-success">${res.summary.winners} Thành công</strong> | <strong class="text-danger">${res.summary.blocked} Bị chặn (409)</strong></div>
-          ${res.results.map(r => `
-            <div class="p-2 mb-1 rounded border ${r.status === 'SUCCESS' ? 'bg-success-subtle' : 'bg-danger-subtle'}">
-              <strong>${r.worker}</strong> (${r.elapsed_ms}ms) → <code>${r.status}</code>
-              ${r.data ? `<div class="font-mono">Mã đơn: ${r.data.BookingCode}</div>` : `<div class="text-danger small">${r.sql_error}</div>`}
-            </div>`).join('')}`;
-      } catch (e) { showToast(e.message, 'danger'); }
+          <div class="row g-2 mb-2">
+            <div class="col-6 col-md-3">
+              <div class="p-2 rounded border bg-white">
+                <div class="text-muted" style="font-size:0.75rem">Tổng Bots / <code>@@SPID</code> thật</div>
+                <div class="fs-6 fw-bold font-mono text-primary">${s.bot_count} bots / ${s.unique_spids} SPIDs</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-2 rounded border ${s.winners === 1 ? 'bg-success-subtle border-success' : 'bg-warning-subtle border-warning'}">
+                <div class="text-muted" style="font-size:0.75rem">Bot Thắng (201 Created)</div>
+                <div class="fs-6 fw-bold font-mono text-success">${s.winners} ${winnerBookingCode ? `(${escapeHtml(winnerBookingCode)})` : ''}</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-2 rounded border bg-danger-subtle border-danger-subtle">
+                <div class="text-muted" style="font-size:0.75rem">Bot Bị chặn trùng (409)</div>
+                <div class="fs-6 fw-bold font-mono text-danger">${s.blocked} / ${s.bot_count - 1} dự kiến</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-2 rounded border bg-white">
+                <div class="text-muted" style="font-size:0.75rem">Độ trễ SQL (Min / Avg / Max)</div>
+                <div class="fs-6 fw-bold font-mono">${s.min_ms} / ${s.avg_ms} / ${s.max_ms} ms</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 alert ${invariantOk ? 'alert-success' : 'alert-warning'} py-2 px-3 mb-2">
+            <div>
+              ${invariantOk
+                ? `<i class="bi bi-patch-check-fill me-1"></i><strong>Kiểm định Toàn vẹn ĐẠT 100%:</strong> Đúng <strong>1</strong> bot thắng (<code>SPID ${winner?.spid}</code>, mã đơn <code class="fw-bold">${escapeHtml(winnerBookingCode)}</code>) và đúng <strong>${s.blocked}</strong> bot còn lại bị SQL Server chặn trùng!`
+                : `<i class="bi bi-info-circle-fill me-1"></i>Kết quả: <strong>${s.winners}</strong> thắng / <strong>${s.blocked}</strong> bị chặn. (Nếu 0 thắng, khung giờ này đã có người đặt từ trước — bấm "Tự chọn Slot trống kế tiếp" hoặc giải phóng đơn vừa test).`}
+            </div>
+            ${winnerBookingId ? `
+              <button type="button" class="btn btn-xs btn-outline-dark fw-semibold" id="btn-release-cc-winner" data-bid="${winnerBookingId}" data-code="${escapeHtml(winnerBookingCode)}">
+                <i class="bi bi-trash3"></i> Hủy &amp; Giải phóng đơn test (${escapeHtml(winnerBookingCode)})
+              </button>` : ''}
+          </div>
+
+          <div class="table-responsive border rounded" style="max-height:380px;overflow-y:auto">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light sticky-top">
+                <tr>
+                  <th>#</th>
+                  <th>Bot</th>
+                  <th>SQL <code>@@SPID</code></th>
+                  <th>Mốc chạm DB (<code>SYSDATETIME</code>)</th>
+                  <th>Kết quả</th>
+                  <th>Mã lỗi / Chi tiết SQL</th>
+                  <th class="text-end">Thời gian</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${(res.results || []).map((r, idx) => {
+                  const isWin = r.status === 'SUCCESS';
+                  const errCode = r.error_code || (isWin ? 'CREATED_201' : 'SLOT_ALREADY_BOOKED (50001)');
+                  return `
+                    <tr class="${isWin ? 'table-success fw-semibold' : ''}">
+                      <td class="font-mono text-muted">${idx + 1}</td>
+                      <td class="font-mono">${escapeHtml(r.worker)}</td>
+                      <td><span class="badge ${isWin ? 'bg-success' : 'bg-dark'} font-mono">SPID ${r.spid ?? '—'}</span></td>
+                      <td class="font-mono text-muted">${escapeHtml(r.hit_timestamp || '—')}</td>
+                      <td>
+                        ${isWin
+                          ? '<span class="badge bg-success"><i class="bi bi-trophy-fill me-1"></i>THẮNG (201)</span>'
+                          : '<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-shield-fill-x me-1"></i>BỊ CHẶN (409)</span>'}
+                      </td>
+                      <td>
+                        <code class="${isWin ? 'text-success fw-bold' : 'text-danger'}">${escapeHtml(errCode)}</code>
+                        ${isWin && r.data
+                          ? `<span class="ms-1 font-mono">→ Mã đơn: <strong>${escapeHtml(r.data.BookingCode)}</strong> (#${r.data.BookingID})</span>`
+                          : `<div class="text-muted text-truncate" style="max-width:390px" title="${escapeHtml(r.sql_error || '')}">${escapeHtml(r.sql_error || '')}</div>`}
+                      </td>
+                      <td class="text-end font-mono">${r.elapsed_ms} ms</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+
+        await loadConcurrencyGridSlots(false);
+
+        const releaseBtn = document.getElementById('btn-release-cc-winner');
+        if (releaseBtn) {
+          releaseBtn.addEventListener('click', async () => {
+            releaseBtn.disabled = true;
+            try {
+              await apiFetch(`/api/bookings/${releaseBtn.dataset.bid}/cancel`, {
+                method: 'POST',
+                body: JSON.stringify({ reason: 'Dọn dữ liệu đơn test Concurrency Demo' }),
+              });
+              showToast(`Đã hủy và giải phóng slot của đơn test ${releaseBtn.dataset.code}.`);
+              releaseBtn.remove();
+              await loadConcurrencyGridSlots(false);
+            } catch (err) {
+              showErrorModal(err);
+              releaseBtn.disabled = false;
+            }
+          });
+        }
+      } catch (err) {
+        showErrorModal(err);
+      } finally {
+        btn.disabled = false;
+        ccBtnLabel.textContent = ccInput.value;
+        btn.innerHTML = `<i class="bi bi-rocket-takeoff-fill me-1"></i>Bắn đồng thời <span id="cc-btn-n-label">${escapeHtml(ccInput.value)}</span> Bots tranh Slot!`;
+      }
     });
 
-    document.getElementById('btn-run-sqli').addEventListener('click', async () => {
+    // Demo 2: SQL Injection Sandbox
+    document.querySelectorAll('.sqli-sample-btn').forEach(b => {
+      b.addEventListener('click', () => { document.getElementById('sqli-input').value = b.dataset.val; });
+    });
+
+    document.getElementById('btn-run-sqli').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
       try {
         const kw = document.getElementById('sqli-input').value;
         const res = await apiFetch(`/api/demo/sqli-compare?keyword=${encodeURIComponent(kw)}`);
         document.getElementById('sqli-output').innerHTML = `
-          <div class="p-2 mb-2 rounded bg-danger-subtle border">
-            <strong>❌ Vulnerable (Nối chuỗi):</strong> Trả về <strong>${res.vulnerable.row_count}</strong> sân!<br>
-            <code class="small">${res.vulnerable.sql}</code>
+          <div class="p-2 mb-2 rounded bg-danger-subtle border border-danger-subtle">
+            <strong>❌ Vulnerable (Nối chuỗi trực tiếp):</strong> Lộ <strong>${res.vulnerable.row_count}</strong> dòng sân!<br>
+            <code class="small text-break">${escapeHtml(res.vulnerable.sql)}</code>
           </div>
-          <div class="p-2 rounded bg-success-subtle border">
-            <strong>✅ Parameterized Query:</strong> Trả về <strong>${res.parameterized.row_count}</strong> sân (An toàn tuyệt đối!)<br>
-            <code class="small">${res.parameterized.sql}</code>
+          <div class="p-2 rounded bg-success-subtle border border-success-subtle">
+            <strong>✅ Parameterized Query (Chuẩn toàn hệ thống):</strong> Trả về <strong>${res.parameterized.row_count}</strong> sân (An toàn tuyệt đối!)<br>
+            <code class="small text-break">${escapeHtml(res.parameterized.sql)}</code>
           </div>`;
-      } catch (e) { showToast(e.message, 'danger'); }
+      } catch (err) {
+        showErrorModal(err);
+      } finally {
+        btn.disabled = false;
+      }
     });
 
-    document.getElementById('btn-run-priv').addEventListener('click', async () => {
+    // Demo 3: Role Privacy Proof
+    document.getElementById('btn-run-priv').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
       try {
         const res = await apiFetch('/api/demo/role-privacy-proof');
-        document.getElementById('priv-output').innerHTML = res.probes.map(p => `
-          <div class="p-2 mb-1 rounded border ${p.allowed ? 'bg-success-subtle' : 'bg-danger-subtle'}">
-            <strong>${p.allowed ? '✅' : '🚫'} ${p.label}</strong>
-            <div class="font-mono small text-muted">${p.sql}</div>
-            ${p.allowed ? `<div class="small">Kết quả: ${p.result}</div>` : `<div class="text-danger small">${p.sql_error}</div>`}
+        document.getElementById('priv-output').innerHTML = (res.probes || []).map(p => `
+          <div class="p-2 mb-1 rounded border ${p.allowed ? 'bg-success-subtle border-success-subtle' : 'bg-danger-subtle border-danger-subtle'}">
+            <strong>${p.allowed ? '✅' : '🚫'} ${escapeHtml(p.label)}</strong>
+            <div class="font-mono small text-muted">${escapeHtml(p.sql)}</div>
+            ${p.allowed ? `<div class="small">Kết quả: <code>${escapeHtml(p.result)}</code></div>` : `<div class="text-danger small font-mono">${escapeHtml(p.sql_error)}</div>`}
           </div>`).join('');
-      } catch (e) { showToast(e.message, 'danger'); }
+      } catch (err) {
+        showErrorModal(err);
+      } finally {
+        btn.disabled = false;
+      }
     });
 
-    // Load infra & audit
-    const [bRes, sRes, aRes] = await Promise.all([
-      apiFetch('/api/admin/branches'),
-      apiFetch('/api/admin/staff-users'),
-      apiFetch('/api/admin/audit-logs'),
-    ]);
-    document.getElementById('admin-branches').innerHTML = bRes.branches.map(b => `<div class="py-1 border-bottom"><strong>${b.BranchCode}</strong> — ${b.BranchName} (${b.City})</div>`).join('');
-    document.getElementById('admin-staff').innerHTML = sRes.staff_users.map(s => `<div class="py-1 border-bottom"><code>${s.Username}</code> — ${s.FullName} <span class="badge bg-secondary">${s.Role}</span></div>`).join('');
-    document.getElementById('audit-tbody').innerHTML = aRes.audit_logs.map(a => `
-      <tr><td>${a.AuditLogID}</td><td><code>${a.TableName}</code></td><td><span class="badge bg-info text-dark">${a.ActionType}</span></td>
-      <td class="font-mono">${a.OldValues || ''}</td><td class="font-mono">${a.NewValues || ''}</td><td>${a.ChangedByActor}</td><td>${a.ChangedAt}</td></tr>`).join('') || '<tr><td colspan="7" class="text-muted text-center">Chưa có bản ghi AuditLog.</td></tr>';
+    // =========================================================================
+    // TAB 2: INTERNAL STAFF USERS RBAC (POST & PATCH /api/admin/staff-users)
+    // =========================================================================
+    function syncCreateStaffBranchByRole() {
+      const role = document.getElementById('as-role').value;
+      const brSel = document.getElementById('as-branch');
+      if (role === 'Admin') {
+        brSel.value = '0';
+        setInvalid(brSel, false);
+      } else if (brSel.value === '0' && branchesList.length) {
+        brSel.value = String(branchesList[0].BranchID);
+      }
+    }
+    document.getElementById('as-role').addEventListener('change', syncCreateStaffBranchByRole);
+
+    function renderStaffTable() {
+      const roleFilter = document.getElementById('staff-role-filter').value;
+      const filtered = roleFilter ? staffUsersList.filter(s => s.Role === roleFilter) : staffUsersList;
+      const tbody = document.getElementById('admin-staff-tbody');
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Không có tài khoản nhân sự nội bộ nào khớp bộ lọc.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const isSelf = currentUser && Number(s.StaffID) === Number(currentUser.staff_id);
+        const curBid = s.BranchID ? Number(s.BranchID) : 0;
+        const branchOpts = `<option value="0" ${curBid === 0 ? 'selected' : ''}>Toàn hệ thống (NULL)</option>` +
+          branchesList.map(b => `<option value="${b.BranchID}" ${curBid === Number(b.BranchID) ? 'selected' : ''}>${escapeHtml(b.BranchCode)} — ${escapeHtml(b.BranchName)}</option>`).join('');
+
+        return `
+          <tr data-staff-id="${s.StaffID}">
+            <td class="font-mono text-muted">#${s.StaffID}</td>
+            <td>
+              <div class="fw-bold font-mono">
+                ${escapeHtml(s.Username)}
+                ${isSelf ? '<span class="badge bg-primary ms-1">Đang đăng nhập</span>' : ''}
+              </div>
+              <div class="text-muted">${escapeHtml(s.FullName)} · <small>${formatDateTimeVN(s.CreatedAt)}</small></div>
+            </td>
+            <td>
+              <select class="form-select form-select-sm staff-role-sel" aria-label="Role của ${escapeHtml(s.Username)}">
+                <option value="Staff" ${s.Role === 'Staff' ? 'selected' : ''}>Staff</option>
+                <option value="Manager" ${s.Role === 'Manager' ? 'selected' : ''}>Manager</option>
+                <option value="Admin" ${s.Role === 'Admin' ? 'selected' : ''}>Admin</option>
+              </select>
+            </td>
+            <td>
+              <select class="form-select form-select-sm staff-branch-sel" aria-label="Chi nhánh của ${escapeHtml(s.Username)}">
+                ${branchOpts}
+              </select>
+              <div class="invalid-feedback">Staff/Manager cần chọn chi nhánh.</div>
+            </td>
+            <td>
+              ${s.IsActive
+                ? '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Hoạt động</span>'
+                : '<span class="badge bg-danger"><i class="bi bi-lock-fill me-1"></i>Đã khóa</span>'}
+            </td>
+            <td class="text-end text-nowrap">
+              <button type="button" class="btn btn-xs btn-emerald fw-semibold me-1 btn-save-staff" data-id="${s.StaffID}" data-username="${escapeHtml(s.Username)}">
+                <i class="bi bi-floppy"></i> Lưu Role/CN
+              </button>
+              <button type="button" class="btn btn-xs ${s.IsActive ? 'btn-outline-danger' : 'btn-outline-success'} fw-semibold btn-toggle-staff"
+                      data-id="${s.StaffID}" data-next="${s.IsActive ? '0' : '1'}" data-username="${escapeHtml(s.Username)}">
+                <i class="bi ${s.IsActive ? 'bi-lock' : 'bi-unlock'}"></i> ${s.IsActive ? 'Khóa' : 'Mở khóa'}
+              </button>
+            </td>
+          </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('.staff-role-sel').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const row = sel.closest('tr');
+          const brSel = row.querySelector('.staff-branch-sel');
+          if (sel.value === 'Admin') {
+            brSel.value = '0';
+            setInvalid(brSel, false);
+          } else if (brSel.value === '0' && branchesList.length) {
+            brSel.value = String(branchesList[0].BranchID);
+          }
+        });
+      });
+
+      tbody.querySelectorAll('.btn-save-staff').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const row = btn.closest('tr');
+          const roleSel = row.querySelector('.staff-role-sel');
+          const brSel = row.querySelector('.staff-branch-sel');
+          const newRole = roleSel.value;
+          const newBid = Number(brSel.value);
+
+          if ((newRole === 'Staff' || newRole === 'Manager') && newBid === 0) {
+            setInvalid(brSel, true, 'Vai trò Staff hoặc Manager bắt buộc phải gắn với một chi nhánh.');
+            return;
+          }
+          setInvalid(brSel, false);
+
+          btn.disabled = true;
+          const orig = btn.innerHTML;
+          btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+          try {
+            const resp = await apiFetch(`/api/admin/staff-users/${btn.dataset.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({
+                role: newRole,
+                branch_id: newBid, // 0 -> NULL in backend router
+              }),
+            });
+            showToast(resp.message || `Đã cập nhật phân quyền cho ${btn.dataset.username}.`);
+            await loadStaffUsers();
+            await loadAuditLogs();
+          } catch (err) {
+            showErrorModal(err, { onReload: loadStaffUsers });
+            btn.disabled = false;
+            btn.innerHTML = orig;
+          }
+        });
+      });
+
+      tbody.querySelectorAll('.btn-toggle-staff').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const nextActive = btn.dataset.next === '1';
+          btn.disabled = true;
+          try {
+            const resp = await apiFetch(`/api/admin/staff-users/${btn.dataset.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ is_active: nextActive }),
+            });
+            showToast(resp.message || `Đã ${nextActive ? 'mở khóa' : 'khóa'} tài khoản ${btn.dataset.username}.`);
+            await loadStaffUsers();
+          } catch (err) {
+            showErrorModal(err, { onReload: loadStaffUsers });
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    async function loadStaffUsers() {
+      const res = await apiFetch('/api/admin/staff-users');
+      staffUsersList = res.staff_users || [];
+      renderStaffTable();
+    }
+
+    document.getElementById('staff-role-filter').addEventListener('change', renderStaffTable);
+    document.getElementById('btn-reload-staff').addEventListener('click', () => {
+      loadStaffUsers().catch(err => showErrorModal(err));
+    });
+
+    document.getElementById('form-admin-create-staff').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const uEl = document.getElementById('as-username');
+      const fnEl = document.getElementById('as-fullname');
+      const pwEl = document.getElementById('as-password');
+      const roleEl = document.getElementById('as-role');
+      const brEl = document.getElementById('as-branch');
+
+      const username = uEl.value.trim();
+      const fullName = fnEl.value.trim();
+      const password = pwEl.value;
+      const role = roleEl.value;
+      const rawBid = Number(brEl.value);
+
+      let invalid = false;
+      if (username.length < 3 || username.length > 50 || /\s/.test(username)) {
+        setInvalid(uEl, true, 'Tên đăng nhập từ 3–50 ký tự và không chứa khoảng trắng.');
+        invalid = true;
+      } else {
+        setInvalid(uEl, false);
+      }
+
+      if (fullName.length < 2 || fullName.length > 100) {
+        setInvalid(fnEl, true, 'Họ và tên phải từ 2–100 ký tự.');
+        invalid = true;
+      } else {
+        setInvalid(fnEl, false);
+      }
+
+      if (!password || password.length < 6) {
+        setInvalid(pwEl, true, 'Mật khẩu phải có ít nhất 6 ký tự.');
+        invalid = true;
+      } else {
+        setInvalid(pwEl, false);
+      }
+
+      if ((role === 'Staff' || role === 'Manager') && rawBid === 0) {
+        setInvalid(brEl, true, 'Vai trò Staff hoặc Manager bắt buộc phải chọn chi nhánh công tác.');
+        invalid = true;
+      } else {
+        setInvalid(brEl, false);
+      }
+
+      if (invalid) return;
+
+      const btn = document.getElementById('btn-admin-create-staff');
+      btn.disabled = true;
+      const origHtml = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang tạo...';
+      try {
+        const resp = await apiFetch('/api/admin/staff-users', {
+          method: 'POST',
+          body: JSON.stringify({
+            username,
+            full_name: fullName,
+            password,
+            role,
+            branch_id: rawBid === 0 ? null : rawBid,
+          }),
+        });
+        uEl.value = '';
+        fnEl.value = '';
+        pwEl.value = '';
+        showToast(resp.message || `Đã tạo tài khoản ${username} (${role}) thành công!`);
+        await loadStaffUsers();
+      } catch (err) {
+        if (err.status === 409 || err.errorCode === 'DUPLICATE_USERNAME' || err.errorCode === 'DUPLICATE_KEY') {
+          setInvalid(uEl, true, 'Tên đăng nhập / email nội bộ này đã tồn tại trong hệ thống.');
+        }
+        showErrorModal(err);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    });
+
+    // =========================================================================
+    // TAB 3: BRANCHES, SETTINGS & HOLIDAYS
+    // =========================================================================
+    async function loadBranchesAndSettings() {
+      const [bRes, setRes] = await Promise.all([
+        apiFetch('/api/admin/branches'),
+        apiFetch('/api/admin/settings'),
+      ]);
+      branchesList = bRes.branches || [];
+
+      // Populate branch selects in Concurrency Demo & Staff Creation
+      document.getElementById('cc-branch').innerHTML = branchesList.map(b =>
+        `<option value="${b.BranchID}">${escapeHtml(b.BranchCode)} — ${escapeHtml(b.BranchName)}</option>`
+      ).join('');
+
+      document.getElementById('as-branch').innerHTML =
+        branchesList.map(b => `<option value="${b.BranchID}">${escapeHtml(b.BranchCode)} — ${escapeHtml(b.BranchName)}</option>`).join('') +
+        `<option value="0">Toàn hệ thống (NULL — Admin)</option>`;
+      syncCreateStaffBranchByRole();
+
+      document.getElementById('admin-branches-tbody').innerHTML = branchesList.map(b => `
+        <tr>
+          <td class="font-mono">#${b.BranchID}</td>
+          <td><span class="badge bg-dark font-mono">${escapeHtml(b.BranchCode)}</span></td>
+          <td class="fw-semibold">${escapeHtml(b.BranchName)}<div class="text-muted" style="font-size:0.72rem">${escapeHtml(b.Address)}</div></td>
+          <td>${escapeHtml(b.City)}</td>
+          <td class="font-mono">${escapeHtml(b.Phone)}</td>
+        </tr>`).join('');
+
+      const settings = setRes.settings || [];
+      document.getElementById('admin-settings-box').innerHTML = settings.map(st => `
+        <div class="d-flex gap-2 align-items-center py-1 border-bottom">
+          <div class="flex-grow-1">
+            <code class="fw-bold">${escapeHtml(st.SettingKey)}</code>
+            <div class="text-muted" style="font-size:0.73rem">${escapeHtml(st.Description || '')}</div>
+          </div>
+          <input type="text" class="form-control form-control-sm font-mono setting-val-in" style="max-width:120px" value="${escapeHtml(st.SettingValue)}">
+          <button type="button" class="btn btn-xs btn-outline-primary btn-save-setting" data-key="${escapeHtml(st.SettingKey)}">Lưu</button>
+        </div>`).join('');
+
+      document.querySelectorAll('.btn-save-setting').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const val = btn.parentElement.querySelector('.setting-val-in').value.trim();
+          btn.disabled = true;
+          try {
+            await apiFetch('/api/admin/settings', {
+              method: 'PUT',
+              body: JSON.stringify({ setting_key: btn.dataset.key, setting_value: val }),
+            });
+            showToast(`Đã cập nhật tham số ${btn.dataset.key}.`);
+          } catch (err) { showErrorModal(err); } finally { btn.disabled = false; }
+        });
+      });
+
+      const holidays = setRes.holidays || [];
+      document.getElementById('admin-holidays-box').innerHTML = holidays.map(h =>
+        `<div class="d-flex justify-content-between py-1 border-bottom"><span class="font-mono fw-semibold">${formatDateVN(h.HolidayDate)}</span><span>${escapeHtml(h.HolidayName)}</span></div>`
+      ).join('') || '<div class="text-muted">Chưa có ngày lễ nào.</div>';
+    }
+
+    document.getElementById('form-create-branch').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const codeEl = document.getElementById('b-code');
+      const nameEl = document.getElementById('b-name');
+      const phoneEl = document.getElementById('b-phone');
+      const addrEl = document.getElementById('b-addr');
+
+      const code = codeEl.value.trim().toUpperCase();
+      const name = nameEl.value.trim();
+      const phone = phoneEl.value.trim();
+      const addr = addrEl.value.trim();
+
+      let err = false;
+      if (code.length < 2) { setInvalid(codeEl, true); err = true; } else setInvalid(codeEl, false);
+      if (name.length < 2) { setInvalid(nameEl, true); err = true; } else setInvalid(nameEl, false);
+      if (phone.length < 9 || !/^[0-9+\- ]+$/.test(phone)) { setInvalid(phoneEl, true); err = true; } else setInvalid(phoneEl, false);
+      if (err) return;
+
+      const btn = document.getElementById('btn-create-branch');
+      btn.disabled = true;
+      try {
+        await apiFetch('/api/admin/branches', {
+          method: 'POST',
+          body: JSON.stringify({
+            branch_code: code,
+            branch_name: name,
+            city: document.getElementById('b-city').value,
+            address: addr || name,
+            phone,
+            latitude: Number(document.getElementById('b-lat').value || 21.0285),
+            longitude: Number(document.getElementById('b-lng').value || 105.8542),
+          }),
+        });
+        codeEl.value = '';
+        nameEl.value = '';
+        phoneEl.value = '';
+        addrEl.value = '';
+        showToast('Đã tạo chi nhánh mới!');
+        await loadBranchesAndSettings();
+        renderStaffTable();
+      } catch (ex) { showErrorModal(ex); } finally { btn.disabled = false; }
+    });
+
+    document.getElementById('form-add-holiday').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dEl = document.getElementById('h-date');
+      const nEl = document.getElementById('h-name');
+      let err = false;
+      if (!dEl.value) { setInvalid(dEl, true); err = true; } else setInvalid(dEl, false);
+      if (nEl.value.trim().length < 2) { setInvalid(nEl, true); err = true; } else setInvalid(nEl, false);
+      if (err) return;
+
+      const btn = document.getElementById('btn-add-holiday');
+      btn.disabled = true;
+      try {
+        await apiFetch('/api/admin/holidays', {
+          method: 'POST',
+          body: JSON.stringify({ holiday_date: dEl.value, holiday_name: nEl.value.trim() }),
+        });
+        nEl.value = '';
+        showToast('Đã thêm ngày lễ mới!');
+        await loadBranchesAndSettings();
+      } catch (ex) { showErrorModal(ex); } finally { btn.disabled = false; }
+    });
+
+    // =========================================================================
+    // TAB 4: PII-FREE AUDIT LOGS
+    // =========================================================================
+    function renderAuditTable() {
+      const kw = document.getElementById('audit-filter-input').value.trim().toLowerCase();
+      const rows = kw
+        ? auditLogsList.filter(a => `${a.TableName} ${a.ActionType} ${a.ChangedByActor}`.toLowerCase().includes(kw))
+        : auditLogsList;
+
+      document.getElementById('audit-tbody').innerHTML = rows.map(a => `
+        <tr>
+          <td class="font-mono">#${a.AuditLogID}</td>
+          <td><code>${escapeHtml(a.TableName)}</code></td>
+          <td><span class="badge bg-info text-dark">${escapeHtml(a.ActionType)}</span></td>
+          <td class="font-mono text-break">${escapeHtml(a.OldValues || '')}</td>
+          <td class="font-mono text-break">${escapeHtml(a.NewValues || '')}</td>
+          <td>${escapeHtml(a.ChangedByActor || '')}</td>
+          <td class="text-nowrap">${formatDateTimeVN(a.ChangedAt)}</td>
+        </tr>`).join('') || '<tr><td colspan="7" class="text-muted text-center py-3">Chưa có bản ghi AuditLog phù hợp.</td></tr>';
+    }
+
+    async function loadAuditLogs() {
+      const res = await apiFetch('/api/admin/audit-logs');
+      auditLogsList = res.audit_logs || [];
+      renderAuditTable();
+    }
+
+    document.getElementById('audit-filter-input').addEventListener('input', renderAuditTable);
+    document.getElementById('btn-reload-audit').addEventListener('click', () => {
+      loadAuditLogs().catch(err => showErrorModal(err));
+    });
+
+    // Initial boot load
+    try {
+      await loadBranchesAndSettings();
+      await Promise.all([
+        loadConcurrencyGridSlots(true),
+        loadStaffUsers(),
+        loadAuditLogs(),
+      ]);
+    } catch (err) {
+      showErrorModal(err);
+    }
   </script>
 </body>
 </html>
