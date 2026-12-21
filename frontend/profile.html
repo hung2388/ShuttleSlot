@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShuttleSlot — Hồ sơ cá nhân &amp; Ví nội bộ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/assets/css/app.css" rel="stylesheet">
+</head>
+<body>
+  <div id="ss-navbar"></div>
+
+  <main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div>
+        <h3 class="fw-bold mb-1"><i class="bi bi-person-badge-fill text-success me-1"></i> Hồ sơ cá nhân &amp; Ví ShuttleSlot</h3>
+        <p class="text-muted mb-0">Quản lý thông tin tài khoản, theo dõi tiến độ hạng thành viên, số dư ví và lịch sử giao dịch.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/my-bookings.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-ticket-perforated me-1"></i>Lịch đặt của tôi</a>
+        <a href="/booking.html" class="btn btn-emerald btn-sm"><i class="bi bi-calendar-plus me-1"></i>Đặt sân ngay</a>
+      </div>
+    </div>
+
+    <!-- Unauthenticated / Non-Customer State -->
+    <div id="auth-guard-card" class="card border-0 shadow-sm d-none">
+      <div class="card-body p-4 p-md-5 text-center">
+        <div class="mb-3"><i class="bi bi-shield-lock text-success" style="font-size:3rem;"></i></div>
+        <h5 class="fw-bold mb-2" id="guard-title">Vui lòng đăng nhập tài khoản Khách hàng</h5>
+        <p class="text-muted mb-4" id="guard-desc">Bạn cần đăng nhập để xem hồ sơ cá nhân, tiến độ hạng thành viên và lịch sử ví nội bộ ShuttleSlot.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2" id="guard-actions">
+          <a href="/login.html" class="btn btn-emerald px-4"><i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập ngay</a>
+          <a href="/my-bookings.html" class="btn btn-outline-secondary px-4"><i class="bi bi-search me-1"></i>Tra cứu đơn bằng SĐT</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Profile Content -->
+    <div id="profile-content" class="d-none">
+      <!-- Top Row: Membership Tier + Wallet Summary -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-7">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle mb-1" id="prof-tier-badge">Đang tải...</span>
+                  <h4 class="fw-bold mb-1" id="prof-name">—</h4>
+                  <div class="small text-muted">
+                    <i class="bi bi-telephone me-1"></i><span class="font-mono" id="prof-phone">—</span>
+                    <span class="mx-2">·</span>
+                    <i class="bi bi-envelope me-1"></i><span id="prof-email">Chưa cập nhật email</span>
+                  </div>
+                </div>
+                <div class="text-end small text-muted">
+                  <div>Thành viên từ</div>
+                  <div class="font-mono fw-semibold text-dark" id="prof-created">—</div>
+                </div>
+              </div>
+
+              <!-- KPI Mini Row -->
+              <div class="row g-2 mb-3">
+                <div class="col-4">
+                  <div class="p-2 px-3 rounded bg-light border h-100">
+                    <div class="small text-muted">Tổng chi tiêu</div>
+                    <div class="font-mono fw-bold text-dark" id="prof-spent">0đ</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 px-3 rounded bg-light border h-100">
+                    <div class="small text-muted">Điểm tích lũy</div>
+                    <div class="font-mono fw-bold text-success" id="prof-points">0</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 px-3 rounded bg-light border h-100">
+                    <div class="small text-muted">Ưu đãi hạng</div>
+                    <div class="font-mono fw-bold text-primary" id="prof-discount">0%</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tier Progress -->
+              <div class="p-3 rounded border bg-light">
+                <div class="d-flex justify-content-between align-items-center small mb-2">
+                  <span class="fw-semibold"><i class="bi bi-award text-warning me-1"></i>Tiến độ lên hạng</span>
+                  <span class="font-mono fw-semibold" id="tier-progress-label">0%</span>
+                </div>
+                <div class="progress mb-2" style="height: 12px;">
+                  <div id="tier-progress-bar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                </div>
+                <div class="small text-muted" id="tier-progress-hint">Đang tính tiến độ hạng...</div>
+                <div class="mt-2 pt-2 border-top small d-flex flex-wrap gap-2" id="tier-perks"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h5 class="fw-bold mb-0"><i class="bi bi-wallet2 text-success me-1"></i> Ví nội bộ</h5>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">Hoạt động</span>
+                </div>
+                <div class="text-muted small">Số dư khả dụng</div>
+                <div class="display-6 fw-bold font-mono text-success my-2" id="wallet-balance">0đ</div>
+                <p class="small text-muted mb-3">Dùng thanh toán đặt sân tức thì và nhận hoàn tiền tự động khi hủy đơn hợp lệ.</p>
+              </div>
+              <div>
+                <button class="btn btn-emerald w-100 fw-semibold mb-2" data-bs-toggle="modal" data-bs-target="#topupModal">
+                  <i class="bi bi-plus-circle me-1"></i> Nạp tiền vào ví (Mô phỏng)
+                </button>
+                <div class="d-flex gap-2 justify-content-between">
+                  <button type="button" class="btn btn-outline-success btn-sm flex-fill quick-topup-btn" data-amt="100000">+100k</button>
+                  <button type="button" class="btn btn-outline-success btn-sm flex-fill quick-topup-btn" data-amt="200000">+200k</button>
+                  <button type="button" class="btn btn-outline-success btn-sm flex-fill quick-topup-btn" data-amt="500000">+500k</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Wallet History + Edit Profile Form -->
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+              <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-success me-1"></i> Lịch sử giao dịch ví</h5>
+              <button class="btn btn-sm btn-outline-secondary" id="refresh-wallet-btn" title="Tải lại lịch sử ví">
+                <i class="bi bi-arrow-clockwise"></i> Làm mới
+              </button>
+            </div>
+            <div class="card-body p-0">
+              <div id="wallet-tx-wrap" class="table-responsive">
+                <div class="p-4 text-center text-muted">Đang tải lịch sử giao dịch...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3">
+              <h5 class="fw-bold mb-0"><i class="bi bi-pencil-square text-success me-1"></i> Cập nhật thông tin &amp; Mật khẩu</h5>
+            </div>
+            <div class="card-body">
+              <form id="profile-update-form" novalidate>
+                <div class="mb-3">
+                  <label for="upd-phone" class="form-label small fw-semibold">Số điện thoại (định danh tài khoản)</label>
+                  <input type="text" id="upd-phone" class="form-control font-mono bg-light" readonly>
+                  <div class="form-text">Số điện thoại được cố định để đồng bộ lịch đặt &amp; đăng nhập.</div>
+                </div>
+                <div class="mb-3">
+                  <label for="upd-name" class="form-label small fw-semibold">Họ và tên *</label>
+                  <input type="text" id="upd-name" class="form-control" maxlength="100" required>
+                  <div class="invalid-feedback">Họ và tên cần tối thiểu 2 ký tự.</div>
+                </div>
+                <div class="mb-3">
+                  <label for="upd-email" class="form-label small fw-semibold">Email</label>
+                  <input type="email" id="upd-email" class="form-control" maxlength="150" placeholder="ban@email.com">
+                  <div class="invalid-feedback">Vui lòng nhập định dạng email hợp lệ.</div>
+                </div>
+                <hr class="my-3">
+                <div class="small fw-semibold text-muted mb-2">Đổi mật khẩu (bỏ trống nếu không muốn đổi)</div>
+                <div class="mb-2">
+                  <label for="upd-password" class="form-label small fw-semibold">Mật khẩu mới</label>
+                  <input type="password" id="upd-password" class="form-control" minlength="6" maxlength="100" placeholder="Tối thiểu 6 ký tự">
+                  <div class="invalid-feedback">Mật khẩu mới cần tối thiểu 6 ký tự.</div>
+                </div>
+                <div class="mb-3">
+                  <label for="upd-password-confirm" class="form-label small fw-semibold">Nhập lại mật khẩu mới</label>
+                  <input type="password" id="upd-password-confirm" class="form-control" placeholder="Khớp với mật khẩu mới">
+                  <div class="invalid-feedback">Mật khẩu nhập lại không khớp.</div>
+                </div>
+                <button type="submit" id="save-profile-btn" class="btn btn-emerald w-100 fw-semibold">
+                  <i class="bi bi-check2-circle me-1"></i> Lưu thay đổi
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- TopUp Modal -->
+  <div class="modal fade" id="topupModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="bi bi-wallet-fill text-success me-1"></i> Nạp tiền vào Ví ShuttleSlot</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="topup-form" novalidate>
+          <div class="modal-body">
+            <div class="alert alert-light border small mb-3">
+              Đây là chức năng nạp tiền <strong>mô phỏng</strong> phục vụ demo đặt sân bằng Ví nội bộ. Số tiền tối đa 50.000.000đ/lần.
+            </div>
+            <div class="mb-3">
+              <label for="topup-amount" class="form-label small fw-semibold">Số tiền nạp (VNĐ) *</label>
+              <input type="number" id="topup-amount" class="form-control font-mono" min="1000" max="50000000" step="1000" value="200000" required>
+              <div class="invalid-feedback">Vui lòng nhập số tiền từ 1.000đ đến 50.000.000đ.</div>
+            </div>
+            <div class="mb-2">
+              <label for="topup-note" class="form-label small fw-semibold">Ghi chú giao dịch</label>
+              <input type="text" id="topup-note" class="form-control" maxlength="200" value="Nạp tiền ví ShuttleSlot (Mô phỏng)">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" id="topup-submit-btn" class="btn btn-emerald fw-semibold">
+              <i class="bi bi-check-circle me-1"></i> Xác nhận nạp tiền
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="ss-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module">
+    import { apiFetch, getToken } from '/assets/js/api.js';
+    import { getUser, renderFooter, renderNavbar, saveAuth } from '/assets/js/auth.js';
+    import { escapeHtml, formatDateVN, formatDateTimeVN, formatVND, showErrorModal, showToast, statusBadge } from '/assets/js/utils.js';
+
+    await renderNavbar('profile');
+    renderFooter();
+
+    const user = getUser();
+    const token = getToken();
+    const guardCard = document.getElementById('auth-guard-card');
+    const profileContent = document.getElementById('profile-content');
+    const topupModal = new bootstrap.Modal(document.getElementById('topupModal'));
+
+    function showGuard(title, desc, actionsHtml) {
+      profileContent.classList.add('d-none');
+      guardCard.classList.remove('d-none');
+      document.getElementById('guard-title').textContent = title;
+      document.getElementById('guard-desc').textContent = desc;
+      if (actionsHtml) document.getElementById('guard-actions').innerHTML = actionsHtml;
+    }
+
+    function renderProfileData(data) {
+      const p = data.profile;
+      const next = data.next_tier;
+
+      document.getElementById('prof-tier-badge').textContent = `Hạng ${p.TierName}`;
+      document.getElementById('prof-name').textContent = p.FullName;
+      document.getElementById('prof-phone').textContent = p.Phone;
+      document.getElementById('prof-email').textContent = p.Email || 'Chưa cập nhật email';
+      document.getElementById('prof-created').textContent = formatDateVN(p.CreatedAt);
+      document.getElementById('prof-spent').textContent = formatVND(p.TotalSpent);
+      document.getElementById('prof-points').textContent = Number(p.LoyaltyPoints || 0).toLocaleString('vi-VN');
+      document.getElementById('prof-discount').textContent = `${Number(p.DiscountPercent || 0)}%`;
+      document.getElementById('wallet-balance').textContent = formatVND(p.WalletBalance);
+
+      // Update edit form
+      document.getElementById('upd-phone').value = p.Phone || '';
+      document.getElementById('upd-name').value = p.FullName || '';
+      document.getElementById('upd-email').value = p.Email || '';
+
+      // Tier progress
+      const bar = document.getElementById('tier-progress-bar');
+      const label = document.getElementById('tier-progress-label');
+      const hint = document.getElementById('tier-progress-hint');
+      if (next && Number(next.MinTotalSpent) > 0) {
+        const spent = Number(p.TotalSpent || 0);
+        const target = Number(next.MinTotalSpent);
+        const pct = Math.min(100, Math.round((spent / target) * 100));
+        const remain = Math.max(0, target - spent);
+        bar.style.width = `${pct}%`;
+        label.textContent = `${pct}%`;
+        hint.innerHTML = `Cần chi tiêu thêm <strong class="font-mono text-success">${formatVND(remain)}</strong> để lên hạng <strong>${escapeHtml(next.TierName)}</strong> (giảm ${Number(next.DiscountPercent || 0)}%). Mốc: <span class="font-mono">${formatVND(spent)} / ${formatVND(target)}</span>.`;
+      } else {
+        bar.style.width = '100%';
+        label.textContent = '100%';
+        hint.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-stars me-1"></i>Chúc mừng! Bạn đang ở hạng thành viên cao nhất của ShuttleSlot.</span>';
+      }
+
+      const perksEl = document.getElementById('tier-perks');
+      perksEl.innerHTML = `
+        <span class="badge bg-white text-dark border"><i class="bi bi-percent text-success me-1"></i>Giảm ${Number(p.DiscountPercent || 0)}% tiền sân</span>
+        <span class="badge ${p.AllowPayLater ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-white text-muted border'}">
+          <i class="bi ${p.AllowPayLater ? 'bi-check-circle-fill' : 'bi-lock'} me-1"></i>
+          ${p.AllowPayLater ? `Pay-Now-Pay-Later (tối đa ${Number(p.MaxUnpaidBookings || 0)} đơn)` : 'Pay-Now-Pay-Later (cần Gold+)'}
+        </span>`;
+
+      // Sync localStorage user snapshot
+      if (token && user) {
+        saveAuth(token, {
+          ...user,
+          FullName: p.FullName,
+          Email: p.Email,
+          TierName: p.TierName,
+          DiscountPercent: p.DiscountPercent,
+          AllowPayLater: p.AllowPayLater,
+          MaxUnpaidBookings: p.MaxUnpaidBookings,
+          WalletBalance: p.WalletBalance,
+          LoyaltyPoints: p.LoyaltyPoints,
+          TotalSpent: p.TotalSpent,
+        });
+      }
+    }
+
+    function renderWallet(data) {
+      document.getElementById('wallet-balance').textContent = formatVND(data.wallet_balance);
+      const wrap = document.getElementById('wallet-tx-wrap');
+      const txs = Array.isArray(data.transactions) ? data.transactions : [];
+      if (!txs.length) {
+        wrap.innerHTML = `
+          <div class="p-4 text-center text-muted">
+            <i class="bi bi-receipt fs-2 d-block mb-2 opacity-50"></i>
+            <div class="fw-semibold">Chưa có giao dịch ví nào</div>
+            <div class="small">Hãy nạp tiền mô phỏng hoặc nhận hoàn tiền khi hủy đơn để bắt đầu sử dụng ví.</div>
+          </div>`;
+        return;
+      }
+
+      wrap.innerHTML = `<table class="table table-hover align-middle mb-0 small">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">Thời gian</th>
+            <th>Loại</th>
+            <th class="text-end">Số tiền</th>
+            <th class="text-end">Biến động số dư</th>
+            <th>Mã tham chiếu &amp; Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${txs.map(tx => {
+            const isIn = Number(tx.BalanceAfter) >= Number(tx.BalanceBefore);
+            const absAmt = Math.abs(Number(tx.Amount || 0));
+            return `<tr>
+              <td class="ps-3 font-mono text-nowrap text-muted">${escapeHtml(formatDateTimeVN(tx.CreatedAt))}</td>
+              <td class="text-nowrap">${statusBadge(tx.TransactionType)}</td>
+              <td class="text-end font-mono fw-bold text-nowrap ${isIn ? 'text-success' : 'text-danger'}">
+                ${isIn ? '+' : '-'}${formatVND(absAmt)}
+              </td>
+              <td class="text-end font-mono text-nowrap text-muted">
+                ${formatVND(tx.BalanceBefore)} → <strong class="text-dark">${formatVND(tx.BalanceAfter)}</strong>
+              </td>
+              <td>
+                ${tx.ReferenceCode ? `<span class="font-mono badge bg-light text-dark border me-1">${escapeHtml(tx.ReferenceCode)}</span>` : ''}
+                <span class="text-muted">${escapeHtml(tx.Note || '')}</span>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+    }
+
+    function handleAuthError(err) {
+      if (err.status === 401) {
+        showGuard(
+          'Phiên đăng nhập đã hết hạn',
+          'Vui lòng đăng nhập lại để truy cập hồ sơ cá nhân và lịch sử ví của bạn.',
+          `<button type="button" id="relogin-btn" class="btn btn-emerald px-4"><i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập lại</button>`
+        );
+        const btn = document.getElementById('relogin-btn');
+        if (btn) btn.addEventListener('click', () => {
+          localStorage.removeItem('ss_token');
+          localStorage.removeItem('ss_user');
+          window.location.href = '/login.html';
+        });
+        showErrorModal(err, { title: 'Phiên đăng nhập hết hạn' });
+        return true;
+      }
+      return false;
+    }
+
+    async function loadAll() {
+      try {
+        const [profData, walletData] = await Promise.all([
+          apiFetch('/api/me/profile'),
+          apiFetch('/api/me/wallet'),
+        ]);
+        guardCard.classList.add('d-none');
+        profileContent.classList.remove('d-none');
+        renderProfileData(profData);
+        renderWallet(walletData);
+      } catch (err) {
+        if (!handleAuthError(err)) {
+          showErrorModal(err, { title: 'Không tải được hồ sơ cá nhân', onReload: loadAll });
+        }
+      }
+    }
+
+    async function loadWalletOnly() {
+      const btn = document.getElementById('refresh-wallet-btn');
+      btn.disabled = true;
+      try {
+        const walletData = await apiFetch('/api/me/wallet');
+        renderWallet(walletData);
+        if (user) {
+          saveAuth(token, { ...user, WalletBalance: walletData.wallet_balance });
+        }
+      } catch (err) {
+        if (!handleAuthError(err)) showErrorModal(err, { title: 'Lỗi tải lịch sử ví' });
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Quick preset buttons
+    document.querySelectorAll('.quick-topup-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('topup-amount').value = btn.dataset.amt;
+        document.getElementById('topup-amount').classList.remove('is-invalid');
+        topupModal.show();
+      });
+    });
+
+    // TopUp submit with double-click lock
+    document.getElementById('topup-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const amtInput = document.getElementById('topup-amount');
+      const noteInput = document.getElementById('topup-note');
+      const amt = Number(amtInput.value);
+      amtInput.classList.remove('is-invalid');
+      if (!Number.isFinite(amt) || amt < 1000 || amt > 50000000) {
+        amtInput.classList.add('is-invalid');
+        return;
+      }
+
+      const submitBtn = document.getElementById('topup-submit-btn');
+      const origHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang xử lý...';
+      try {
+        const res = await apiFetch('/api/me/wallet/topup', {
+          method: 'POST',
+          body: JSON.stringify({
+            amount: Math.round(amt),
+            note: noteInput.value.trim() || 'Nạp tiền ví ShuttleSlot (Mô phỏng)',
+          }),
+        });
+        topupModal.hide();
+        showToast(`Nạp ví thành công! Số dư mới: ${formatVND(res.result?.BalanceAfter)}`);
+        await loadAll();
+      } catch (err) {
+        if (!handleAuthError(err)) showErrorModal(err, { title: 'Nạp tiền thất bại' });
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origHtml;
+      }
+    });
+
+    // Profile update submit with inline validation & double-click lock
+    document.getElementById('profile-update-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const nameEl = document.getElementById('upd-name');
+      const emailEl = document.getElementById('upd-email');
+      const pwdEl = document.getElementById('upd-password');
+      const pwd2El = document.getElementById('upd-password-confirm');
+
+      [nameEl, emailEl, pwdEl, pwd2El].forEach(el => el.classList.remove('is-invalid'));
+
+      const fullName = nameEl.value.trim();
+      const email = emailEl.value.trim();
+      const pwd = pwdEl.value;
+      const pwd2 = pwd2El.value;
+
+      let valid = true;
+      if (fullName.length < 2) { nameEl.classList.add('is-invalid'); valid = false; }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { emailEl.classList.add('is-invalid'); valid = false; }
+      if (pwd && pwd.length < 6) { pwdEl.classList.add('is-invalid'); valid = false; }
+      if (pwd !== pwd2) { pwd2El.classList.add('is-invalid'); valid = false; }
+      if (!valid) return;
+
+      const payload = { full_name: fullName, email };
+      if (pwd) payload.new_password = pwd;
+
+      const saveBtn = document.getElementById('save-profile-btn');
+      const origHtml = saveBtn.innerHTML;
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang lưu...';
+      try {
+        const res = await apiFetch('/api/me/profile', {
+          method: 'PATCH',
+          body: JSON.stringify(payload),
+        });
+        pwdEl.value = '';
+        pwd2El.value = '';
+        showToast(res.message || 'Cập nhật hồ sơ thành công!');
+        await loadAll();
+        await renderNavbar('profile');
+      } catch (err) {
+        if (!handleAuthError(err)) showErrorModal(err, { title: 'Cập nhật hồ sơ thất bại' });
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = origHtml;
+      }
+    });
+
+    document.getElementById('refresh-wallet-btn').addEventListener('click', loadWalletOnly);
+
+    // Role / auth gate (avoid calling /api/me/* when not Customer)
+    if (!user || !token) {
+      showGuard(
+        'Bạn chưa đăng nhập',
+        'Vui lòng đăng nhập tài khoản Khách hàng để xem hồ sơ cá nhân, tiến độ hạng thành viên, số dư ví và lịch sử giao dịch.',
+        `<a href="/login.html" class="btn btn-emerald px-4"><i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập ngay</a>
+         <a href="/my-bookings.html" class="btn btn-outline-secondary px-4"><i class="bi bi-search me-1"></i>Tra cứu đơn bằng SĐT</a>`
+      );
+    } else if (user.role !== 'Customer') {
+      const destMap = {
+        Staff: ['/staff.html', 'Đi tới Quầy POS'],
+        Manager: ['/manager.html', 'Đi tới Trang Quản lý'],
+        Admin: ['/admin.html', 'Đi tới Admin & DB Lab'],
+      };
+      const [href, label] = destMap[user.role] || ['/index.html', 'Về trang chủ'];
+      showGuard(
+        `Tài khoản hiện tại là ${user.role}`,
+        'Trang Hồ sơ & Ví thành viên chỉ dành cho tài khoản Khách hàng (Customer). Bạn có thể chuyển sang trang làm việc của mình bên dưới.',
+        `<a href="${href}" class="btn btn-emerald px-4">${label}</a>
+         <a href="/login.html" class="btn btn-outline-secondary px-4">Đổi tài khoản Demo</a>`
+      );
+    } else {
+      await loadAll();
+    }
+  </script>
+</body>
+</html>

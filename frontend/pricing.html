@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShuttleSlot — Bảng giá động theo chi nhánh</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/assets/css/app.css" rel="stylesheet">
+</head>
+<body>
+  <div id="ss-navbar"></div>
+
+  <main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+      <div>
+        <h3 class="fw-bold mb-1"><i class="bi bi-tags-fill text-success me-1"></i> Bảng giá động theo chi nhánh</h3>
+        <p class="text-muted mb-0">Giá sân được cập nhật trực tiếp theo loại sân, ngày thường / cuối tuần / ngày lễ và khung giờ (mỗi slot 30 phút).</p>
+      </div>
+      <a id="book-branch-btn" href="/booking.html" class="btn btn-emerald fw-semibold">
+        <i class="bi bi-calendar-check me-1"></i> Đặt sân chi nhánh này
+      </a>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body py-3">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-5">
+            <label for="pricing-branch" class="form-label small fw-semibold mb-1">Chi nhánh</label>
+            <select id="pricing-branch" class="form-select"></select>
+          </div>
+          <div class="col-md-3">
+            <label for="pricing-day-filter" class="form-label small fw-semibold mb-1">Loại ngày</label>
+            <select id="pricing-day-filter" class="form-select">
+              <option value="ALL">Tất cả loại ngày</option>
+              <option value="Weekday">Ngày thường (T2–T6)</option>
+              <option value="Weekend">Cuối tuần (T7–CN)</option>
+              <option value="Holiday">Ngày lễ / Tết</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="pricing-court-filter" class="form-label small fw-semibold mb-1">Loại sân</label>
+            <select id="pricing-court-filter" class="form-select">
+              <option value="ALL">Tất cả loại sân</option>
+              <option value="Standard">Standard</option>
+              <option value="VIP">VIP</option>
+              <option value="Competition">Competition</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <button id="reload-pricing-btn" class="btn btn-outline-success w-100" title="Tải lại bảng giá">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Branch Metadata Strip -->
+    <div id="branch-meta-card" class="card border-0 shadow-sm mb-3 d-none"></div>
+
+    <!-- Pricing Matrix Table -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h5 class="fw-bold mb-0" id="pricing-title">Ma trận bảng giá</h5>
+          <div class="small text-muted">Hiển thị đơn giá <strong>/ 30 phút (1 slot)</strong> và quy đổi <strong>/ 1 giờ (2 slot)</strong>.</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 small">
+          <span class="badge bg-light text-dark border">OffPeak: Thấp điểm</span>
+          <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Normal: Giờ thường</span>
+          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">★ Peak: Giờ vàng</span>
+          <span class="badge bg-dark-subtle text-dark border border-dark-subtle">LateNight: Đêm muộn</span>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div id="pricing-table-wrap" class="table-responsive">
+          <div class="p-4 text-center text-muted">Đang tải bảng giá từ máy chủ...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed List View -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-bottom py-2 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0"><i class="bi bi-list-ul text-success me-1"></i> Danh sách quy tắc giá đang áp dụng</h6>
+        <span class="badge bg-light text-dark border font-mono" id="rules-count-badge">0 quy tắc</span>
+      </div>
+      <div class="card-body p-0">
+        <div id="pricing-list-wrap" class="table-responsive"></div>
+      </div>
+    </div>
+
+    <!-- Court Rules & Refund Policy -->
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <h5 class="fw-bold mb-3"><i class="bi bi-arrow-counterclockwise text-success me-1"></i> Chính sách hủy sân &amp; hoàn tiền</h5>
+            <div class="d-flex flex-column gap-2 small">
+              <div class="p-2 px-3 rounded border bg-success-subtle border-success-subtle d-flex justify-content-between align-items-center">
+                <span><strong>Hủy trước ≥ 24 giờ</strong> so với giờ chơi sớm nhất</span>
+                <span class="badge bg-success fs-6 font-mono">Hoàn 100%</span>
+              </div>
+              <div class="p-2 px-3 rounded border bg-warning-subtle border-warning-subtle d-flex justify-content-between align-items-center">
+                <span><strong>Hủy từ 6 đến &lt; 24 giờ</strong> trước giờ chơi</span>
+                <span class="badge bg-warning text-dark fs-6 font-mono">Hoàn 50%</span>
+              </div>
+              <div class="p-2 px-3 rounded border bg-danger-subtle border-danger-subtle d-flex justify-content-between align-items-center">
+                <span><strong>Hủy dưới 6 giờ</strong> trước giờ chơi</span>
+                <span class="badge bg-danger fs-6 font-mono">Hoàn 0%</span>
+              </div>
+            </div>
+            <p class="small text-muted mt-3 mb-0">
+              <i class="bi bi-info-circle me-1"></i>
+              Khách có tài khoản sẽ được hoàn tiền tự động vào <strong>Ví nội bộ ShuttleSlot</strong>. Khách vãng lai (Guest) được hoàn qua chuyển khoản ngân hàng do lễ tân xử lý. Trường hợp sân phải bảo trì đột xuất, khách được chọn đổi sân miễn phí hoặc hủy hoàn 100%.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <h5 class="fw-bold mb-3"><i class="bi bi-shield-check text-success me-1"></i> Nội quy sân &amp; ưu đãi đặt lịch</h5>
+            <ul class="small mb-0 d-flex flex-column gap-2 ps-3">
+              <li>Mỗi slot đặt sân tối thiểu <strong>30 phút</strong>; không hỗ trợ đặt xuyên qua nửa đêm.</li>
+              <li>Đơn thanh toán chuyển khoản VietQR được giữ chỗ tối đa <strong>15 phút</strong> trước khi tự động giải phóng slot.</li>
+              <li><strong>Đặt cố định định kỳ (Recurring)</strong>: tự động bỏ qua ngày trùng lịch và được giảm thêm <strong>5%</strong>.</li>
+              <li>Hội viên <strong>Gold / Platinum</strong> được sử dụng đặc quyền <strong>Play-Now-Pay-Later</strong> trong hạn mức đơn chưa thanh toán.</li>
+              <li>Vui lòng mang <strong>giày cầu lông đế mềm</strong> chuyên dụng, có mặt trước giờ chơi 5–10 phút để làm thủ tục check-in tại quầy.</li>
+              <li>Dụng cụ thuê (vợt, giày) cần được trả nguyên vẹn sau khi kết thúc buổi chơi để chốt hóa đơn hoàn tất.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="ss-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module">
+    import { apiFetch } from '/assets/js/api.js';
+    import { renderFooter, renderNavbar } from '/assets/js/auth.js';
+    import { escapeHtml, formatVND, showErrorModal } from '/assets/js/utils.js';
+
+    await renderNavbar('pricing');
+    renderFooter();
+
+    const DAY_LABELS = {
+      Weekday: 'Ngày thường (T2–T6)',
+      Weekend: 'Cuối tuần (T7–CN)',
+      Holiday: 'Ngày lễ / Tết',
+    };
+    const DAY_ORDER = { Weekday: 1, Weekend: 2, Holiday: 3 };
+
+    const BAND_META = {
+      OffPeak: { label: 'Thấp điểm (OffPeak)', badge: 'bg-light text-dark border' },
+      Normal: { label: 'Giờ thường (Normal)', badge: 'bg-info-subtle text-info-emphasis border border-info-subtle' },
+      Peak: { label: '★ Giờ vàng (Peak)', badge: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' },
+      LateNight: { label: 'Đêm muộn (LateNight)', badge: 'bg-dark-subtle text-dark border border-dark-subtle' },
+    };
+    const BAND_ORDER = { OffPeak: 1, Normal: 2, Peak: 3, LateNight: 4 };
+
+    const COURT_ORDER = { Standard: 1, VIP: 2, Competition: 3 };
+
+    const branchSel = document.getElementById('pricing-branch');
+    const dayFilter = document.getElementById('pricing-day-filter');
+    const courtFilter = document.getElementById('pricing-court-filter');
+    const bookBranchBtn = document.getElementById('book-branch-btn');
+
+    let branches = [];
+    let currentBranchData = null;
+    let currentRules = [];
+
+    function renderBranchMeta(branchId) {
+      const b = branches.find(x => String(x.BranchID) === String(branchId));
+      const el = document.getElementById('branch-meta-card');
+      if (!b) {
+        el.classList.add('d-none');
+        return;
+      }
+      const wk = b.operating_hours?.Weekday;
+      const we = b.operating_hours?.Weekend;
+      el.classList.remove('d-none');
+      el.innerHTML = `
+        <div class="card-body py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge bg-success-subtle text-success border border-success-subtle">${escapeHtml(b.City)}</span>
+              <span class="font-mono small text-muted">${escapeHtml(b.BranchCode)}</span>
+            </div>
+            <h5 class="fw-bold mb-1">${escapeHtml(b.BranchName)}</h5>
+            <div class="small text-muted">
+              <i class="bi bi-geo-alt me-1"></i>${escapeHtml(b.Address || '—')}
+              ${b.Phone ? ` · <i class="bi bi-telephone ms-2 me-1"></i><span class="font-mono">${escapeHtml(b.Phone)}</span>` : ''}
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-3 text-center">
+            <div class="px-3 py-2 rounded bg-light border">
+              <div class="small text-muted">Giờ T2–T6</div>
+              <div class="font-mono fw-semibold">${escapeHtml(wk ? `${wk.open_time} - ${wk.close_time}` : '—')}</div>
+            </div>
+            <div class="px-3 py-2 rounded bg-light border">
+              <div class="small text-muted">Giờ T7–CN</div>
+              <div class="font-mono fw-semibold">${escapeHtml(we ? `${we.open_time} - ${we.close_time}` : '—')}</div>
+            </div>
+            <div class="px-3 py-2 rounded bg-light border">
+              <div class="small text-muted">Sân hoạt động</div>
+              <div class="fw-bold text-success">${Number(b.ActiveCourtCount || 0)} sân</div>
+            </div>
+            <div class="px-3 py-2 rounded bg-light border">
+              <div class="small text-muted">Đánh giá</div>
+              <div class="fw-bold text-warning">★ ${Number(b.AvgRating || 0).toFixed(1)} <span class="text-muted fw-normal small">(${Number(b.ReviewCount || 0)})</span></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderPricingViews() {
+      const df = dayFilter.value;
+      const cf = courtFilter.value;
+      const filtered = currentRules.filter(r =>
+        (df === 'ALL' || r.DayCategory === df) &&
+        (cf === 'ALL' || r.CourtType === cf)
+      );
+
+      document.getElementById('pricing-title').textContent = currentBranchData
+        ? `Ma trận bảng giá — ${currentBranchData.BranchName}`
+        : 'Ma trận bảng giá';
+      document.getElementById('rules-count-badge').textContent = `${filtered.length} quy tắc`;
+
+      const wrap = document.getElementById('pricing-table-wrap');
+      const listWrap = document.getElementById('pricing-list-wrap');
+
+      if (!filtered.length) {
+        wrap.innerHTML = '<div class="p-4 text-center text-muted"><i class="bi bi-inbox fs-3 d-block mb-1"></i>Chưa có quy tắc giá phù hợp với bộ lọc hiện tại.</div>';
+        listWrap.innerHTML = '<div class="p-3 text-center text-muted small">Không có dữ liệu.</div>';
+        return;
+      }
+
+      const dayCats = [...new Set(filtered.map(r => r.DayCategory))].sort((a, b) => (DAY_ORDER[a] || 99) - (DAY_ORDER[b] || 99));
+      const courtTypes = [...new Set(filtered.map(r => r.CourtType))].sort((a, b) => (COURT_ORDER[a] || 99) - (COURT_ORDER[b] || 99));
+      const bands = [...new Set(filtered.map(r => r.TimeBand))].sort((a, b) => (BAND_ORDER[a] || 99) - (BAND_ORDER[b] || 99));
+
+      const lookup = new Map();
+      filtered.forEach(r => lookup.set(`${r.CourtType}|${r.TimeBand}|${r.DayCategory}`, Number(r.PricePerSlot)));
+
+      let matrixHtml = `<table class="table table-bordered table-hover pricing-table mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="min-width:130px">Loại sân</th>
+            <th style="min-width:170px">Khung giờ</th>
+            ${dayCats.map(dc => `<th class="text-center" style="min-width:165px">${escapeHtml(DAY_LABELS[dc] || dc)}</th>`).join('')}
+          </tr>
+        </thead><tbody>`;
+
+      courtTypes.forEach(ct => {
+        bands.forEach((tb, idx) => {
+          const bMeta = BAND_META[tb] || { label: tb, badge: 'bg-secondary-subtle text-secondary border' };
+          matrixHtml += `<tr>`;
+          if (idx === 0) {
+            matrixHtml += `<td rowspan="${bands.length}" class="fw-bold bg-light">
+              <span class="badge ${ct === 'VIP' ? 'bg-warning text-dark' : (ct === 'Competition' ? 'bg-primary' : 'bg-success')} mb-1">${escapeHtml(ct)}</span>
+              <div class="small text-muted fw-normal">${bands.length} khung giá</div>
+            </td>`;
+          }
+          matrixHtml += `<td><span class="badge ${bMeta.badge}">${escapeHtml(bMeta.label)}</span></td>`;
+          dayCats.forEach(dc => {
+            const p = lookup.get(`${ct}|${tb}|${dc}`);
+            if (p === undefined) {
+              matrixHtml += `<td class="text-center text-muted small">—</td>`;
+            } else {
+              const highlight = tb === 'Peak' ? 'background:#fefce8;' : '';
+              matrixHtml += `<td class="text-center" style="${highlight}">
+                <div class="font-mono fw-bold text-success">${formatVND(p)}</div>
+                <div class="small text-muted font-mono">≈ ${formatVND(p * 2)}/giờ</div>
+              </td>`;
+            }
+          });
+          matrixHtml += `</tr>`;
+        });
+      });
+      matrixHtml += `</tbody></table>`;
+      wrap.innerHTML = matrixHtml;
+
+      const listHtml = `<table class="table table-sm table-striped align-middle mb-0">
+        <thead class="table-light small">
+          <tr>
+            <th class="ps-3">Mã quy tắc</th>
+            <th>Loại sân</th>
+            <th>Loại ngày</th>
+            <th>Khung giờ</th>
+            <th class="text-end">Giá / 30 phút</th>
+            <th class="text-end pe-3">Giá / 1 giờ</th>
+          </tr>
+        </thead>
+        <tbody class="small">
+          ${filtered.map(r => {
+            const bMeta = BAND_META[r.TimeBand] || { label: r.TimeBand, badge: 'bg-secondary-subtle text-secondary border' };
+            return `<tr>
+              <td class="ps-3 font-mono text-muted">#${r.PricingRuleID}</td>
+              <td class="fw-semibold">${escapeHtml(r.CourtType)}</td>
+              <td>${escapeHtml(DAY_LABELS[r.DayCategory] || r.DayCategory)}</td>
+              <td><span class="badge ${bMeta.badge}">${escapeHtml(bMeta.label)}</span></td>
+              <td class="text-end font-mono fw-semibold text-success">${formatVND(r.PricePerSlot)}</td>
+              <td class="text-end pe-3 font-mono text-muted">${formatVND(Number(r.PricePerSlot) * 2)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+      listWrap.innerHTML = listHtml;
+    }
+
+    async function loadPricing(branchId) {
+      if (!branchId) return;
+      bookBranchBtn.href = `/booking.html?branch_id=${encodeURIComponent(branchId)}`;
+      renderBranchMeta(branchId);
+      const wrap = document.getElementById('pricing-table-wrap');
+      wrap.innerHTML = '<div class="p-4 text-center text-muted"><span class="spinner-border spinner-border-sm text-success me-2"></span>Đang tải bảng giá...</div>';
+      try {
+        const data = await apiFetch(`/api/branches/${encodeURIComponent(branchId)}/pricing`);
+        currentBranchData = data.branch || null;
+        currentRules = Array.isArray(data.pricing_rules) ? data.pricing_rules : [];
+        renderPricingViews();
+      } catch (err) {
+        wrap.innerHTML = '<div class="p-4 text-center text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Không tải được bảng giá chi nhánh.</div>';
+        document.getElementById('pricing-list-wrap').innerHTML = '';
+        showErrorModal(err, { title: 'Lỗi tải bảng giá', onReload: () => loadPricing(branchId) });
+      }
+    }
+
+    async function init() {
+      try {
+        const data = await apiFetch('/api/branches');
+        branches = data.branches || [];
+        if (!branches.length) {
+          document.getElementById('pricing-table-wrap').innerHTML = '<div class="p-4 text-center text-muted">Chưa có chi nhánh nào đang hoạt động.</div>';
+          return;
+        }
+        branchSel.innerHTML = branches.map(b =>
+          `<option value="${b.BranchID}">${escapeHtml(b.BranchName)} (${escapeHtml(b.City)})</option>`
+        ).join('');
+        const qBranch = new URLSearchParams(window.location.search).get('branch_id');
+        if (qBranch && branches.some(b => String(b.BranchID) === String(qBranch))) {
+          branchSel.value = qBranch;
+        }
+        await loadPricing(branchSel.value);
+      } catch (err) {
+        document.getElementById('pricing-table-wrap').innerHTML = '<div class="p-4 text-center text-danger">Không thể tải danh sách chi nhánh.</div>';
+        showErrorModal(err, { title: 'Lỗi kết nối hệ thống', onReload: init });
+      }
+    }
+
+    branchSel.addEventListener('change', () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('branch_id', branchSel.value);
+      window.history.replaceState({}, '', url);
+      loadPricing(branchSel.value);
+    });
+    dayFilter.addEventListener('change', renderPricingViews);
+    courtFilter.addEventListener('change', renderPricingViews);
+    document.getElementById('reload-pricing-btn').addEventListener('click', () => loadPricing(branchSel.value));
+
+    await init();
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ShuttleSlot — Tra cứu & Lịch đặt của tôi</title>
+  <title>ShuttleSlot — Tra cứu &amp; Lịch đặt của tôi</title>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -13,47 +13,186 @@
   <div id="ss-navbar"></div>
 
   <main class="container py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-      <h4 class="fw-bold mb-0"><i class="bi bi-ticket-perforated text-success me-1"></i> Tra cứu & Quản lý lịch đặt</h4>
-      <form id="phone-search-form" class="d-flex gap-2">
-        <input type="text" id="lookup-phone" class="form-control form-control-sm" placeholder="Nhập SĐT tra cứu..." style="width:220px">
-        <button class="btn btn-sm btn-emerald" type="submit">Tra cứu SĐT</button>
+    <div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+      <div>
+        <h3 class="fw-bold mb-1"><i class="bi bi-ticket-perforated text-success me-1"></i> Tra cứu &amp; Quản lý lịch đặt</h3>
+        <p class="text-muted small mb-0">Xem chi tiết vé, hủy đơn kèm xem trước chính sách hoàn tiền, hoặc đánh giá buổi chơi đã hoàn tất.</p>
+      </div>
+      <form id="phone-search-form" class="d-flex align-items-start gap-2" novalidate>
+        <div>
+          <input type="text" id="lookup-phone" class="form-control form-control-sm font-mono" placeholder="Nhập SĐT (9–15 ký tự)..." style="width:230px" maxlength="15">
+          <div class="invalid-feedback small">Vui lòng nhập SĐT hợp lệ (9–15 ký tự).</div>
+        </div>
+        <button class="btn btn-sm btn-emerald text-nowrap" type="submit"><i class="bi bi-search me-1"></i>Tra cứu SĐT</button>
       </form>
     </div>
 
     <div id="bookings-list" class="row g-3"></div>
   </main>
 
-  <!-- Review Modal -->
-  <div class="modal fade" id="reviewModal" tabindex="-1">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title">Đánh giá sân</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
-        <div class="modal-body">
-          <input type="hidden" id="rev-booking-id">
-          <div class="mb-2"><label class="form-label">Số sao (1–5)</label><select id="rev-rating" class="form-select"><option value="5">5 ★ - Xuất sắc</option><option value="4">4 ★ - Tốt</option><option value="3">3 ★ - Bình thường</option><option value="2">2 ★ - Chưa hài lòng</option><option value="1">1 ★ - Tệ</option></select></div>
-          <div class="mb-2"><label class="form-label">Nhận xét</label><textarea id="rev-comment" class="form-control" rows="3"></textarea></div>
+  <!-- Dedicated Cancel Preview Modal -->
+  <div class="modal fade" id="cancelModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-danger">
+        <div class="modal-header bg-danger text-white py-2">
+          <h5 class="modal-title fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i>Xác nhận hủy đơn đặt sân</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
         </div>
-        <div class="modal-footer"><button class="btn btn-emerald" id="submit-review-btn">Gửi đánh giá</button></div>
+        <div class="modal-body">
+          <div id="cancel-loading" class="text-center py-4 text-muted">
+            <span class="spinner-border spinner-border-sm text-danger me-2"></span>Đang tải xem trước chính sách hoàn tiền...
+          </div>
+
+          <div id="cancel-content" class="d-none">
+            <!-- Booking Summary -->
+            <div class="p-3 rounded border bg-light mb-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                  <span class="small text-muted">Mã đơn đặt sân:</span>
+                  <strong class="font-mono fs-6 text-success ms-1" id="cn-code"></strong>
+                </div>
+                <div id="cn-badges" class="d-flex gap-1"></div>
+              </div>
+              <div class="small text-muted mb-1">
+                <i class="bi bi-building me-1"></i><strong class="text-dark" id="cn-branch"></strong>
+                <span class="mx-2">·</span>
+                <i class="bi bi-clock me-1"></i>Giờ chơi sớm nhất: <strong class="font-mono text-dark" id="cn-earliest"></strong>
+              </div>
+              <div class="small text-muted">
+                Tổng hóa đơn: <strong class="font-mono text-dark" id="cn-final"></strong>
+                <span class="mx-2">·</span>
+                Đã thanh toán: <strong class="font-mono text-dark" id="cn-paid"></strong>
+              </div>
+              <div id="cn-slots-wrap" class="mt-2 pt-2 border-top small"></div>
+            </div>
+
+            <!-- Refund Calculation Metrics -->
+            <div class="row g-2 mb-3">
+              <div class="col-md-4">
+                <div class="p-3 rounded border h-100 text-center">
+                  <div class="small text-muted">Số giờ còn lại</div>
+                  <div class="fs-4 fw-bold font-mono text-dark mt-1" id="cn-hours">—</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="p-3 rounded border h-100 text-center">
+                  <div class="small text-muted">Tỷ lệ hoàn tiền</div>
+                  <div class="fs-4 fw-bold font-mono text-primary mt-1" id="cn-rate">0%</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="p-3 rounded border bg-success-subtle border-success-subtle h-100 text-center">
+                  <div class="small text-muted">Số tiền dự kiến được hoàn</div>
+                  <div class="fs-4 fw-bold font-mono text-success mt-1" id="cn-refund">0đ</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Refund Policy Milestones -->
+            <div class="mb-3">
+              <div class="small fw-semibold mb-2">Mốc chính sách hoàn tiền (mốc áp dụng được tô sáng):</div>
+              <div class="row g-2 small">
+                <div class="col-4">
+                  <div class="p-2 rounded border text-center policy-tier" id="tier-100">
+                    <div class="fw-bold">≥ 24 giờ</div>
+                    <div class="text-success fw-semibold">Hoàn 100%</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 rounded border text-center policy-tier" id="tier-50">
+                    <div class="fw-bold">6 – &lt;24 giờ</div>
+                    <div class="text-warning-emphasis fw-semibold">Hoàn 50%</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 rounded border text-center policy-tier" id="tier-0">
+                    <div class="fw-bold">&lt; 6 giờ</div>
+                    <div class="text-danger fw-semibold">Hoàn 0%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Refund Channel -->
+            <div class="alert alert-info py-2 px-3 small mb-3 d-flex align-items-center gap-2">
+              <i class="bi bi-wallet2 fs-5"></i>
+              <div>
+                <strong>Kênh hoàn tiền:</strong> <span id="cn-channel">—</span>
+              </div>
+            </div>
+
+            <!-- Reason Input -->
+            <div>
+              <label for="cancel-reason" class="form-label small fw-semibold">Lý do hủy đơn <span class="text-muted fw-normal">(tùy chọn, khuyến nghị ghi rõ)</span></label>
+              <textarea id="cancel-reason" class="form-control" rows="2" maxlength="300" placeholder="Ví dụ: Bận việc đột xuất, đổi lịch chơi..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Giữ lại đơn</button>
+          <button type="button" class="btn btn-danger fw-semibold" id="confirm-cancel-btn" disabled>
+            <i class="bi bi-x-circle me-1"></i> Xác nhận hủy đơn
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Review Modal -->
+  <div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold">Đánh giá sân</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <input type="hidden" id="rev-booking-id">
+          <div class="mb-3">
+            <label for="rev-rating" class="form-label small fw-semibold">Số sao (1–5)</label>
+            <select id="rev-rating" class="form-select">
+              <option value="5">5 ★ - Xuất sắc</option>
+              <option value="4">4 ★ - Tốt</option>
+              <option value="3">3 ★ - Bình thường</option>
+              <option value="2">2 ★ - Chưa hài lòng</option>
+              <option value="1">1 ★ - Tệ</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label for="rev-comment" class="form-label small fw-semibold">Nhận xét</label>
+            <textarea id="rev-comment" class="form-control" rows="3" maxlength="1000" placeholder="Chia sẻ trải nghiệm về mặt sân, ánh sáng, phục vụ..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn btn-emerald fw-semibold" id="submit-review-btn">Gửi đánh giá</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ss-footer"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script type="module">
     import { apiFetch } from '/assets/js/api.js';
-    import { getUser, renderNavbar } from '/assets/js/auth.js';
-    import { formatVND, showToast, statusBadge } from '/assets/js/utils.js';
+    import { getUser, renderFooter, renderNavbar } from '/assets/js/auth.js';
+    import { escapeHtml, formatDateTimeVN, formatDateVN, formatVND, showErrorModal, showToast, statusBadge } from '/assets/js/utils.js';
 
     await renderNavbar('my-bookings');
+    renderFooter();
+
     const user = getUser();
     const params = new URLSearchParams(window.location.search);
     const phoneInput = document.getElementById('lookup-phone');
     const revModal = new bootstrap.Modal(document.getElementById('reviewModal'));
+    const cancelModal = new bootstrap.Modal(document.getElementById('cancelModal'));
+    const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+
+    let activeCancelBookingId = null;
+    let isSubmittingCancel = false;
+    let isSubmittingReview = false;
 
     async function loadBookings(phoneOverride = null) {
       const listEl = document.getElementById('bookings-list');
-      listEl.innerHTML = '<div class="col-12 text-muted">Đang tải danh sách đơn...</div>';
+      listEl.innerHTML = '<div class="col-12 text-muted"><span class="spinner-border spinner-border-sm text-success me-2"></span>Đang tải danh sách đơn...</div>';
       try {
         let data;
         if (phoneOverride) {
@@ -66,32 +205,41 @@
         }
         renderList(data.bookings || []);
       } catch (err) {
-        showToast(err.message, 'danger');
+        if (err.status === 401) {
+          listEl.innerHTML = '<div class="col-12"><div class="alert alert-warning border">Phiên đăng nhập đã hết hạn. Vui lòng <a href="/login.html" class="fw-semibold">đăng nhập lại</a> hoặc nhập SĐT để tra cứu.</div></div>';
+        } else {
+          listEl.innerHTML = '<div class="col-12"><div class="alert alert-danger border">Không tải được danh sách đơn đặt sân.</div></div>';
+        }
+        showErrorModal(err, { title: 'Lỗi tải danh sách đơn', onReload: () => loadBookings(phoneOverride) });
       }
     }
 
     function renderList(bookings) {
       const listEl = document.getElementById('bookings-list');
       if (!bookings.length) {
-        listEl.innerHTML = '<div class="col-12"><div class="alert alert-info">Chưa tìm thấy đơn đặt sân nào.</div></div>';
+        listEl.innerHTML = '<div class="col-12"><div class="alert alert-info mb-0"><i class="bi bi-info-circle me-1"></i>Chưa tìm thấy đơn đặt sân nào.</div></div>';
         return;
       }
       listEl.innerHTML = bookings.map(b => `
         <div class="col-md-6">
           <div class="card shadow-sm border-0 h-100">
             <div class="card-body">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="font-mono fw-bold text-success">${b.BookingCode}</span>
-                <div>${statusBadge(b.Status)} ${statusBadge(b.PaymentStatus)}</div>
+              <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                <span class="font-mono fw-bold text-success">${escapeHtml(b.BookingCode)}</span>
+                <div class="d-flex gap-1 flex-wrap justify-content-end">${statusBadge(b.Status)} ${statusBadge(b.PaymentStatus)}</div>
               </div>
-              <div class="small fw-semibold">${b.BranchName}</div>
-              <div class="small text-muted">Ngày chơi: <strong>${b.PlayDate || 'N/A'}</strong> | Số slot: ${b.ActiveSlotCount} | Hình thức: ${b.PaymentTerm}</div>
+              <div class="small fw-semibold">${escapeHtml(b.BranchName)}</div>
+              <div class="small text-muted">
+                Ngày chơi: <strong>${escapeHtml(b.PlayDate ? formatDateVN(b.PlayDate) : 'N/A')}</strong>
+                | Số slot: <strong>${Number(b.ActiveSlotCount || 0)}</strong>
+                | Hình thức: ${escapeHtml(b.PaymentTerm)}
+              </div>
               ${b.NeedsReassignment ? '<div class="alert alert-warning py-1 px-2 small mt-2 mb-0">⚠️ Sân cần bảo trì! Liên hệ quầy để đổi sân miễn phí hoặc hủy hoàn 100%.</div>' : ''}
               <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
                 <div class="font-mono fw-bold">${formatVND(b.FinalAmount)}</div>
                 <div class="d-flex gap-2">
-                  ${['PendingPayment', 'Confirmed'].includes(b.Status) ? `<button class="btn btn-sm btn-outline-danger cancel-btn" data-id="${b.BookingID}">Hủy đơn</button>` : ''}
-                  ${(user?.role === 'Customer' && b.Status === 'Completed' && !b.HasReviewed) ? `<button class="btn btn-sm btn-outline-warning review-btn" data-id="${b.BookingID}">Đánh giá ★</button>` : ''}
+                  ${['PendingPayment', 'Confirmed'].includes(b.Status) ? `<button type="button" class="btn btn-sm btn-outline-danger cancel-btn" data-id="${b.BookingID}"><i class="bi bi-x-circle me-1"></i>Hủy đơn</button>` : ''}
+                  ${(user?.role === 'Customer' && b.Status === 'Completed' && !b.HasReviewed) ? `<button type="button" class="btn btn-sm btn-outline-warning review-btn" data-id="${b.BookingID}">Đánh giá ★</button>` : ''}
                 </div>
               </div>
             </div>
@@ -99,51 +247,152 @@
         </div>`).join('');
 
       listEl.querySelectorAll('.cancel-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          if (!confirm('Xác nhận hủy đơn này? (Hủy >=24h hoàn 100%, 6-24h hoàn 50%, <6h không hoàn)')) return;
-          try {
-            const res = await apiFetch(`/api/bookings/${btn.dataset.id}/cancel`, {
-              method: 'POST',
-              body: JSON.stringify({ phone: phoneInput.value.trim() || user?.Phone, reason: 'Khách hủy trên web' }),
-            });
-            showToast(`Đã hủy đơn! Hoàn tiền: ${formatVND(res.result.RefundAmount)} (${res.result.RefundRate * 100}%)`);
-            loadBookings(phoneInput.value.trim() || null);
-          } catch (err) { showToast(err.message, 'danger'); }
-        });
+        btn.addEventListener('click', () => openCancelPreview(Number(btn.dataset.id)));
       });
 
       listEl.querySelectorAll('.review-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           document.getElementById('rev-booking-id').value = btn.dataset.id;
+          document.getElementById('rev-rating').value = '5';
+          document.getElementById('rev-comment').value = '';
           revModal.show();
         });
       });
     }
 
+    async function openCancelPreview(bookingId) {
+      activeCancelBookingId = bookingId;
+      document.getElementById('cancel-loading').classList.remove('d-none');
+      document.getElementById('cancel-content').classList.add('d-none');
+      document.getElementById('cancel-reason').value = '';
+      confirmCancelBtn.disabled = true;
+      cancelModal.show();
+
+      try {
+        const data = await apiFetch(`/api/bookings/${encodeURIComponent(bookingId)}/cancel-preview`);
+        const p = data.preview || {};
+        const slots = Array.isArray(data.slots) ? data.slots : [];
+
+        document.getElementById('cn-code').textContent = p.BookingCode || `#${bookingId}`;
+        document.getElementById('cn-badges').innerHTML = `${statusBadge(p.Status)} ${statusBadge(p.PaymentStatus)}`;
+        document.getElementById('cn-branch').textContent = p.BranchName || '—';
+        document.getElementById('cn-earliest').textContent = p.EarliestPlayTime ? formatDateTimeVN(p.EarliestPlayTime) : '—';
+        document.getElementById('cn-final').textContent = formatVND(p.FinalAmount);
+        document.getElementById('cn-paid').textContent = formatVND(p.PaidAmount);
+
+        const slotsWrap = document.getElementById('cn-slots-wrap');
+        if (slots.length) {
+          slotsWrap.innerHTML = `<div class="fw-semibold mb-1">Các khung giờ sẽ giải phóng (${slots.length} slot):</div>
+            <div class="d-flex flex-wrap gap-1">${slots.map(s =>
+              `<span class="badge bg-white text-dark border font-mono">${escapeHtml(s.CourtCode)} · ${escapeHtml(formatDateVN(s.PlayDate))} ${escapeHtml(s.StartTime)}–${escapeHtml(s.EndTime)}</span>`
+            ).join('')}</div>`;
+        } else {
+          slotsWrap.innerHTML = '<span class="text-muted">Không có slot đang hoạt động.</span>';
+        }
+
+        const hrs = p.HoursRemaining;
+        const hrsEl = document.getElementById('cn-hours');
+        if (hrs === null || hrs === undefined) {
+          hrsEl.textContent = '—';
+        } else if (Number(hrs) < 0) {
+          hrsEl.textContent = 'Đã qua giờ';
+        } else {
+          hrsEl.textContent = `${Number(hrs)} giờ`;
+        }
+
+        const ratePct = Number(p.RefundRatePercent ?? Math.round(Number(p.RefundRate || 0) * 100));
+        document.getElementById('cn-rate').textContent = `${ratePct}%`;
+        document.getElementById('cn-refund').textContent = formatVND(p.ExpectedRefundAmount);
+        document.getElementById('cn-channel').textContent = p.RefundChannel || '—';
+
+        ['tier-100', 'tier-50', 'tier-0'].forEach(id => document.getElementById(id).classList.remove('active-tier'));
+        if (ratePct >= 100) document.getElementById('tier-100').classList.add('active-tier');
+        else if (ratePct >= 50) document.getElementById('tier-50').classList.add('active-tier');
+        else document.getElementById('tier-0').classList.add('active-tier');
+
+        document.getElementById('cancel-loading').classList.add('d-none');
+        document.getElementById('cancel-content').classList.remove('d-none');
+        confirmCancelBtn.disabled = false;
+      } catch (err) {
+        cancelModal.hide();
+        showErrorModal(err, { title: 'Không tải được xem trước hủy đơn' });
+      }
+    }
+
+    confirmCancelBtn.addEventListener('click', async () => {
+      if (!activeCancelBookingId || isSubmittingCancel) return;
+      isSubmittingCancel = true;
+      const origHtml = confirmCancelBtn.innerHTML;
+      confirmCancelBtn.disabled = true;
+      confirmCancelBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang hủy đơn...';
+
+      try {
+        const reason = document.getElementById('cancel-reason').value.trim() || 'Khách hàng hủy đơn trên web';
+        const res = await apiFetch(`/api/bookings/${encodeURIComponent(activeCancelBookingId)}/cancel`, {
+          method: 'POST',
+          body: JSON.stringify({
+            phone: phoneInput.value.trim() || user?.Phone || user?.phone || null,
+            reason,
+          }),
+        });
+        const r = res.result || {};
+        const pct = Math.round(Number(r.RefundRate || 0) * 100);
+        cancelModal.hide();
+        showToast(`Đã hủy đơn ${r.BookingCode || ''}! Hoàn tiền: ${formatVND(r.RefundAmount)} (${pct}%)`);
+        await loadBookings(phoneInput.value.trim() || null);
+      } catch (err) {
+        showErrorModal(err, { title: 'Hủy đơn thất bại', onReload: () => loadBookings(phoneInput.value.trim() || null) });
+      } finally {
+        isSubmittingCancel = false;
+        confirmCancelBtn.disabled = false;
+        confirmCancelBtn.innerHTML = origHtml;
+      }
+    });
+
     document.getElementById('submit-review-btn').addEventListener('click', async () => {
+      if (isSubmittingReview) return;
+      const btn = document.getElementById('submit-review-btn');
+      const origHtml = btn.innerHTML;
+      isSubmittingReview = true;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang gửi...';
       try {
         await apiFetch('/api/me/reviews', {
           method: 'POST',
           body: JSON.stringify({
             booking_id: Number(document.getElementById('rev-booking-id').value),
             rating: Number(document.getElementById('rev-rating').value),
-            comment: document.getElementById('rev-comment').value.trim(),
+            comment: document.getElementById('rev-comment').value.trim() || null,
           }),
         });
         showToast('Gửi đánh giá thành công!');
         revModal.hide();
-        loadBookings();
-      } catch (err) { showToast(err.message, 'danger'); }
+        await loadBookings(phoneInput.value.trim() || null);
+      } catch (err) {
+        showErrorModal(err, { title: 'Gửi đánh giá thất bại' });
+      } finally {
+        isSubmittingReview = false;
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
     });
 
     document.getElementById('phone-search-form').addEventListener('submit', e => {
       e.preventDefault();
-      if (phoneInput.value.trim()) loadBookings(phoneInput.value.trim());
+      const phone = phoneInput.value.trim();
+      phoneInput.classList.remove('is-invalid');
+      if (phone.length < 9 || phone.length > 15) {
+        phoneInput.classList.add('is-invalid');
+        return;
+      }
+      loadBookings(phone);
     });
 
+    phoneInput.addEventListener('input', () => phoneInput.classList.remove('is-invalid'));
+
     if (params.get('phone')) {
-      phoneInput.value = params.get('phone');
-      await loadBookings(params.get('phone'));
+      phoneInput.value = params.get('phone').trim();
+      await loadBookings(phoneInput.value);
     } else {
       await loadBookings();
     }

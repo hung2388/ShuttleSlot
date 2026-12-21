@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShuttleSlot — Giới thiệu &amp; Đánh giá khách hàng</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/assets/css/app.css" rel="stylesheet">
+</head>
+<body>
+  <div id="ss-navbar"></div>
+
+  <main class="container py-4">
+    <!-- Hero -->
+    <section class="ss-hero p-4 p-md-5 mb-4 shadow-sm">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="badge bg-success mb-2 px-3 py-2">Hệ thống chuỗi sân cầu lông đa chi nhánh</span>
+          <h2 class="fw-bold mb-2">ShuttleSlot — Đặt sân nhanh, chuẩn xác &amp; minh bạch</h2>
+          <p class="text-white-50 mb-4">
+            Nền tảng đặt sân cầu lông theo khung giờ 30 phút thời gian thực kết hợp quản lý vận hành POS, bảng giá động, lịch cố định định kỳ, ví nội bộ và hạng thành viên — vận hành toàn vẹn trực tiếp trên SQL Server.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="/booking.html" class="btn btn-emerald fw-semibold px-4"><i class="bi bi-calendar-check me-1"></i>Đặt sân ngay</a>
+            <a href="/pricing.html" class="btn btn-outline-light px-4"><i class="bi bi-tags me-1"></i>Xem bảng giá</a>
+            <a href="/index.html" class="btn btn-outline-light px-4"><i class="bi bi-map me-1"></i>Bản đồ chi nhánh</a>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="row g-2 text-center">
+            <div class="col-6">
+              <div class="p-3 rounded bg-white bg-opacity-10 border border-white border-opacity-25">
+                <div class="fs-3 fw-bold font-mono" id="stat-branches">—</div>
+                <div class="small text-white-50">Chi nhánh</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded bg-white bg-opacity-10 border border-white border-opacity-25">
+                <div class="fs-3 fw-bold font-mono" id="stat-courts">—</div>
+                <div class="small text-white-50">Sân hoạt động</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded bg-white bg-opacity-10 border border-white border-opacity-25">
+                <div class="fs-3 fw-bold font-mono text-warning" id="stat-rating">—</div>
+                <div class="small text-white-50">Điểm TB</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded bg-white bg-opacity-10 border border-white border-opacity-25">
+                <div class="fs-3 fw-bold font-mono" id="stat-reviews">—</div>
+                <div class="small text-white-50">Lượt đánh giá</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- System Highlights -->
+    <section class="mb-4">
+      <h4 class="fw-bold mb-3"><i class="bi bi-stars text-success me-1"></i> Điểm nổi bật của hệ thống</h4>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="text-success fs-3 mb-2"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+              <h6 class="fw-bold">Lưới đặt sân 30 phút</h6>
+              <p class="small text-muted mb-0">Trạng thái trống, giờ vàng, đang giữ chỗ và bảo trì được cập nhật trực tiếp theo thời gian thực.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="text-success fs-3 mb-2"><i class="bi bi-shield-lock-fill"></i></div>
+              <h6 class="fw-bold">Chống đặt trùng tuyệt đối</h6>
+              <p class="small text-muted mb-0">Ràng buộc Filtered Unique Index &amp; giao dịch khóa hàng trực tiếp tại SQL Server đảm bảo 0 double-booking.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="text-success fs-3 mb-2"><i class="bi bi-arrow-repeat"></i></div>
+              <h6 class="fw-bold">Lịch cố định giảm 5%</h6>
+              <p class="small text-muted mb-0">Hỗ trợ đặt lịch định kỳ nhiều tuần, tự động phát hiện và bỏ qua ngày trùng lịch một cách linh hoạt.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="text-success fs-3 mb-2"><i class="bi bi-wallet2"></i></div>
+              <h6 class="fw-bold">Ví nội bộ &amp; Hội viên</h6>
+              <p class="small text-muted mb-0">Tích điểm tự nâng hạng Bronze → Silver → Gold → Platinum, hoàn tiền tự động khi hủy đơn hợp lệ.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Branch Directory -->
+    <section class="mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-building text-success me-1"></i> Các chi nhánh đang hoạt động</h4>
+        <a href="/index.html" class="small text-decoration-none fw-semibold text-success">Xem trên bản đồ <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div id="branches-grid" class="row g-3">
+        <div class="col-12 text-center text-muted py-3">Đang tải thông tin chi nhánh...</div>
+      </div>
+    </section>
+
+    <!-- Customer Reviews -->
+    <section>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h4 class="fw-bold mb-0"><i class="bi bi-chat-quote-fill text-success me-1"></i> Đánh giá từ khách hàng</h4>
+          <div class="small text-muted" id="review-summary-line">Tổng hợp đánh giá thực tế từ các buổi chơi đã hoàn tất.</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <label for="review-branch-filter" class="small fw-semibold text-muted text-nowrap">Lọc chi nhánh:</label>
+          <select id="review-branch-filter" class="form-select form-select-sm" style="min-width:220px">
+            <option value="">Tất cả chi nhánh</option>
+          </select>
+        </div>
+      </div>
+      <div id="reviews-grid" class="row g-3">
+        <div class="col-12 text-center text-muted py-4">Đang tải đánh giá khách hàng...</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="ss-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module">
+    import { apiFetch } from '/assets/js/api.js';
+    import { renderFooter, renderNavbar } from '/assets/js/auth.js';
+    import { escapeHtml, formatDateTimeVN, showErrorModal } from '/assets/js/utils.js';
+
+    await renderNavbar('about');
+    renderFooter();
+
+    const filterSel = document.getElementById('review-branch-filter');
+
+    function renderStars(rating) {
+      const r = Math.max(0, Math.min(5, Math.round(Number(rating || 0))));
+      return `<span class="star-rating" aria-label="${r} trên 5 sao">${'★'.repeat(r)}<span class="text-muted opacity-25">${'★'.repeat(5 - r)}</span></span>`;
+    }
+
+    function renderBranches(branches) {
+      const grid = document.getElementById('branches-grid');
+      if (!branches.length) {
+        grid.innerHTML = '<div class="col-12"><div class="alert alert-light border">Chưa có chi nhánh nào đang hoạt động.</div></div>';
+        return;
+      }
+
+      const totalCourts = branches.reduce((s, b) => s + Number(b.ActiveCourtCount || 0), 0);
+      const totalReviews = branches.reduce((s, b) => s + Number(b.ReviewCount || 0), 0);
+      const weightedSum = branches.reduce((s, b) => s + Number(b.AvgRating || 0) * Number(b.ReviewCount || 0), 0);
+      const avgRating = totalReviews > 0 ? (weightedSum / totalReviews) : 0;
+
+      document.getElementById('stat-branches').textContent = String(branches.length);
+      document.getElementById('stat-courts').textContent = String(totalCourts);
+      document.getElementById('stat-rating').textContent = totalReviews > 0 ? `${avgRating.toFixed(1)}★` : '—';
+      document.getElementById('stat-reviews').textContent = String(totalReviews);
+
+      grid.innerHTML = branches.map(b => {
+        const wk = b.operating_hours?.Weekday;
+        const we = b.operating_hours?.Weekend;
+        return `
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle text-nowrap">${escapeHtml(b.City)}</span>
+                    <span class="font-mono small fw-bold text-warning text-nowrap flex-shrink-0">★ ${Number(b.AvgRating || 0).toFixed(1)} <span class="text-muted fw-normal">(${Number(b.ReviewCount || 0)})</span></span>
+                  </div>
+                  <h5 class="fw-bold mb-1">${escapeHtml(b.BranchName)}</h5>
+                  <p class="small text-muted mb-2"><i class="bi bi-geo-alt me-1"></i>${escapeHtml(b.Address || '—')}</p>
+                  <div class="small text-muted mb-1"><i class="bi bi-telephone me-1"></i><span class="font-mono">${escapeHtml(b.Phone || '—')}</span></div>
+                  <div class="small text-muted mb-1"><i class="bi bi-clock me-1"></i>T2–T6: <span class="font-mono">${escapeHtml(wk ? `${wk.open_time}-${wk.close_time}` : '—')}</span> · T7–CN: <span class="font-mono">${escapeHtml(we ? `${we.open_time}-${we.close_time}` : '—')}</span></div>
+                  <div class="small text-muted"><i class="bi bi-grid me-1"></i><strong>${Number(b.ActiveCourtCount || 0)}</strong> sân đang hoạt động</div>
+                </div>
+                <div class="d-flex gap-2 mt-3 pt-2 border-top">
+                  <a href="/booking.html?branch_id=${encodeURIComponent(b.BranchID)}" class="btn btn-sm btn-emerald flex-grow-1">Đặt sân</a>
+                  <a href="/pricing.html?branch_id=${encodeURIComponent(b.BranchID)}" class="btn btn-sm btn-outline-success">Bảng giá</a>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function loadReviews(branchId = '') {
+      const grid = document.getElementById('reviews-grid');
+      const summaryEl = document.getElementById('review-summary-line');
+      grid.innerHTML = '<div class="col-12 text-center text-muted py-4"><span class="spinner-border spinner-border-sm text-success me-2"></span>Đang tải đánh giá...</div>';
+      try {
+        const path = branchId ? `/api/reviews?branch_id=${encodeURIComponent(branchId)}` : '/api/reviews';
+        const data = await apiFetch(path);
+        const reviews = Array.isArray(data.reviews) ? data.reviews : [];
+        if (!reviews.length) {
+          summaryEl.textContent = 'Chưa có đánh giá nào cho bộ lọc hiện tại.';
+          grid.innerHTML = `
+            <div class="col-12">
+              <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 text-center text-muted">
+                  <i class="bi bi-chat-square-text fs-2 d-block mb-2 opacity-50"></i>
+                  <div class="fw-semibold">Chưa có đánh giá khách hàng</div>
+                  <div class="small">Sau khi hoàn tất buổi chơi, bạn có thể gửi đánh giá ngay tại trang Tra cứu &amp; Lịch đặt.</div>
+                </div>
+              </div>
+            </div>`;
+          return;
+        }
+        const avg = reviews.reduce((s, r) => s + Number(r.Rating || 0), 0) / reviews.length;
+        summaryEl.innerHTML = `Đang hiển thị <strong>${reviews.length}</strong> đánh giá mới nhất · Trung bình <strong class="text-warning">${avg.toFixed(1)} ★</strong>`;
+
+        grid.innerHTML = reviews.map(r => `
+          <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <div>
+                    <div class="fw-bold">${escapeHtml(r.CustomerName || 'Khách hàng')}</div>
+                    <div class="small text-muted">${escapeHtml(r.BranchName)} · ${escapeHtml(r.CourtName)}</div>
+                  </div>
+                  <div class="text-nowrap">${renderStars(r.Rating)}</div>
+                </div>
+                <p class="small mb-3 flex-grow-1">${r.Comment ? escapeHtml(r.Comment) : '<em class="text-muted">Khách hàng không để lại nhận xét chi tiết.</em>'}</p>
+                <div class="small text-muted font-mono border-top pt-2">
+                  <i class="bi bi-clock me-1"></i>${escapeHtml(formatDateTimeVN(r.CreatedAt))}
+                </div>
+              </div>
+            </div>
+          </div>`).join('');
+      } catch (err) {
+        grid.innerHTML = '<div class="col-12 text-center text-danger py-3">Không tải được danh sách đánh giá.</div>';
+        showErrorModal(err, { title: 'Lỗi tải đánh giá', onReload: () => loadReviews(branchId) });
+      }
+    }
+
+    async function init() {
+      try {
+        const branchData = await apiFetch('/api/branches');
+        const branches = branchData.branches || [];
+        renderBranches(branches);
+        branches.forEach(b => filterSel.add(new Option(b.BranchName, String(b.BranchID))));
+      } catch (err) {
+        document.getElementById('branches-grid').innerHTML = '<div class="col-12 text-center text-danger py-3">Không tải được thông tin chi nhánh.</div>';
+        showErrorModal(err, { title: 'Lỗi tải danh sách chi nhánh', onReload: init });
+      }
+      await loadReviews('');
+    }
+
+    filterSel.addEventListener('change', () => loadReviews(filterSel.value));
+
+    await init();
+  </script>
+</body>
+</html>
