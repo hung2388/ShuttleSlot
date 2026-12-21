@@ -129,7 +129,7 @@ def test_tm_db_03_cross_band_pricing_snapshot_and_temporal_history():
 
 def test_tm_db_04_two_thread_concurrency_double_booking():
     play_date = next_weekday(14).isoformat()
-    slots_json = json.dumps([{"court_id": 2, "play_date": play_date, "slot_id": 25}])
+    slots_json = json.dumps([{"court_id": 2, "play_date": play_date, "slot_id": 28}])
     barrier = threading.Barrier(2)
 
     def attempt(phone: str) -> tuple[str, str]:
@@ -155,7 +155,7 @@ def test_tm_db_04_two_thread_concurrency_double_booking():
 
     with connect_db() as conn:
         active_cnt = conn.cursor().execute(
-            "SELECT COUNT(*) FROM booking.BookingSlots WHERE CourtID=2 AND PlayDate=? AND SlotID=25 AND SlotStatus IN ('Held','Booked')",
+            "SELECT COUNT(*) FROM booking.BookingSlots WHERE CourtID=2 AND PlayDate=? AND SlotID=28 AND SlotStatus IN ('Held','Booked')",
             play_date,
         ).fetchone()[0]
         assert active_cnt == 1

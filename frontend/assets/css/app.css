@@ -26,6 +26,16 @@ main {
   flex: 1 0 auto;
 }
 
+/* Prevent duplicate native select arrow alongside Bootstrap .form-select chevron */
+select.form-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+select.form-select::picker-icon {
+  display: none;
+}
+
 /* Shared Footer */
 .ss-footer {
   background: var(--ss-navy);
