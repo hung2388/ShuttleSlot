@@ -10,81 +10,443 @@
   <link href="/assets/css/app.css" rel="stylesheet">
 </head>
 <body>
-  <div id="ss-navbar"></div>
+  <div id="ss-navbar" class="no-print"></div>
 
-  <main class="container-fluid px-3 py-3">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 no-print">
-      <h4 class="fw-bold mb-0"><i class="bi bi-shop text-success"></i> Quầy Lễ Tân & POS</h4>
-      <div class="d-flex gap-2">
-        <input type="date" id="staff-date" class="form-control form-control-sm">
-        <input type="text" id="staff-search" class="form-control form-control-sm" placeholder="Tìm SĐT / Mã đơn...">
-        <button class="btn btn-sm btn-outline-secondary" id="staff-refresh-btn">Tải lại</button>
-        <button class="btn btn-sm btn-emerald" data-bs-toggle="modal" data-bs-target="#walkinModal">+ Đơn vãng lai (Tiền mặt)</button>
+  <main class="container-fluid px-3 py-3 no-print">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div>
+        <h4 class="fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-shop text-success"></i> Quầy Lễ Tân &amp; POS
+          <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold small" id="staff-branch-badge">Đang tải chi nhánh...</span>
+        </h4>
+        <small class="text-muted" id="staff-branch-addr"></small>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <input type="date" id="staff-date" class="form-control form-control-sm" style="width:auto">
+        <input type="text" id="staff-search" class="form-control form-control-sm" placeholder="Tìm SĐT / Mã đơn / Tên..." style="min-width:210px">
+        <button class="btn btn-sm btn-outline-secondary" id="staff-refresh-btn"><i class="bi bi-arrow-clockwise"></i> Tải lại</button>
+        <button class="btn btn-sm btn-emerald fw-semibold" id="open-walkin-btn"><i class="bi bi-plus-circle"></i> Đơn vãng lai (Tiền mặt)</button>
       </div>
     </div>
 
-    <div class="row g-3">
-      <div class="col-lg-7 no-print">
+    <div class="row g-3 align-items-start">
+      <!-- Live Board Table -->
+      <div class="col-lg-7">
         <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+            <span class="fw-bold small"><i class="bi bi-list-task text-success me-1"></i> Danh sách đơn trong ngày</span>
+            <span class="badge bg-light text-dark border font-mono" id="live-board-count">0 đơn</span>
+          </div>
           <div class="card-body p-0">
             <div class="table-responsive">
               <table class="table table-hover align-middle mb-0 small">
                 <thead class="table-light">
-                  <tr><th>Mã đơn</th><th>Khách / SĐT</th><th>Trạng thái</th><th>Tổng tiền</th><th>Thao tác</th></tr>
+                  <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách / SĐT</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th class="text-end">Thao tác</th>
+                  </tr>
                 </thead>
-                <tbody id="live-board-body"></tbody>
+                <tbody id="live-board-body">
+                  <tr><td colspan="5" class="text-center text-muted py-4">Đang tải danh sách đơn...</td></tr>
+                </tbody>
               </table>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- Detail & POS Panel -->
       <div class="col-lg-5">
         <div class="card border-0 shadow-sm" id="detail-panel">
           <div class="card-body">
-            <div class="text-muted text-center py-4">Chọn một đơn bên trái để Check-in, thêm POS, thuê vợt hoặc chốt hóa đơn.</div>
+            <div class="text-muted text-center py-5">
+              <i class="bi bi-receipt-cutoff fs-2 d-block mb-2 opacity-50"></i>
+              Chọn một đơn bên trái để Check-in, thêm POS, thuê vợt, chốt hóa đơn hoặc in bill nhiệt K80.
+            </div>
           </div>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- Walk-in Modal -->
-  <div class="modal fade" id="walkinModal" tabindex="-1">
-    <div class="modal-dialog">
+  <div id="ss-footer" class="no-print"></div>
+
+  <!-- Walk-in Booking Modal (Real Court Names + Local Today + Mini Grid) -->
+  <div class="modal fade" id="walkinModal" tabindex="-1" aria-labelledby="walkinModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title fw-bold">Tạo đơn vãng lai (Trả trước tại quầy)</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
-        <div class="modal-body">
-          <div class="mb-2"><label class="form-label small">Tên khách</label><input id="wi-name" class="form-control form-control-sm" value="Khách vãng lai"></div>
-          <div class="mb-2"><label class="form-label small">Số điện thoại *</label><input id="wi-phone" class="form-control form-control-sm" placeholder="09xxxxxxxx" required></div>
-          <div class="row g-2 mb-2">
-            <div class="col-4"><label class="form-label small">Court ID</label><input id="wi-court" type="number" class="form-control form-control-sm" value="1"></div>
-            <div class="col-4"><label class="form-label small">Ngày chơi</label><input id="wi-date" type="date" class="form-control form-control-sm"></div>
-            <div class="col-4"><label class="form-label small">Slot ID (3..34)</label><input id="wi-slot" type="number" class="form-control form-control-sm" value="25"></div>
-          </div>
-          <div class="mb-2"><label class="form-label small">Thanh toán</label><select id="wi-method" class="form-select form-select-sm"><option value="Cash">Tiền mặt (Cash)</option><option value="BankTransfer">Chuyển khoản</option></select></div>
+        <div class="modal-header bg-light py-2">
+          <h5 class="modal-title fw-bold" id="walkinModalLabel">
+            <i class="bi bi-calendar-plus text-success me-1"></i> Tạo đơn vãng lai (Trả trước tại quầy)
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
         </div>
-        <div class="modal-footer"><button class="btn btn-emerald" id="wi-submit-btn">Tạo & Thu tiền ngay</button></div>
+        <div class="modal-body">
+          <!-- Step 1: Guest & Payment info -->
+          <div class="row g-2 mb-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold mb-1" for="wi-name">Tên khách hàng</label>
+              <input id="wi-name" class="form-control form-control-sm" value="Khách vãng lai" maxlength="100">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold mb-1" for="wi-phone">Số điện thoại <span class="text-danger">*</span></label>
+              <input id="wi-phone" class="form-control form-control-sm font-mono" placeholder="09xxxxxxxx" maxlength="15" inputmode="tel">
+              <div class="invalid-feedback" id="wi-phone-err">Vui lòng nhập số điện thoại hợp lệ (9–15 ký tự).</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold mb-1" for="wi-method">Phương thức thu trước</label>
+              <select id="wi-method" class="form-select form-select-sm">
+                <option value="Cash">Tiền mặt (Cash)</option>
+                <option value="BankTransfer">Chuyển khoản (BankTransfer)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Step 2: Branch, Date, Real Court Filter -->
+          <div class="row g-2 mb-2 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold mb-1" for="wi-branch">Chi nhánh</label>
+              <select id="wi-branch" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold mb-1" for="wi-date">Ngày chơi (mặc định hôm nay)</label>
+              <input id="wi-date" type="date" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold mb-1" for="wi-court-filter">Chọn / Lọc tên sân</label>
+              <select id="wi-court-filter" class="form-select form-select-sm">
+                <option value="all">Tất cả sân</option>
+              </select>
+            </div>
+            <div class="col-md-2 d-grid">
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="wi-reload-grid-btn">
+                <i class="bi bi-arrow-clockwise"></i> Làm mới lưới
+              </button>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="d-flex flex-wrap gap-2 align-items-center small mb-2">
+            <span class="badge bg-white text-dark border"><span class="d-inline-block rounded-1 me-1" style="width:10px;height:10px;background:#fff;border:1px solid #cbd5e1"></span>Trống</span>
+            <span class="badge text-dark border" style="background:var(--ss-peak-bg)">★ Giờ vàng</span>
+            <span class="badge text-white" style="background:var(--ss-primary)">Đang chọn</span>
+            <span class="badge text-dark" style="background:var(--ss-booked-bg)">Đã đặt</span>
+            <span class="badge text-dark" style="background:var(--ss-held-bg)">Đang giữ chỗ</span>
+            <span class="badge bg-secondary-subtle text-dark border">Bảo trì</span>
+            <span class="badge bg-light text-muted border">Quá giờ</span>
+          </div>
+
+          <!-- Mini Court Grid -->
+          <div class="grid-wrapper mb-3" id="wi-mini-grid">
+            <div class="text-center text-muted py-4 small">Đang tải lưới sân trống...</div>
+          </div>
+
+          <!-- Selected Slots Summary -->
+          <div class="border rounded p-2 bg-light" id="wi-selected-box">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-bold"><i class="bi bi-check2-square text-success me-1"></i> Khung giờ đã chọn (<span id="wi-selected-count">0</span> ô)</span>
+              <span class="small fw-bold font-mono text-success" id="wi-selected-total">0đ</span>
+            </div>
+            <div id="wi-selected-list" class="d-flex flex-wrap gap-1 small text-muted">
+              Chưa chọn ô sân nào. Bấm trực tiếp vào ô trống trên lưới phía trên.
+            </div>
+            <div class="text-danger small fw-semibold mt-1 d-none" id="wi-slots-err">
+              <i class="bi bi-exclamation-circle me-1"></i>Vui lòng chọn ít nhất 1 khung giờ trống trên lưới sân.
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn btn-sm btn-emerald fw-semibold px-3" id="wi-submit-btn">
+            <i class="bi bi-cash-coin me-1"></i> Tạo &amp; Thu tiền ngay
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Equipment Damage Return Modal (No native prompt()) -->
+  <div class="modal fade" id="damageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header bg-warning-subtle py-2">
+          <h6 class="modal-title fw-bold"><i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> Báo hỏng dụng cụ thuê</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+          <div class="small mb-2">Dụng cụ: <strong id="dmg-item-name"></strong></div>
+          <label class="form-label small fw-semibold mb-1" for="dmg-fee-input">Phí đền bù hư hỏng (VNĐ)</label>
+          <input type="number" id="dmg-fee-input" class="form-control form-control-sm font-mono" min="0" step="10000" value="0">
+          <div class="invalid-feedback">Phí đền bù phải lớn hơn hoặc bằng 0.</div>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+          <button type="button" class="btn btn-sm btn-warning fw-semibold" id="dmg-confirm-btn">Xác nhận báo hỏng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- K80 Thermal Receipt Preview Modal -->
+  <div class="modal fade" id="k80PreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width:360px">
+      <div class="modal-content">
+        <div class="modal-header bg-light py-2">
+          <h6 class="modal-title fw-bold"><i class="bi bi-printer text-success me-1"></i> Xem trước Bill nhiệt K80 (80mm)</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body bg-secondary-subtle p-3">
+          <div id="k80-modal-preview"></div>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn btn-sm btn-dark fw-semibold" id="btn-trigger-print">
+            <i class="bi bi-printer-fill me-1"></i> In ngay (K80)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print-Only K80 Container (direct child of body) -->
+  <div id="k80-receipt-print-area" aria-hidden="true"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script type="module">
     import { apiFetch } from '/assets/js/api.js';
-    import { renderNavbar, requireRolePage } from '/assets/js/auth.js';
-    import { formatVND, showToast, statusBadge, todayISO } from '/assets/js/utils.js';
+    import { renderFooter, renderNavbar, requireRolePage } from '/assets/js/auth.js';
+    import { escapeHtml, formatDateTimeVN, formatDateVN, formatVND, showErrorModal, showToast, statusBadge, todayISO } from '/assets/js/utils.js';
 
-    const user = requireRolePage(['Staff', 'Manager']);
-    await renderNavbar('staff');
+    const PAYMENT_METHOD_LABELS = {
+      Cash: 'Tiền mặt',
+      BankTransfer: 'Chuyển khoản',
+      Wallet: 'Ví ShuttleSlot',
+    };
+    const CHANNEL_LABELS = {
+      WalkIn: 'Vãng lai (tại quầy)',
+      Online: 'Đặt online',
+      Recurring: 'Lịch định kỳ',
+    };
+    const RENTAL_STATUS_BADGE = {
+      Rented: '<span class="badge bg-warning text-dark">Đang thuê</span>',
+      Returned: '<span class="badge bg-success">Đã trả</span>',
+      Damaged: '<span class="badge bg-danger">Hư hỏng</span>',
+    };
+
+    let currentUser = null;
+    let branches = [];
+    let products = [];
+    let selectedBookingId = null;
+    let currentDetail = null;
+    let wiGridData = null;
+    const wiSelectedSlots = new Map(); // key: `${courtId}_${slotId}`
+    let activeDamageRentalId = null;
 
     const dateEl = document.getElementById('staff-date');
     const searchEl = document.getElementById('staff-search');
-    dateEl.value = todayISO(1);
-    document.getElementById('wi-date').value = todayISO(1);
+    const wiDateEl = document.getElementById('wi-date');
+    const wiBranchEl = document.getElementById('wi-branch');
+    const wiCourtFilterEl = document.getElementById('wi-court-filter');
+    const wiSubmitBtn = document.getElementById('wi-submit-btn');
 
-    let products = [];
-    let selectedBookingId = null;
+    function shortK(price) {
+      const n = Number(price || 0);
+      if (n <= 0) return '—';
+      const k = Math.round(n / 1000);
+      return `${k}k`;
+    }
+
+    function fmtTime(val) {
+      return String(val || '').slice(0, 5);
+    }
+
+    function getEffectiveStaffBranchId() {
+      if (currentUser?.branch_id) return Number(currentUser.branch_id);
+      if (branches.length) return Number(branches[0].BranchID);
+      return 1;
+    }
+
+    function formatPaymentSummary(detail) {
+      const b = detail.booking;
+      const payments = (detail.payments || []).filter(p => p.TransactionType === 'Payment' && p.Status === 'Completed');
+      if (payments.length) {
+        const uniqueMethods = [...new Set(payments.map(p => PAYMENT_METHOD_LABELS[p.PaymentMethod] || p.PaymentMethod))];
+        return uniqueMethods.join(', ');
+      }
+      if (b.PaymentStatus === 'Paid') return 'Đã thanh toán';
+      if (b.PaymentTerm === 'PayLater') return 'Trả sau (PayLater)';
+      return 'Chưa thanh toán';
+    }
+
+    function buildK80ReceiptHtml(detail) {
+      const b = detail.booking;
+      const slots = (detail.slots || []).filter(s => s.SlotStatus !== 'Released');
+      const posItems = detail.pos_items || [];
+      const rentals = detail.rentals || [];
+      const remaining = Math.max(0, Number(b.FinalAmount || 0) - Number(b.PaidAmount || 0));
+      const printedAt = formatDateTimeVN(new Date().toISOString());
+      const cashierName = currentUser?.full_name || currentUser?.username || 'Nhân viên quầy';
+      const payMethodText = formatPaymentSummary(detail);
+      const branchPhone = b.BranchPhone || branches.find(br => Number(br.BranchID) === Number(b.BranchID))?.Phone || '';
+
+      const slotRowsHtml = slots.length
+        ? slots.map(s => `
+            <tr>
+              <td>${escapeHtml(s.CourtName)}<br><span class="k80-muted">${formatDateVN(s.PlayDate)} ${fmtTime(s.StartTime)}-${fmtTime(s.EndTime)}</span></td>
+              <td class="text-end">${formatVND(s.UnitPrice)}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="2" class="k80-center k80-muted">(Không có slot hiệu lực)</td></tr>';
+
+      const posSectionHtml = posItems.length ? `
+        <div class="k80-divider"></div>
+        <div class="k80-section-title">Đồ uống / Ống cầu (POS)</div>
+        <table class="k80-table">
+          <thead>
+            <tr>
+              <th style="width:52%">Món</th>
+              <th style="width:16%" class="text-center">SL</th>
+              <th style="width:32%" class="text-end">T.Tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${posItems.map(i => `
+              <tr>
+                <td>${escapeHtml(i.ProductName)}<br><span class="k80-muted">${formatVND(i.UnitPrice)}</span></td>
+                <td class="text-center">${i.Quantity}</td>
+                <td class="text-end">${formatVND(i.LineTotal)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>` : '';
+
+      const rentalSectionHtml = rentals.length ? `
+        <div class="k80-divider"></div>
+        <div class="k80-section-title">Thuê vợt / Dụng cụ</div>
+        <table class="k80-table">
+          <thead>
+            <tr>
+              <th style="width:52%">Dụng cụ</th>
+              <th style="width:16%" class="text-center">SL</th>
+              <th style="width:32%" class="text-end">T.Tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rentals.map(r => `
+              <tr>
+                <td>${escapeHtml(r.ProductName)}<br><span class="k80-muted">${formatVND(r.RentalUnitFee)}${Number(r.DamageFee || 0) > 0 ? ` + Hỏng ${formatVND(r.DamageFee)}` : ''}</span></td>
+                <td class="text-center">${r.Quantity}</td>
+                <td class="text-end">${formatVND(r.TotalRentalFee)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>` : '';
+
+      const discountLines = [];
+      if (Number(b.MemberDiscount || 0) > 0) {
+        discountLines.push(`<div class="k80-row"><span>Giảm hạng TV:</span><span>-${formatVND(b.MemberDiscount)}</span></div>`);
+      }
+      if (Number(b.VoucherDiscount || 0) > 0) {
+        const vLabel = b.VoucherCode ? `Giảm Voucher (${escapeHtml(b.VoucherCode)}):` : 'Giảm Voucher:';
+        discountLines.push(`<div class="k80-row"><span>${vLabel}</span><span>-${formatVND(b.VoucherDiscount)}</span></div>`);
+      }
+      if (Number(b.RecurringDiscount || 0) > 0) {
+        discountLines.push(`<div class="k80-row"><span>Giảm định kỳ:</span><span>-${formatVND(b.RecurringDiscount)}</span></div>`);
+      }
+      if (!discountLines.length && Number(b.TotalDiscount || 0) > 0) {
+        discountLines.push(`<div class="k80-row"><span>Tổng giảm giá:</span><span>-${formatVND(b.TotalDiscount)}</span></div>`);
+      }
+
+      return `
+        <div class="k80-receipt">
+          <div class="k80-brand">SHUTTLESLOT</div>
+          <div class="k80-center fw-bold">${escapeHtml(b.BranchName || 'Chi nhánh ShuttleSlot')}</div>
+          ${b.BranchAddress ? `<div class="k80-center k80-muted">${escapeHtml(b.BranchAddress)}</div>` : ''}
+          ${branchPhone ? `<div class="k80-center k80-muted">Hotline: ${escapeHtml(branchPhone)}</div>` : ''}
+
+          <div class="k80-divider-solid"></div>
+          <div class="k80-subtitle">HÓA ĐƠN THANH TOÁN (K80)</div>
+          <div class="k80-divider"></div>
+
+          <div class="k80-row"><span>Mã đơn:</span><span class="fw-bold">${escapeHtml(b.BookingCode)}</span></div>
+          ${b.InvoiceCode ? `<div class="k80-row"><span>Mã HĐ:</span><span>${escapeHtml(b.InvoiceCode)}</span></div>` : ''}
+          <div class="k80-row"><span>Ngày in:</span><span>${escapeHtml(printedAt)}</span></div>
+          <div class="k80-row"><span>Thu ngân:</span><span>${escapeHtml(cashierName)}</span></div>
+          <div class="k80-row"><span>Khách hàng:</span><span>${escapeHtml(b.GuestName || 'Khách vãng lai')}</span></div>
+          <div class="k80-row"><span>Số ĐT:</span><span>${escapeHtml(b.GuestPhone || '—')}</span></div>
+          <div class="k80-row"><span>Kênh đặt:</span><span>${escapeHtml(CHANNEL_LABELS[b.BookingChannel] || b.BookingChannel || '—')}</span></div>
+
+          <div class="k80-divider"></div>
+          <div class="k80-section-title">Sân &amp; Khung giờ</div>
+          <table class="k80-table">
+            <thead>
+              <tr>
+                <th style="width:68%">Sân / Giờ chơi</th>
+                <th style="width:32%" class="text-end">T.Tiền</th>
+              </tr>
+            </thead>
+            <tbody>${slotRowsHtml}</tbody>
+          </table>
+
+          ${posSectionHtml}
+          ${rentalSectionHtml}
+
+          <div class="k80-divider"></div>
+          <div class="k80-row"><span>Tiền sân:</span><span>${formatVND(b.CourtSubtotal)}</span></div>
+          ${Number(b.PosSubtotal || 0) > 0 ? `<div class="k80-row"><span>Dịch vụ POS:</span><span>${formatVND(b.PosSubtotal)}</span></div>` : ''}
+          ${Number(b.RentalSubtotal || 0) > 0 ? `<div class="k80-row"><span>Thuê dụng cụ:</span><span>${formatVND(b.RentalSubtotal)}</span></div>` : ''}
+          ${discountLines.join('')}
+
+          <div class="k80-divider-solid"></div>
+          <div class="k80-row k80-total-row"><span>TỔNG THANH TOÁN:</span><span>${formatVND(b.FinalAmount)}</span></div>
+          <div class="k80-row"><span>Đã thanh toán:</span><span>${formatVND(b.PaidAmount)}</span></div>
+          ${remaining > 0 ? `<div class="k80-row fw-bold"><span>Còn phải thu:</span><span>${formatVND(remaining)}</span></div>` : ''}
+          <div class="k80-row"><span>PT thanh toán:</span><span class="fw-bold">${escapeHtml(payMethodText)}</span></div>
+
+          <div class="k80-divider"></div>
+          <div class="k80-center fw-bold">Cảm ơn quý khách!</div>
+          <div class="k80-center k80-muted">Hẹn gặp lại quý khách tại ShuttleSlot</div>
+          <div class="k80-center k80-muted mt-1">*** Hóa đơn in từ hệ thống POS ***</div>
+        </div>`;
+    }
+
+    function syncReceiptPrintArea(detail) {
+      const host = document.getElementById('k80-receipt-print-area');
+      if (!detail) {
+        host.innerHTML = '';
+        document.body.classList.remove('has-k80-receipt');
+        return;
+      }
+      host.innerHTML = buildK80ReceiptHtml(detail);
+      document.body.classList.add('has-k80-receipt');
+    }
+
+    async function loadBranches() {
+      const res = await apiFetch('/api/branches');
+      branches = res.branches || [];
+      const staffBranchId = getEffectiveStaffBranchId();
+      const staffBranch = branches.find(br => Number(br.BranchID) === staffBranchId);
+
+      const badge = document.getElementById('staff-branch-badge');
+      const addrEl = document.getElementById('staff-branch-addr');
+      if (staffBranch) {
+        badge.textContent = staffBranch.BranchName;
+        addrEl.textContent = `${staffBranch.Address} · Hotline: ${staffBranch.Phone}`;
+      } else {
+        badge.textContent = `Chi nhánh #${staffBranchId}`;
+        addrEl.textContent = '';
+      }
+
+      if (currentUser.role === 'Staff' && staffBranch) {
+        wiBranchEl.innerHTML = `<option value="${staffBranch.BranchID}">${escapeHtml(staffBranch.BranchName)}</option>`;
+        wiBranchEl.disabled = true;
+      } else {
+        wiBranchEl.innerHTML = branches.map(br =>
+          `<option value="${br.BranchID}" ${Number(br.BranchID) === staffBranchId ? 'selected' : ''}>${escapeHtml(br.BranchName)}</option>`
+        ).join('');
+        wiBranchEl.disabled = false;
+      }
+    }
 
     async function loadProducts() {
       const res = await apiFetch('/api/staff/products');
@@ -92,148 +454,681 @@
     }
 
     async function loadBoard() {
-      const q = new URLSearchParams({ play_date: dateEl.value });
-      if (searchEl.value.trim()) q.set('search', searchEl.value.trim());
-      const res = await apiFetch(`/api/staff/live-board?${q.toString()}`);
-      const tbody = document.getElementById('live-board-body');
-      if (!res.bookings.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Không có đơn nào trong ngày này.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = res.bookings.map(b => `
-        <tr>
-          <td class="font-mono fw-bold">${b.BookingCode}</td>
-          <td>${b.GuestName || 'Khách'}<br><span class="text-muted font-mono">${b.GuestPhone}</span></td>
-          <td>${statusBadge(b.Status)}<br>${statusBadge(b.PaymentStatus)}</td>
-          <td class="font-mono fw-semibold">${formatVND(b.FinalAmount)}</td>
-          <td><button class="btn btn-sm btn-outline-primary sel-bk-btn" data-id="${b.BookingID}">Mở POS</button></td>
-        </tr>`).join('');
+      try {
+        const q = new URLSearchParams({ play_date: dateEl.value });
+        if (searchEl.value.trim()) q.set('search', searchEl.value.trim());
+        const res = await apiFetch(`/api/staff/live-board?${q.toString()}`);
+        const list = res.bookings || [];
+        document.getElementById('live-board-count').textContent = `${list.length} đơn`;
+        const tbody = document.getElementById('live-board-body');
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Không có đơn nào phù hợp trong ngày này.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(b => {
+          const isSelected = Number(b.BookingID) === Number(selectedBookingId);
+          return `
+            <tr class="${isSelected ? 'table-success' : ''}" data-booking-row="${b.BookingID}">
+              <td class="font-mono fw-bold">${escapeHtml(b.BookingCode)}</td>
+              <td>${escapeHtml(b.GuestName || 'Khách')}<br><span class="text-muted font-mono">${escapeHtml(b.GuestPhone)}</span></td>
+              <td>${statusBadge(b.Status)}<div class="mt-1">${statusBadge(b.PaymentStatus)}</div></td>
+              <td class="text-end font-mono fw-semibold">${formatVND(b.FinalAmount)}</td>
+              <td class="text-end">
+                <button class="btn btn-sm ${isSelected ? 'btn-emerald' : 'btn-outline-primary'} sel-bk-btn" data-id="${b.BookingID}">
+                  ${isSelected ? 'Đang mở' : 'Mở POS'}
+                </button>
+              </td>
+            </tr>`;
+        }).join('');
 
-      tbody.querySelectorAll('.sel-bk-btn').forEach(btn => {
-        btn.addEventListener('click', () => loadBookingDetail(Number(btn.dataset.id)));
-      });
+        tbody.querySelectorAll('.sel-bk-btn').forEach(btn => {
+          btn.addEventListener('click', () => loadBookingDetail(Number(btn.dataset.id)));
+        });
+      } catch (e) {
+        showErrorModal(e, { onReload: loadBoard });
+      }
     }
 
     async function loadBookingDetail(bookingId) {
-      selectedBookingId = bookingId;
-      const d = await apiFetch(`/api/bookings/${bookingId}`);
-      const b = d.booking;
-      const consumables = products.filter(p => p.ItemKind === 'Consumable');
-      const rentals = products.filter(p => p.ItemKind === 'Rental');
-      const remaining = Math.max(0, Number(b.FinalAmount) - Number(b.PaidAmount));
+      try {
+        selectedBookingId = bookingId;
+        document.querySelectorAll('#live-board-body tr[data-booking-row]').forEach(tr => {
+          const active = Number(tr.dataset.bookingRow) === bookingId;
+          tr.classList.toggle('table-success', active);
+          const btn = tr.querySelector('.sel-bk-btn');
+          if (btn) {
+            btn.className = `btn btn-sm ${active ? 'btn-emerald' : 'btn-outline-primary'} sel-bk-btn`;
+            btn.textContent = active ? 'Đang mở' : 'Mở POS';
+          }
+        });
 
-      document.getElementById('detail-panel').innerHTML = `
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div>
-              <h5 class="fw-bold font-mono mb-0">${b.BookingCode}</h5>
-              <small class="text-muted">${b.BranchName} | ${b.GuestName || 'Khách'} (${b.GuestPhone})</small>
-            </div>
-            <div>${statusBadge(b.Status)}</div>
-          </div>
+        const d = await apiFetch(`/api/bookings/${bookingId}`);
+        currentDetail = d;
+        syncReceiptPrintArea(d);
 
-          <div class="small bg-light p-2 rounded mb-3">
-            <div>Tiền sân: <strong class="font-mono">${formatVND(b.CourtSubtotal)}</strong> | POS: <strong class="font-mono">${formatVND(b.PosSubtotal)}</strong> | Thuê đồ: <strong class="font-mono">${formatVND(b.RentalSubtotal)}</strong></div>
-            <div>Giảm giá: <strong class="font-mono text-success">-${formatVND(b.TotalDiscount)}</strong> | Đã trả: <strong class="font-mono">${formatVND(b.PaidAmount)}</strong></div>
-            <div class="fs-6 mt-1">Tổng cộng: <strong class="font-mono text-primary">${formatVND(b.FinalAmount)}</strong> | Còn thiếu: <strong class="font-mono text-danger">${formatVND(remaining)}</strong></div>
-          </div>
+        const b = d.booking;
+        const activeSlots = (d.slots || []).filter(s => s.SlotStatus !== 'Released');
+        const consumables = products.filter(p => p.ItemKind === 'Consumable');
+        const rentalsCatalog = products.filter(p => p.ItemKind === 'Rental');
+        const remaining = Math.max(0, Number(b.FinalAmount || 0) - Number(b.PaidAmount || 0));
+        const canModifyItems = ['Confirmed', 'CheckedIn'].includes(b.Status);
+        const completedPayments = (d.payments || []).filter(p => p.TransactionType === 'Payment' && p.Status === 'Completed');
 
-          <div class="d-flex gap-2 mb-3 no-print">
-            ${b.Status === 'Confirmed' ? `<button class="btn btn-sm btn-primary" id="btn-checkin">Check-in vào sân</button>` : ''}
-            ${['Confirmed', 'CheckedIn'].includes(b.Status) ? `<button class="btn btn-sm btn-emerald" id="btn-checkout">Chốt hóa đơn & Hoàn tất</button>` : ''}
-            <button class="btn btn-sm btn-outline-dark ms-auto" onclick="window.print()"><i class="bi bi-printer"></i> In hóa đơn</button>
-          </div>
+        document.getElementById('detail-panel').innerHTML = `
+          <div class="card-body">
+            <!-- 1. HEADER & CHECK-IN -->
+            <section id="detail-header-section" class="mb-3">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <h5 class="fw-bold font-mono mb-0">${escapeHtml(b.BookingCode)}</h5>
+                  <div class="small text-muted">${escapeHtml(b.BranchName)}${b.InvoiceCode ? ` · <span class="font-mono">${escapeHtml(b.InvoiceCode)}</span>` : ''}</div>
+                  <div class="small mt-1">
+                    <i class="bi bi-person me-1"></i><strong>${escapeHtml(b.GuestName || 'Khách vãng lai')}</strong>
+                    (<span class="font-mono">${escapeHtml(b.GuestPhone)}</span>)
+                    · <span class="badge bg-light text-dark border">${escapeHtml(CHANNEL_LABELS[b.BookingChannel] || b.BookingChannel)}</span>
+                  </div>
+                </div>
+                <div class="text-end">
+                  <div>${statusBadge(b.Status)}</div>
+                  <div class="mt-1">${statusBadge(b.PaymentStatus)}</div>
+                </div>
+              </div>
 
-          <div class="no-print border-top pt-2 mb-3">
-            <h6 class="fw-bold small">Thêm Nước / Ống cầu (Trigger tự trừ kho)</h6>
-            <div class="input-group input-group-sm mb-2">
-              <select id="pos-prod-sel" class="form-select">${consumables.map(p => `<option value="${p.ProductID}">${p.ProductName} (${formatVND(p.UnitPrice)} | Tồn: ${p.StockQuantity})</option>`).join('')}</select>
-              <input id="pos-qty" type="number" class="form-control" value="1" min="1" style="max-width:70px">
-              <button class="btn btn-outline-success" id="btn-add-pos">+ Thêm</button>
-            </div>
-            <ul class="list-group list-group-flush small">
-              ${d.pos_items.map(i => `<li class="list-group-item px-0 py-1 d-flex justify-content-between"><span>${i.ProductName} x${i.Quantity}</span><span class="font-mono">${formatVND(i.LineTotal)}</span></li>`).join('') || '<li class="list-group-item px-0 py-1 text-muted">Chưa có món POS</li>'}
-            </ul>
-          </div>
+              ${activeSlots.length ? `
+                <div class="bg-light border rounded p-2 mb-2 small">
+                  <div class="fw-semibold text-muted mb-1"><i class="bi bi-clock me-1"></i>Sân &amp; khung giờ (${activeSlots.length} slot)</div>
+                  <div class="d-flex flex-column gap-1">
+                    ${activeSlots.map(s => `
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span><strong>${escapeHtml(s.CourtName)}</strong> · ${formatDateVN(s.PlayDate)} <span class="font-mono">${fmtTime(s.StartTime)}–${fmtTime(s.EndTime)}</span></span>
+                        <span class="font-mono">${formatVND(s.UnitPrice)}</span>
+                      </div>`).join('')}
+                  </div>
+                </div>` : ''}
 
-          <div class="no-print border-top pt-2">
-            <h6 class="fw-bold small">Thuê Vợt / Giày</h6>
-            <div class="input-group input-group-sm mb-2">
-              <select id="rnt-prod-sel" class="form-select">${rentals.map(p => `<option value="${p.ProductID}">${p.ProductName} (${formatVND(p.UnitPrice)} | Kho: ${p.StockQuantity})</option>`).join('')}</select>
-              <button class="btn btn-outline-primary" id="btn-add-rnt">+ Cho thuê</button>
-            </div>
-            <ul class="list-group list-group-flush small">
-              ${d.rentals.map(r => `
-                <li class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
-                  <span>${r.ProductName} x${r.Quantity} (${r.RentalStatus})</span>
-                  ${r.RentalStatus === 'Rented' ? `<button class="btn btn-xs btn-outline-success py-0 ret-btn" data-rid="${r.RentalID}">Đã trả</button>` : `<span class="font-mono">${formatVND(r.TotalRentalFee)}</span>`}
-                </li>`).join('') || '<li class="list-group-item px-0 py-1 text-muted">Chưa có dụng cụ thuê</li>'}
-            </ul>
-          </div>
-        </div>`;
+              ${b.Status === 'Confirmed' ? `
+                <div class="d-grid">
+                  <button type="button" class="btn btn-sm btn-primary fw-semibold" id="btn-checkin">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Check-in vào sân
+                  </button>
+                </div>` : ''}
+            </section>
 
-      document.getElementById('btn-checkin')?.addEventListener('click', async () => {
-        try { await apiFetch(`/api/staff/bookings/${b.BookingID}/checkin`, { method: 'POST' }); showToast('Check-in thành công!'); await loadBoard(); await loadBookingDetail(b.BookingID); }
-        catch (e) { showToast(e.message, 'danger'); }
+            <!-- 2. POS (DRINKS / SHUTTLECOCKS) -->
+            <section id="detail-pos-section" class="border-top pt-3 mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold small mb-0"><i class="bi bi-cup-straw text-success me-1"></i> POS Đồ uống / Ống cầu</h6>
+                <span class="badge bg-success-subtle text-success font-mono">${formatVND(b.PosSubtotal)}</span>
+              </div>
+              <div class="input-group input-group-sm mb-2">
+                <select id="pos-prod-sel" class="form-select" ${!canModifyItems ? 'disabled' : ''}>
+                  ${consumables.map(p => `<option value="${p.ProductID}" ${Number(p.StockQuantity) <= 0 ? 'disabled' : ''}>${escapeHtml(p.ProductName)} (${formatVND(p.UnitPrice)} | Tồn: ${p.StockQuantity})</option>`).join('') || '<option value="">Không có sản phẩm</option>'}
+                </select>
+                <input id="pos-qty" type="number" class="form-control font-mono" value="1" min="1" style="max-width:68px" ${!canModifyItems ? 'disabled' : ''}>
+                <button type="button" class="btn btn-outline-success fw-semibold" id="btn-add-pos" ${!canModifyItems ? 'disabled' : ''}>+ Thêm</button>
+              </div>
+              <ul class="list-group list-group-flush small">
+                ${(d.pos_items || []).map(i => `
+                  <li class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
+                    <span>${escapeHtml(i.ProductName)} <span class="text-muted">×${i.Quantity}</span></span>
+                    <span class="font-mono fw-semibold">${formatVND(i.LineTotal)}</span>
+                  </li>`).join('') || '<li class="list-group-item px-0 py-1 text-muted">Chưa có món POS</li>'}
+              </ul>
+            </section>
+
+            <!-- 3. RACKET / EQUIPMENT RENTALS -->
+            <section id="detail-rental-section" class="border-top pt-3 mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold small mb-0"><i class="bi bi-bag-check text-primary me-1"></i> Thuê Vợt / Giày</h6>
+                <span class="badge bg-primary-subtle text-primary font-mono">${formatVND(b.RentalSubtotal)}</span>
+              </div>
+              <div class="input-group input-group-sm mb-2">
+                <select id="rnt-prod-sel" class="form-select" ${!canModifyItems ? 'disabled' : ''}>
+                  ${rentalsCatalog.map(p => `<option value="${p.ProductID}" ${Number(p.StockQuantity) <= 0 ? 'disabled' : ''}>${escapeHtml(p.ProductName)} (${formatVND(p.UnitPrice)} | Kho: ${p.StockQuantity})</option>`).join('') || '<option value="">Không có dụng cụ</option>'}
+                </select>
+                <input id="rnt-qty" type="number" class="form-control font-mono" value="1" min="1" style="max-width:68px" ${!canModifyItems ? 'disabled' : ''}>
+                <button type="button" class="btn btn-outline-primary fw-semibold" id="btn-add-rnt" ${!canModifyItems ? 'disabled' : ''}>+ Cho thuê</button>
+              </div>
+              <ul class="list-group list-group-flush small">
+                ${(d.rentals || []).map(r => `
+                  <li class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center gap-2">
+                    <div class="min-w-0">
+                      <span>${escapeHtml(r.ProductName)} <span class="text-muted">×${r.Quantity}</span></span>
+                      <span class="ms-1">${RENTAL_STATUS_BADGE[r.RentalStatus] || escapeHtml(r.RentalStatus)}</span>
+                      ${Number(r.DamageFee || 0) > 0 ? `<div class="text-danger font-mono" style="font-size:0.72rem">Phí hỏng: +${formatVND(r.DamageFee)}</div>` : ''}
+                    </div>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                      ${r.RentalStatus === 'Rented' ? `
+                        <button type="button" class="btn btn-xs btn-outline-success ret-btn" data-rid="${r.RentalID}">Đã trả</button>
+                        <button type="button" class="btn btn-xs btn-outline-danger dmg-btn" data-rid="${r.RentalID}" data-name="${escapeHtml(r.ProductName)}">Báo hỏng</button>
+                      ` : `<span class="font-mono fw-semibold">${formatVND(r.TotalRentalFee)}</span>`}
+                    </div>
+                  </li>`).join('') || '<li class="list-group-item px-0 py-1 text-muted">Chưa có dụng cụ thuê</li>'}
+              </ul>
+            </section>
+
+            <!-- 4. SUMMARY & CHECKOUT (ALWAYS AT THE BOTTOM) -->
+            <section id="detail-summary-section" class="border-top border-2 pt-3">
+              <h6 class="fw-bold small mb-2"><i class="bi bi-calculator text-dark me-1"></i> Tổng kết &amp; Thanh toán chốt đơn</h6>
+              <div class="small bg-light border rounded p-2 mb-3">
+                <div class="d-flex justify-content-between"><span>Tiền sân:</span><strong class="font-mono">${formatVND(b.CourtSubtotal)}</strong></div>
+                <div class="d-flex justify-content-between"><span>POS Đồ uống / Cầu:</span><strong class="font-mono">${formatVND(b.PosSubtotal)}</strong></div>
+                <div class="d-flex justify-content-between"><span>Thuê dụng cụ:</span><strong class="font-mono">${formatVND(b.RentalSubtotal)}</strong></div>
+                ${Number(b.MemberDiscount || 0) > 0 ? `<div class="d-flex justify-content-between text-success"><span>Giảm hạng thành viên:</span><span class="font-mono">-${formatVND(b.MemberDiscount)}</span></div>` : ''}
+                ${Number(b.VoucherDiscount || 0) > 0 ? `<div class="d-flex justify-content-between text-success"><span>Giảm Voucher${b.VoucherCode ? ` (${escapeHtml(b.VoucherCode)})` : ''}:</span><span class="font-mono">-${formatVND(b.VoucherDiscount)}</span></div>` : ''}
+                ${Number(b.RecurringDiscount || 0) > 0 ? `<div class="d-flex justify-content-between text-success"><span>Giảm định kỳ:</span><span class="font-mono">-${formatVND(b.RecurringDiscount)}</span></div>` : ''}
+                <div class="d-flex justify-content-between border-top mt-1 pt-1 fs-6">
+                  <span class="fw-bold">Tổng cộng:</span>
+                  <strong class="font-mono text-primary">${formatVND(b.FinalAmount)}</strong>
+                </div>
+                <div class="d-flex justify-content-between"><span>Đã thanh toán:</span><strong class="font-mono">${formatVND(b.PaidAmount)}</strong></div>
+                <div class="d-flex justify-content-between"><span>Còn phải thu:</span><strong class="font-mono ${remaining > 0 ? 'text-danger' : 'text-success'}">${formatVND(remaining)}</strong></div>
+                ${completedPayments.length ? `
+                  <div class="border-top mt-2 pt-1">
+                    <span class="text-muted">Giao dịch đã thu: </span>
+                    ${completedPayments.map(p => `<span class="badge bg-white text-dark border font-mono me-1">${escapeHtml(PAYMENT_METHOD_LABELS[p.PaymentMethod] || p.PaymentMethod)}: ${formatVND(p.Amount)}</span>`).join('')}
+                  </div>` : ''}
+              </div>
+
+              ${canModifyItems ? `
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold mb-1" for="checkout-method">Phương thức thanh toán chốt đơn</label>
+                  <select id="checkout-method" class="form-select form-select-sm">
+                    <option value="Cash">Tiền mặt (Cash)</option>
+                    <option value="BankTransfer">Chuyển khoản (BankTransfer)</option>
+                    ${b.CustomerID ? '<option value="Wallet">Ví ShuttleSlot (Wallet)</option>' : ''}
+                  </select>
+                </div>` : ''}
+
+              <div class="d-flex flex-wrap gap-2">
+                ${canModifyItems ? `
+                  <button type="button" class="btn btn-sm btn-emerald fw-semibold flex-grow-1" id="btn-checkout">
+                    <i class="bi bi-check2-circle me-1"></i> Chốt hóa đơn &amp; Hoàn tất
+                  </button>` : ''}
+                <button type="button" class="btn btn-sm btn-outline-dark fw-semibold ${canModifyItems ? '' : 'flex-grow-1'}" id="btn-print-k80">
+                  <i class="bi bi-printer me-1"></i> In hóa đơn (K80)
+                </button>
+              </div>
+            </section>
+          </div>`;
+
+        bindDetailEvents(b);
+      } catch (e) {
+        showErrorModal(e, { onReload: () => loadBookingDetail(bookingId) });
+      }
+    }
+
+    function bindDetailEvents(b) {
+      const checkinBtn = document.getElementById('btn-checkin');
+      checkinBtn?.addEventListener('click', async () => {
+        checkinBtn.disabled = true;
+        try {
+          await apiFetch(`/api/staff/bookings/${b.BookingID}/checkin`, { method: 'POST' });
+          showToast('Check-in vào sân thành công!');
+          await loadBoard();
+          await loadBookingDetail(b.BookingID);
+        } catch (e) {
+          showErrorModal(e);
+        } finally {
+          checkinBtn.disabled = false;
+        }
       });
 
-      document.getElementById('btn-add-pos')?.addEventListener('click', async () => {
+      const addPosBtn = document.getElementById('btn-add-pos');
+      addPosBtn?.addEventListener('click', async () => {
+        const productId = Number(document.getElementById('pos-prod-sel').value);
+        const qty = Number(document.getElementById('pos-qty').value);
+        if (!productId || qty <= 0) {
+          showErrorModal('Vui lòng chọn sản phẩm và số lượng lớn hơn 0.');
+          return;
+        }
+        addPosBtn.disabled = true;
         try {
           await apiFetch(`/api/staff/invoices/${b.InvoiceID}/items`, {
-            method: 'POST', body: JSON.stringify({ product_id: Number(document.getElementById('pos-prod-sel').value), quantity: Number(document.getElementById('pos-qty').value) })
+            method: 'POST',
+            body: JSON.stringify({ product_id: productId, quantity: qty }),
           });
-          showToast('Đã thêm món POS!'); await loadProducts(); await loadBookingDetail(b.BookingID);
-        } catch (e) { showToast(e.message, 'danger'); }
+          showToast('Đã thêm món POS (Trigger đã tự trừ tồn kho)!');
+          await loadProducts();
+          await loadBoard();
+          await loadBookingDetail(b.BookingID);
+        } catch (e) {
+          showErrorModal(e, { onReload: async () => { await loadProducts(); await loadBookingDetail(b.BookingID); } });
+        } finally {
+          addPosBtn.disabled = false;
+        }
       });
 
-      document.getElementById('btn-add-rnt')?.addEventListener('click', async () => {
+      const addRntBtn = document.getElementById('btn-add-rnt');
+      addRntBtn?.addEventListener('click', async () => {
+        const productId = Number(document.getElementById('rnt-prod-sel').value);
+        const qty = Number(document.getElementById('rnt-qty').value);
+        if (!productId || qty <= 0) {
+          showErrorModal('Vui lòng chọn dụng cụ và số lượng lớn hơn 0.');
+          return;
+        }
+        addRntBtn.disabled = true;
         try {
           await apiFetch(`/api/staff/invoices/${b.InvoiceID}/rentals`, {
-            method: 'POST', body: JSON.stringify({ product_id: Number(document.getElementById('rnt-prod-sel').value), quantity: 1 })
+            method: 'POST',
+            body: JSON.stringify({ product_id: productId, quantity: qty }),
           });
-          showToast('Đã ghi nhận thuê dụng cụ!'); await loadProducts(); await loadBookingDetail(b.BookingID);
-        } catch (e) { showToast(e.message, 'danger'); }
+          showToast('Đã ghi nhận cho thuê dụng cụ!');
+          await loadProducts();
+          await loadBoard();
+          await loadBookingDetail(b.BookingID);
+        } catch (e) {
+          showErrorModal(e, { onReload: async () => { await loadProducts(); await loadBookingDetail(b.BookingID); } });
+        } finally {
+          addRntBtn.disabled = false;
+        }
       });
 
       document.querySelectorAll('.ret-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
+          btn.disabled = true;
           try {
-            await apiFetch(`/api/staff/rentals/${btn.dataset.rid}/return`, { method: 'PATCH', body: JSON.stringify({ rental_status: 'Returned', damage_fee: 0 }) });
-            showToast('Đã trả dụng cụ nguyên vẹn!'); await loadProducts(); await loadBookingDetail(b.BookingID);
-          } catch (e) { showToast(e.message, 'danger'); }
+            await apiFetch(`/api/staff/rentals/${btn.dataset.rid}/return`, {
+              method: 'PATCH',
+              body: JSON.stringify({ rental_status: 'Returned', damage_fee: 0 }),
+            });
+            showToast('Đã ghi nhận trả dụng cụ nguyên vẹn!');
+            await loadProducts();
+            await loadBoard();
+            await loadBookingDetail(b.BookingID);
+          } catch (e) {
+            showErrorModal(e);
+          } finally {
+            btn.disabled = false;
+          }
         });
       });
 
-      document.getElementById('btn-checkout')?.addEventListener('click', async () => {
+      document.querySelectorAll('.dmg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDamageRentalId = Number(btn.dataset.rid);
+          document.getElementById('dmg-item-name').textContent = btn.dataset.name || '';
+          const feeInput = document.getElementById('dmg-fee-input');
+          feeInput.value = '0';
+          feeInput.classList.remove('is-invalid');
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('damageModal')).show();
+        });
+      });
+
+      const checkoutBtn = document.getElementById('btn-checkout');
+      checkoutBtn?.addEventListener('click', async () => {
+        const paymentMethod = document.getElementById('checkout-method')?.value || 'Cash';
+        checkoutBtn.disabled = true;
         try {
-          await apiFetch(`/api/staff/bookings/${b.BookingID}/checkout`, { method: 'POST', body: JSON.stringify({ payment_method: 'Cash' }) });
-          showToast('Chốt hóa đơn & Hoàn tất đơn thành công!'); await loadBoard(); await loadBookingDetail(b.BookingID);
-        } catch (e) { showToast(e.message, 'danger'); }
+          await apiFetch(`/api/staff/bookings/${b.BookingID}/checkout`, {
+            method: 'POST',
+            body: JSON.stringify({ payment_method: paymentMethod }),
+          });
+          showToast('Chốt hóa đơn & Hoàn tất đơn thành công!');
+          await loadBoard();
+          await loadBookingDetail(b.BookingID);
+        } catch (e) {
+          showErrorModal(e, { onReload: () => loadBookingDetail(b.BookingID) });
+        } finally {
+          checkoutBtn.disabled = false;
+        }
+      });
+
+      document.getElementById('btn-print-k80')?.addEventListener('click', () => {
+        if (!currentDetail) return;
+        const html = buildK80ReceiptHtml(currentDetail);
+        document.getElementById('k80-receipt-print-area').innerHTML = html;
+        document.getElementById('k80-modal-preview').innerHTML = html;
+        document.body.classList.add('has-k80-receipt');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('k80PreviewModal')).show();
       });
     }
 
-    document.getElementById('wi-submit-btn').addEventListener('click', async () => {
+    /* ================= DAMAGE RETURN MODAL ================= */
+    document.getElementById('dmg-confirm-btn').addEventListener('click', async () => {
+      if (!activeDamageRentalId || !selectedBookingId) return;
+      const feeInput = document.getElementById('dmg-fee-input');
+      const damageFee = Number(feeInput.value);
+      if (Number.isNaN(damageFee) || damageFee < 0) {
+        feeInput.classList.add('is-invalid');
+        return;
+      }
+      feeInput.classList.remove('is-invalid');
+      const btn = document.getElementById('dmg-confirm-btn');
+      btn.disabled = true;
       try {
+        await apiFetch(`/api/staff/rentals/${activeDamageRentalId}/return`, {
+          method: 'PATCH',
+          body: JSON.stringify({ rental_status: 'Damaged', damage_fee: damageFee }),
+        });
+        bootstrap.Modal.getInstance(document.getElementById('damageModal'))?.hide();
+        showToast('Đã ghi nhận dụng cụ hư hỏng & cộng phí đền bù!');
+        await loadProducts();
+        await loadBoard();
+        await loadBookingDetail(selectedBookingId);
+      } catch (e) {
+        showErrorModal(e);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    /* ================= K80 PRINT ACTION ================= */
+    document.getElementById('btn-trigger-print').addEventListener('click', () => {
+      if (!currentDetail) return;
+      syncReceiptPrintArea(currentDetail);
+      document.body.classList.add('printing-k80');
+      window.print();
+    });
+    window.addEventListener('afterprint', () => {
+      document.body.classList.remove('printing-k80');
+    });
+
+    /* ================= WALK-IN MINI GRID ================= */
+    function renderWalkinSelectedSummary() {
+      const countEl = document.getElementById('wi-selected-count');
+      const totalEl = document.getElementById('wi-selected-total');
+      const listEl = document.getElementById('wi-selected-list');
+      const errEl = document.getElementById('wi-slots-err');
+
+      const items = [...wiSelectedSlots.values()].sort((a, b) => a.court_id - b.court_id || a.slot_id - b.slot_id);
+      countEl.textContent = items.length;
+      const total = items.reduce((acc, s) => acc + Number(s.price || 0), 0);
+      totalEl.textContent = formatVND(total);
+
+      if (!items.length) {
+        listEl.innerHTML = '<span class="text-muted">Chưa chọn ô sân nào. Bấm trực tiếp vào ô trống trên lưới phía trên.</span>';
+        return;
+      }
+      errEl.classList.add('d-none');
+      listEl.innerHTML = items.map(s => `
+        <span class="badge bg-success-subtle text-success border border-success-subtle d-inline-flex align-items-center gap-1 fw-semibold">
+          ${escapeHtml(s.court_name)} · <span class="font-mono">${fmtTime(s.start_time)}–${fmtTime(s.end_time)}</span> · <span class="font-mono">${formatVND(s.price)}</span>
+          <button type="button" class="btn-close btn-close-sm ms-1 wi-rm-slot" style="width:0.55em;height:0.55em" data-key="${s.court_id}_${s.slot_id}" aria-label="Bỏ chọn"></button>
+        </span>`).join('');
+
+      listEl.querySelectorAll('.wi-rm-slot').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wiSelectedSlots.delete(btn.dataset.key);
+          renderWalkinGrid();
+          renderWalkinSelectedSummary();
+        });
+      });
+    }
+
+    function renderWalkinCourtFilter() {
+      const prev = wiCourtFilterEl.value;
+      const courts = wiGridData?.courts || [];
+      wiCourtFilterEl.innerHTML =
+        `<option value="all">Tất cả sân (${courts.length} sân)</option>` +
+        courts.map(c => `<option value="${c.CourtID}">${escapeHtml(c.CourtName)} (${escapeHtml(c.CourtType)})</option>`).join('');
+      if (prev === 'all' || courts.some(c => String(c.CourtID) === prev)) {
+        wiCourtFilterEl.value = prev;
+      } else {
+        wiCourtFilterEl.value = 'all';
+      }
+    }
+
+    function renderWalkinGrid(autoScroll = false) {
+      const host = document.getElementById('wi-mini-grid');
+      const prevScrollLeft = host.scrollLeft;
+      if (!wiGridData || !wiGridData.slots?.length || !wiGridData.courts?.length) {
+        host.innerHTML = '<div class="text-center text-muted py-4 small">Không có dữ liệu sân hoặc khung giờ hoạt động cho ngày này.</div>';
+        return;
+      }
+      const filterId = wiCourtFilterEl.value;
+      const courts = filterId === 'all'
+        ? wiGridData.courts
+        : wiGridData.courts.filter(c => String(c.CourtID) === filterId);
+
+      if (!courts.length) {
+        host.innerHTML = '<div class="text-center text-muted py-4 small">Không tìm thấy sân đã lọc.</div>';
+        return;
+      }
+
+      const headerCols = wiGridData.slots.map(s =>
+        `<th class="font-mono" title="${fmtTime(s.StartTime)}–${fmtTime(s.EndTime)}">${fmtTime(s.StartTime)}${s.TimeBand === 'Peak' ? '<div class="text-warning" style="font-size:0.65rem;line-height:1">★</div>' : ''}</th>`
+      ).join('');
+
+      const bodyRows = courts.map(c => {
+        const cellsHtml = c.cells.map(cell => {
+          const key = `${c.CourtID}_${cell.slot_id}`;
+          const isSelected = wiSelectedSlots.has(key);
+          let cls = 'slot-available';
+          let label = shortK(cell.price);
+          let clickable = false;
+          let title = `${c.CourtName} | ${fmtTime(cell.start_time)}–${fmtTime(cell.end_time)} | ${formatVND(cell.price)}`;
+
+          if (cell.status === 'Booked') {
+            cls = 'slot-booked'; label = '×'; title += ' (Đã đặt)';
+          } else if (cell.status === 'Held') {
+            cls = 'slot-held'; label = '◷'; title += ' (Đang giữ chỗ)';
+          } else if (cell.status === 'Maintenance') {
+            cls = 'slot-maintenance'; label = '<i class="bi bi-wrench"></i>'; title += ' (Bảo trì)';
+          } else if (cell.status === 'Past') {
+            cls = 'slot-past'; label = '—'; title += ' (Quá giờ)';
+          } else {
+            clickable = true;
+            if (isSelected) {
+              cls = 'slot-selected';
+              label = '✓';
+              title += ' (Đang chọn — bấm để bỏ)';
+            } else if (cell.time_band === 'Peak') {
+              cls = 'slot-peak';
+              label = `${shortK(cell.price)}<span class="d-block" style="font-size:0.6rem;color:#b45309">★</span>`;
+              title += ' (Giờ vàng)';
+            }
+          }
+
+          return `<td class="mini-slot-cell font-mono ${cls}" ${clickable ? `data-cid="${c.CourtID}" data-cname="${escapeHtml(c.CourtName)}" data-sid="${cell.slot_id}" data-start="${fmtTime(cell.start_time)}" data-end="${fmtTime(cell.end_time)}" data-price="${cell.price}"` : ''} title="${escapeHtml(title)}">${label}</td>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="sticky-col px-2 py-1">
+              <div class="fw-bold text-truncate">${escapeHtml(c.CourtName)}</div>
+              <div class="text-muted" style="font-size:0.68rem">${escapeHtml(c.CourtType)}${c.HasAC ? ' · Điều hòa' : ''}</div>
+            </td>
+            ${cellsHtml}
+          </tr>`;
+      }).join('');
+
+      host.innerHTML = `
+        <table class="table mini-grid-table">
+          <thead>
+            <tr>
+              <th class="sticky-col text-start px-2">Tên sân</th>
+              ${headerCols}
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>`;
+
+      host.querySelectorAll('td[data-cid]').forEach(td => {
+        td.addEventListener('click', () => {
+          const courtId = Number(td.dataset.cid);
+          const slotId = Number(td.dataset.sid);
+          const key = `${courtId}_${slotId}`;
+          if (wiSelectedSlots.has(key)) {
+            wiSelectedSlots.delete(key);
+          } else {
+            wiSelectedSlots.set(key, {
+              court_id: courtId,
+              court_name: td.dataset.cname,
+              play_date: wiDateEl.value,
+              slot_id: slotId,
+              start_time: td.dataset.start,
+              end_time: td.dataset.end,
+              price: Number(td.dataset.price || 0),
+            });
+          }
+          renderWalkinGrid();
+          renderWalkinSelectedSummary();
+        });
+      });
+
+      if (autoScroll === true) {
+        requestAnimationFrame(() => {
+          const firstAvail = host.querySelector('td[data-cid]');
+          if (firstAvail) {
+            const stickyW = host.querySelector('th.sticky-col')?.offsetWidth || 165;
+            host.scrollLeft = Math.max(0, firstAvail.offsetLeft - stickyW - 56);
+          }
+        });
+      } else {
+        host.scrollLeft = prevScrollLeft;
+      }
+    }
+
+    async function loadWalkinGrid() {
+      const branchId = Number(wiBranchEl.value) || getEffectiveStaffBranchId();
+      const playDate = wiDateEl.value || todayISO(0);
+      const host = document.getElementById('wi-mini-grid');
+      host.innerHTML = '<div class="text-center text-muted py-4 small"><div class="spinner-border spinner-border-sm text-success me-1"></div>Đang tải lưới sân trống...</div>';
+      try {
+        wiGridData = await apiFetch(`/api/branches/${branchId}/grid?play_date=${encodeURIComponent(playDate)}`);
+        // Drop any selected slots that are no longer Available
+        const availMap = new Set();
+        (wiGridData.courts || []).forEach(c => {
+          (c.cells || []).forEach(cell => {
+            if (cell.status === 'Available') availMap.add(`${c.CourtID}_${cell.slot_id}`);
+          });
+        });
+        for (const k of [...wiSelectedSlots.keys()]) {
+          if (!availMap.has(k)) wiSelectedSlots.delete(k);
+        }
+        renderWalkinCourtFilter();
+        renderWalkinGrid(true);
+        renderWalkinSelectedSummary();
+      } catch (e) {
+        host.innerHTML = '<div class="text-center text-danger py-4 small">Không tải được lưới sân. Vui lòng thử lại.</div>';
+        showErrorModal(e, { onReload: loadWalkinGrid });
+      }
+    }
+
+    document.getElementById('open-walkin-btn').addEventListener('click', async () => {
+      wiSelectedSlots.clear();
+      document.getElementById('wi-phone').classList.remove('is-invalid');
+      document.getElementById('wi-slots-err').classList.add('d-none');
+      wiDateEl.value = todayISO(0);
+      wiDateEl.min = todayISO(0);
+      wiCourtFilterEl.value = 'all';
+      const modalEl = document.getElementById('walkinModal');
+      const onShown = () => {
+        const host = document.getElementById('wi-mini-grid');
+        const firstAvail = host.querySelector('td[data-cid]');
+        if (firstAvail) {
+          const stickyW = host.querySelector('th.sticky-col')?.offsetWidth || 165;
+          host.scrollLeft = Math.max(0, firstAvail.offsetLeft - stickyW - 56);
+        }
+      };
+      modalEl.addEventListener('shown.bs.modal', onShown, { once: true });
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      await loadWalkinGrid();
+    });
+
+    wiDateEl.addEventListener('change', () => {
+      wiSelectedSlots.clear();
+      loadWalkinGrid();
+    });
+    wiBranchEl.addEventListener('change', () => {
+      wiSelectedSlots.clear();
+      wiCourtFilterEl.value = 'all';
+      loadWalkinGrid();
+    });
+    wiCourtFilterEl.addEventListener('change', () => renderWalkinGrid(false));
+    document.getElementById('wi-reload-grid-btn').addEventListener('click', loadWalkinGrid);
+
+    wiSubmitBtn.addEventListener('click', async () => {
+      const guestName = document.getElementById('wi-name').value.trim() || 'Khách vãng lai';
+      const phoneInput = document.getElementById('wi-phone');
+      const guestPhone = phoneInput.value.trim();
+      const slotsErrEl = document.getElementById('wi-slots-err');
+
+      let valid = true;
+      if (guestPhone.length < 9 || guestPhone.length > 15) {
+        phoneInput.classList.add('is-invalid');
+        valid = false;
+      } else {
+        phoneInput.classList.remove('is-invalid');
+      }
+
+      const selectedList = [...wiSelectedSlots.values()];
+      if (!selectedList.length) {
+        slotsErrEl.classList.remove('d-none');
+        valid = false;
+      } else {
+        slotsErrEl.classList.add('d-none');
+      }
+      if (!valid) return;
+
+      const origHtml = wiSubmitBtn.innerHTML;
+      wiSubmitBtn.disabled = true;
+      wiSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang tạo đơn...';
+
+      try {
+        const playDate = wiDateEl.value;
+        const payload = {
+          branch_id: Number(wiBranchEl.value) || getEffectiveStaffBranchId(),
+          guest_name: guestName,
+          guest_phone: guestPhone,
+          payment_method: document.getElementById('wi-method').value,
+          slots: selectedList.map(s => ({
+            court_id: s.court_id,
+            play_date: playDate,
+            slot_id: s.slot_id,
+          })),
+        };
         const res = await apiFetch('/api/staff/walkin-booking', {
           method: 'POST',
-          body: JSON.stringify({
-            guest_name: document.getElementById('wi-name').value.trim(),
-            guest_phone: document.getElementById('wi-phone').value.trim(),
-            payment_method: document.getElementById('wi-method').value,
-            slots: [{ court_id: Number(document.getElementById('wi-court').value), play_date: document.getElementById('wi-date').value, slot_id: Number(document.getElementById('wi-slot').value) }],
-          }),
+          body: JSON.stringify(payload),
         });
         showToast(`Đã tạo đơn vãng lai ${res.booking.BookingCode}!`);
-        bootstrap.Modal.getInstance(document.getElementById('walkinModal')).hide();
+        wiSelectedSlots.clear();
+        phoneInput.value = '';
+        bootstrap.Modal.getInstance(document.getElementById('walkinModal'))?.hide();
+
+        if (dateEl.value !== playDate) {
+          dateEl.value = playDate;
+        }
         await loadBoard();
-      } catch (e) { showToast(e.message, 'danger'); }
+        if (res.booking?.BookingID) {
+          await loadBookingDetail(res.booking.BookingID);
+        }
+      } catch (e) {
+        showErrorModal(e, { onReload: loadWalkinGrid });
+      } finally {
+        wiSubmitBtn.disabled = false;
+        wiSubmitBtn.innerHTML = origHtml;
+      }
     });
 
     document.getElementById('staff-refresh-btn').addEventListener('click', loadBoard);
     dateEl.addEventListener('change', loadBoard);
+    searchEl.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') loadBoard();
+    });
 
-    await loadProducts();
-    await loadBoard();
+    async function init() {
+      currentUser = requireRolePage(['Staff', 'Manager']);
+      if (!currentUser) return;
+      await renderNavbar('staff');
+      renderFooter();
+
+      const localToday = todayISO(0);
+      dateEl.value = localToday;
+      wiDateEl.value = localToday;
+      wiDateEl.min = localToday;
+
+      try {
+        await Promise.all([loadBranches(), loadProducts()]);
+      } catch (e) {
+        showErrorModal(e);
+      }
+      await loadBoard();
+    }
+
+    init();
   </script>
 </body>
 </html>

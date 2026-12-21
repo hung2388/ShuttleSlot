@@ -291,13 +291,16 @@ def get_booking_detail(booking_id: int):
     booking = query_one(
         """
         SELECT
-            b.*, br.BranchName, br.Address AS BranchAddress,
+            b.*, br.BranchName, br.Address AS BranchAddress, br.Phone AS BranchPhone,
             i.InvoiceID, i.InvoiceCode, i.CourtSubtotal, i.PosSubtotal, i.RentalSubtotal,
             i.MemberDiscount, i.VoucherDiscount, i.RecurringDiscount, i.TotalDiscount,
-            i.FinalAmount, i.PaidAmount, i.PaymentStatus
+            i.FinalAmount, i.PaidAmount, i.PaymentStatus,
+            v.VoucherCode
         FROM booking.Bookings AS b
         INNER JOIN org.Branches AS br ON br.BranchID = b.BranchID
         LEFT JOIN booking.Invoices AS i ON i.BookingID = b.BookingID
+        LEFT JOIN booking.VoucherUsages AS vu ON vu.BookingID = b.BookingID
+        LEFT JOIN booking.Vouchers AS v ON v.VoucherID = vu.VoucherID
         WHERE b.BookingID = :bid
         """,
         {"bid": booking_id},
@@ -337,7 +340,17 @@ def get_booking_detail(booking_id: int):
         {"iid": booking["InvoiceID"]},
     ) if booking["InvoiceID"] else []
 
-    return {"booking": booking, "slots": slots, "pos_items": pos_items, "rentals": rentals}
+    payments = query_all(
+        """
+        SELECT p.PaymentID, p.TransactionType, p.PaymentMethod, p.Amount, p.Status, p.PaidAt
+        FROM booking.Payments AS p
+        WHERE p.InvoiceID = :iid
+        ORDER BY p.PaidAt ASC, p.PaymentID ASC
+        """,
+        {"iid": booking["InvoiceID"]},
+    ) if booking["InvoiceID"] else []
+
+    return {"booking": booking, "slots": slots, "pos_items": pos_items, "rentals": rentals, "payments": payments}
 
 
 @router.post("/bookings/{booking_id}/cancel")
