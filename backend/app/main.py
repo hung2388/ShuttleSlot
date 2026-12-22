@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.app.db.session import exec_sp_resultsets
-from backend.app.routers import admin, auth, bookings, branches, customer, demo, manager, staff
+from backend.app.routers import admin, auth, bookings, branches, customer, demo, manager, reports_c, staff
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 FRONTEND_DIR = ROOT_DIR / "frontend"
@@ -45,7 +45,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Register all 8 API routers
+# Register all 9 API routers
 app.include_router(auth.router)
 app.include_router(branches.router)
 app.include_router(bookings.router)
@@ -54,6 +54,7 @@ app.include_router(staff.router)
 app.include_router(manager.router)
 app.include_router(admin.router)
 app.include_router(demo.router)
+app.include_router(reports_c.router)
 
 
 @app.get("/api/health", tags=["Health"])

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from backend.app.core.errors import raise_from_sql_error
 from backend.app.core.security import hash_password, require_roles
-from backend.app.db.session import exec_sp_resultsets, execute_write, query_all, query_one
+from backend.app.db.session import exec_sp_resultsets, execute_write, get_raw_pyodbc_conn, query_all, query_one
 
 router = APIRouter(prefix="/api/manager", tags=["Manager Operations & Analytics"])
 
@@ -205,11 +205,56 @@ def get_pricing_rules(branch_id: int | None = Query(default=None), user: dict[st
 @router.put("/pricing")
 def update_pricing_rule(body: UpdatePricingRequest, user: dict[str, Any] = Depends(require_roles("Manager"))):
     try:
-        execute_write(
-            "UPDATE org.PricingRules SET PricePerSlot = :price WHERE PricingRuleID = :id",
-            {"price": body.price_per_slot, "id": body.pricing_rule_id},
-        )
-        return {"message": "Đã cập nhật bảng giá (Temporal History & AuditLog đã tự động ghi nhận)."}
+        # Execute UPDATE on a clean autocommit pyodbc connection (IMPLICIT_TRANSACTIONS OFF,
+        # @@TRANCOUNT = 0) so SQL Server Temporal Table records SysStartTime at the exact
+        # UTC instant of this API call rather than an older pooled transaction start time.
+        conn = get_raw_pyodbc_conn(autocommit=True)
+        try:
+            cur = conn.cursor()
+            cur.execute(
+                "UPDATE org.PricingRules SET PricePerSlot = ? WHERE PricingRuleID = ?",
+                (body.price_per_slot, body.pricing_rule_id),
+            )
+            cur.execute(
+                """
+                SELECT
+                    CONVERT(VARCHAR(27), c.SysStartTime, 126) AS sys_start_time,
+                    CASE
+                        WHEN prev.PrevStart IS NOT NULL
+                             AND CAST(CONVERT(VARCHAR(19), DATEADD(SECOND, -2, c.SysStartTime), 126) AS DATETIME2(7)) < prev.PrevStart
+                        THEN CASE
+                            WHEN CAST(CONVERT(VARCHAR(19), DATEADD(SECOND, -1, c.SysStartTime), 126) AS DATETIME2(7)) >= prev.PrevStart
+                            THEN CONVERT(VARCHAR(19), DATEADD(SECOND, -1, c.SysStartTime), 126)
+                            ELSE CONVERT(VARCHAR(27), prev.PrevStart, 126)
+                        END
+                        ELSE CONVERT(VARCHAR(19), DATEADD(SECOND, -2, c.SysStartTime), 126)
+                    END AS before_utc
+                FROM org.PricingRules AS c
+                OUTER APPLY (
+                    SELECT TOP 1 h.SysStartTime AS PrevStart
+                    FROM org.PricingRules FOR SYSTEM_TIME ALL AS h
+                    WHERE h.PricingRuleID = c.PricingRuleID
+                      AND h.SysEndTime = c.SysStartTime
+                      AND h.SysStartTime < c.SysStartTime
+                    ORDER BY h.SysStartTime DESC
+                ) AS prev
+                WHERE c.PricingRuleID = ?
+                """,
+                (body.pricing_rule_id,),
+            )
+            ts_row = cur.fetchone()
+            cur.close()
+        finally:
+            conn.close()
+
+        sys_start_time = ts_row[0] if ts_row else None
+        before_utc = ts_row[1] if ts_row else None
+        return {
+            "message": "Đã cập nhật bảng giá (Temporal History & AuditLog đã tự động ghi nhận).",
+            "before_utc": before_utc,
+            "pre_update_utc": before_utc,
+            "sys_start_time": sys_start_time,
+        }
     except Exception as exc:
         raise_from_sql_error(exc)
 
@@ -222,18 +267,41 @@ def get_pricing_temporal_history(
 ):
     """Queries SQL Server 2022/2025 Temporal Table using FOR SYSTEM_TIME AS OF!"""
     try:
+        normalized_as_of = as_of.strip().replace(" ", "T")
         rows = query_all(
             """
+            DECLARE @as_of_dt DATETIME2(7) = CAST(:as_of AS DATETIME2(7));
             SELECT PricingRuleID, BranchID, CourtType, DayCategory, TimeBand, PricePerSlot, SysStartTime, SysEndTime
-            FROM org.PricingRules FOR SYSTEM_TIME AS OF :as_of
+            FROM org.PricingRules FOR SYSTEM_TIME AS OF @as_of_dt
             WHERE (:bid IS NULL OR BranchID = :bid)
             ORDER BY BranchID, CourtType, DayCategory, TimeBand
             """,
-            {"as_of": as_of.replace("T", " "), "bid": branch_id},
+            {"as_of": normalized_as_of, "bid": branch_id},
         )
         return {"as_of_utc": as_of, "count": len(rows), "pricing_rules": rows}
     except Exception as exc:
         raise_from_sql_error(exc)
+
+
+@router.get("/products")
+def list_manager_products(
+    branch_id: int | None = Query(default=None),
+    user: dict[str, Any] = Depends(require_roles("Manager")),
+):
+    rows = query_all(
+        """
+        SELECT
+            p.ProductID, p.BranchID, b.BranchCode, b.BranchName,
+            p.SKU, p.ProductName, p.Category, p.ItemKind,
+            p.UnitPrice, p.StockQuantity, p.ReorderLevel, p.IsActive
+        FROM pos.Products AS p
+        INNER JOIN org.Branches AS b ON b.BranchID = p.BranchID
+        WHERE (:bid IS NULL OR p.BranchID = :bid)
+        ORDER BY p.BranchID, p.ProductID DESC
+        """,
+        {"bid": branch_id},
+    )
+    return {"products": rows}
 
 
 @router.post("/products", status_code=201)
@@ -241,8 +309,8 @@ def create_product(body: UpsertProductRequest, user: dict[str, Any] = Depends(re
     try:
         execute_write(
             """
-            INSERT INTO pos.Products (BranchID, SKU, ProductName, Category, ItemKind, UnitPrice, StockQuantity, ReorderLevel)
-            VALUES (:bid, :sku, :name, :cat, :kind, :price, :stock, :reorder)
+            INSERT INTO pos.Products (BranchID, SKU, ProductName, Category, ItemKind, UnitPrice, StockQuantity, ReorderLevel, IsActive)
+            VALUES (:bid, :sku, :name, :cat, :kind, :price, :stock, :reorder, 1)
             """,
             {
                 "bid": body.branch_id, "sku": body.sku.strip(), "name": body.product_name.strip(),

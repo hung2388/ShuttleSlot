@@ -28,6 +28,22 @@ class ConcurrencyDemoRequest(BaseModel):
     bot_count: int = Field(default=5, ge=2, le=50)
 
 
+def _extract_demo_sql_code(raw_err: str) -> str:
+    if "50001" in raw_err or "SLOT_ALREADY_BOOKED" in raw_err:
+        return "SLOT_ALREADY_BOOKED (50001)"
+    if "2601" in raw_err or "2627" in raw_err or "UX_BookingSlots_NoDoubleBook" in raw_err:
+        return "SLOT_ALREADY_BOOKED (2601)"
+    if "50004" in raw_err or "OUTSIDE_OPERATING_HOURS" in raw_err or "INVALID_OR_INACTIVE_COURT" in raw_err:
+        return "OUTSIDE_OPERATING_HOURS (50004)"
+    if "50005" in raw_err or "SLOT_IN_PAST" in raw_err:
+        return "SLOT_IN_PAST (50005)"
+    if "50009" in raw_err or "COURT_UNDER_MAINTENANCE" in raw_err:
+        return "COURT_UNDER_MAINTENANCE (50009)"
+    if "1205" in raw_err:
+        return "DEADLOCK_VICTIM (1205)"
+    return "SQL_REJECTED"
+
+
 @router.post("/concurrency-test")
 def run_concurrency_demo(body: ConcurrencyDemoRequest, user: dict[str, Any] = Depends(require_roles("Admin", "Manager"))):
     """
@@ -37,18 +53,35 @@ def run_concurrency_demo(body: ConcurrencyDemoRequest, user: dict[str, Any] = De
     """
     n = body.bot_count
     slots_json = json.dumps([{"court_id": body.court_id, "play_date": body.play_date.isoformat(), "slot_id": body.slot_id}])
+
+    # Pre-clean expired holds once before N bots hit the barrier to avoid 50-way cleanup lock contention
+    prep_conn = get_raw_pyodbc_conn(autocommit=True)
+    try:
+        prep_cur = prep_conn.cursor()
+        prep_cur.execute("EXEC booking.usp_ExpireUnpaidBookings @ReturnResult = 0")
+        prep_cur.close()
+    finally:
+        prep_conn.close()
+
     barrier = threading.Barrier(n)
+    # Pace Windows SSPI handshake burst on .\SQLEXPRESS while keeping all N connections open simultaneously
+    conn_sem = threading.Semaphore(16)
 
     def worker(idx: int) -> dict[str, Any]:
         label = f"Bot #{idx:02d}"
         phone = f"0908{idx:06d}"
-        conn = get_raw_pyodbc_conn(autocommit=True)
+        conn: pyodbc.Connection | None = None
         spid = None
         hit_ts = None
+        reached_barrier = False
         try:
-            cur = conn.cursor()
-            spid = cur.execute("SELECT @@SPID").fetchone()[0]
-            barrier.wait(timeout=10)
+            with conn_sem:
+                conn = get_raw_pyodbc_conn(autocommit=True, timeout=15)
+                cur = conn.cursor()
+                spid = cur.execute("SELECT @@SPID").fetchone()[0]
+
+            reached_barrier = True
+            barrier.wait(timeout=20)
             t0 = time.perf_counter()
             hit_ts = cur.execute("SELECT CONVERT(VARCHAR(23), SYSDATETIME(), 121)").fetchone()[0]
             cur.execute(
@@ -60,18 +93,38 @@ def run_concurrency_demo(body: ConcurrencyDemoRequest, user: dict[str, Any] = De
             ms = round((time.perf_counter() - t0) * 1000, 2)
             return {
                 "worker": label, "spid": spid, "hit_timestamp": hit_ts,
-                "status": "SUCCESS", "http_equivalent": 201, "elapsed_ms": ms,
+                "status": "SUCCESS", "http_equivalent": 201, "error_code": "CREATED_201",
+                "elapsed_ms": ms,
                 "data": row_to_dict(cols, tuple(row)),
             }
-        except pyodbc.Error as exc:
-            ms = round((time.perf_counter() - t0) * 1000, 2) if 't0' in locals() else 0.0
+        except (pyodbc.Error, threading.BrokenBarrierError) as exc:
+            if not reached_barrier:
+                barrier.abort()
+            ms = round((time.perf_counter() - t0) * 1000, 2) if "t0" in locals() else 0.0
+            raw_err = str(exc)
+            code = "BARRIER_ABORTED" if isinstance(exc, threading.BrokenBarrierError) else _extract_demo_sql_code(raw_err)
             return {
                 "worker": label, "spid": spid, "hit_timestamp": hit_ts,
-                "status": "BLOCKED", "http_equivalent": 409, "elapsed_ms": ms,
+                "status": "BLOCKED", "http_equivalent": 409, "error_code": code,
+                "elapsed_ms": ms,
+                "sql_error": raw_err[:220],
+            }
+        except Exception as exc:
+            if not reached_barrier:
+                barrier.abort()
+            ms = round((time.perf_counter() - t0) * 1000, 2) if "t0" in locals() else 0.0
+            return {
+                "worker": label, "spid": spid, "hit_timestamp": hit_ts,
+                "status": "BLOCKED", "http_equivalent": 500, "error_code": "WORKER_ERROR",
+                "elapsed_ms": ms,
                 "sql_error": str(exc)[:220],
             }
         finally:
-            conn.close()
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
 
     with ThreadPoolExecutor(max_workers=n) as pool:
         futures = [pool.submit(worker, i) for i in range(1, n + 1)]

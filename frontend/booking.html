@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ShuttleSlot — Lưới Đặt Sân & Đặt Định Kỳ</title>
+  <title>ShuttleSlot — Lưới Đặt Sân &amp; Đặt Định Kỳ</title>
+  <link rel="icon" href="data:,">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="/assets/css/app.css" rel="stylesheet">
 </head>
-<body class="pb-5">
+<body>
   <div id="ss-navbar"></div>
 
   <main class="container-fluid px-3 py-3 mb-5">
@@ -68,7 +69,7 @@
       <div class="tab-pane fade" id="mode-recurring">
         <div class="card border-0 shadow-sm">
           <div class="card-body">
-            <h5 class="fw-bold mb-3">Đặt lịch cố định định kỳ (Bỏ qua ngày trùng & Giảm 5%)</h5>
+            <h5 class="fw-bold mb-3">Đặt lịch cố định định kỳ (Bỏ qua ngày trùng &amp; Giảm 5%)</h5>
             <div class="row g-3">
               <div class="col-md-3"><label class="form-label small">Chi nhánh</label><select id="rec-branch" class="form-select form-select-sm"></select></div>
               <div class="col-md-3"><label class="form-label small">Sân</label><select id="rec-court" class="form-select form-select-sm"></select></div>
@@ -80,7 +81,7 @@
               <div class="col-md-4"><label class="form-label small">Số điện thoại liên hệ</label><input type="text" id="rec-phone" class="form-control form-control-sm" placeholder="0901000001"></div>
             </div>
             <div class="mt-3 d-flex gap-2">
-              <button id="rec-preview-btn" class="btn btn-outline-primary btn-sm">Xem trước lịch & Kiểm tra trùng</button>
+              <button id="rec-preview-btn" class="btn btn-outline-primary btn-sm">Xem trước lịch &amp; Kiểm tra trùng</button>
               <button id="rec-create-btn" class="btn btn-emerald btn-sm">Xác nhận tạo lịch cố định</button>
             </div>
             <div id="rec-result-box" class="mt-3"></div>
@@ -105,74 +106,214 @@
     </div>
   </div>
 
-  <!-- Checkout Modal -->
-  <div class="modal fade" id="checkoutModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+  <!-- 3-Step Checkout Modal -->
+  <div class="modal fade" id="checkoutModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title fw-bold">Xác nhận đặt sân & Thanh toán</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <h5 class="modal-title fw-bold"><i class="bi bi-bag-check-fill text-success me-1"></i> Xác nhận đặt sân &amp; Thanh toán</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
         </div>
         <div class="modal-body">
+          <!-- Step Indicator -->
+          <div class="ss-stepper" id="checkout-stepper">
+            <div class="ss-step active" data-step="1"><span class="ss-step-num">1</span><span class="d-none d-sm-inline">Thông tin người đặt</span><span class="d-sm-none">Thông tin</span></div>
+            <div class="ss-step" data-step="2"><span class="ss-step-num">2</span><span class="d-none d-sm-inline">Xác nhận &amp; Voucher</span><span class="d-sm-none">Voucher</span></div>
+            <div class="ss-step" data-step="3"><span class="ss-step-num">3</span><span class="d-none d-sm-inline">Thanh toán</span><span class="d-sm-none">Thanh toán</span></div>
+          </div>
+
+          <!-- STEP 1: Contact Information -->
           <div id="checkout-step-1">
+            <div id="chk-account-box" class="alert alert-success-subtle border border-success-subtle bg-success-subtle d-none mb-3 py-2 px-3">
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="chk-use-account">
+                <label class="form-check-label small fw-semibold" for="chk-use-account">
+                  Dùng thông tin tài khoản sẵn có (<span id="chk-account-label"></span>)
+                </label>
+              </div>
+            </div>
+
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label small fw-semibold">Số điện thoại (Bắt buộc) *</label>
-                <input type="text" id="chk-phone" class="form-control" required placeholder="09xxxxxxxx">
+                <label for="chk-phone" class="form-label small fw-semibold">Số điện thoại (Bắt buộc) *</label>
+                <input type="text" id="chk-phone" class="form-control font-mono" maxlength="15" required placeholder="09xxxxxxxx">
+                <div class="invalid-feedback">Vui lòng nhập số điện thoại hợp lệ (9–15 ký tự).</div>
               </div>
               <div class="col-md-6">
-                <label class="form-label small fw-semibold">Họ tên (Tùy chọn)</label>
-                <input type="text" id="chk-name" class="form-control" placeholder="Nguyễn Văn A">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label small fw-semibold">Mã giảm giá (Voucher)</label>
-                <input type="text" id="chk-voucher" class="form-control font-mono" placeholder="WELCOME20 / SHUTTLE30K">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label small fw-semibold">Phương thức thanh toán</label>
-                <select id="chk-method" class="form-select">
-                  <option value="BankTransfer">Chuyển khoản VietQR (Mô phỏng - 100%)</option>
-                  <option value="Wallet" id="opt-wallet">Ví nội bộ ShuttleSlot (Cần đăng nhập)</option>
-                  <option value="PayLater" id="opt-paylater">Play-Now-Pay-Later (Hội viên Gold/Platinum)</option>
-                </select>
+                <label for="chk-name" class="form-label small fw-semibold">Họ và tên <span class="text-muted fw-normal">(Tùy chọn)</span></label>
+                <input type="text" id="chk-name" class="form-control" maxlength="100" placeholder="Nguyễn Văn A">
               </div>
               <div class="col-12">
-                <div class="alert alert-light border small mb-0" id="chk-slots-preview"></div>
+                <div class="alert alert-light border small mb-0" id="chk-step1-preview"></div>
+              </div>
+            </div>
+            <div id="chk-guest-hint" class="small text-muted mt-2 d-none">
+              <i class="bi bi-info-circle me-1"></i>Bạn đang đặt với tư cách khách vãng lai. <a href="/login.html">Đăng nhập</a> để được giảm giá hạng thành viên, dùng Ví nội bộ và Pay-Now-Pay-Later.
+            </div>
+          </div>
+
+          <!-- STEP 2: Confirm Slots & Live Voucher Quote -->
+          <div id="checkout-step-2" class="d-none">
+            <div id="chk-step2-loading" class="text-center py-4 text-muted d-none">
+              <span class="spinner-border spinner-border-sm text-success me-2"></span>Đang tính báo giá trực tiếp từ hệ thống...
+            </div>
+            <div id="chk-step2-body">
+              <div class="table-responsive border rounded mb-3">
+                <table class="table table-sm align-middle mb-0 small">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-2">Sân</th>
+                      <th>Ngày chơi</th>
+                      <th>Khung giờ</th>
+                      <th>Loại</th>
+                      <th class="text-end pe-2">Đơn giá</th>
+                    </tr>
+                  </thead>
+                  <tbody id="chk-slots-table-body"></tbody>
+                </table>
+              </div>
+
+              <!-- Voucher input -->
+              <div class="p-3 rounded border bg-light mb-3">
+                <label for="chk-voucher" class="form-label small fw-semibold mb-1">Mã giảm giá (Voucher)</label>
+                <div class="input-group">
+                  <input type="text" id="chk-voucher" class="form-control font-mono text-uppercase" placeholder="Ví dụ: WELCOME20 / SHUTTLE30K">
+                  <button type="button" class="btn btn-outline-success fw-semibold" id="apply-voucher-btn">Áp dụng</button>
+                  <button type="button" class="btn btn-outline-secondary d-none" id="clear-voucher-btn">Bỏ mã</button>
+                </div>
+                <div id="chk-voucher-feedback" class="small mt-1 d-none"></div>
+              </div>
+
+              <!-- Quote Breakdown -->
+              <div class="card border-success-subtle bg-light">
+                <div class="card-body py-3">
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">Tổng giá gốc (<span id="q-slot-count">0</span> slot):</span>
+                    <span class="font-mono fw-semibold" id="q-subtotal">0đ</span>
+                  </div>
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">Giảm hạng thành viên (<span id="q-tier-label">Guest</span>):</span>
+                    <span class="font-mono text-success" id="q-member-disc">0đ</span>
+                  </div>
+                  <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Số tiền được trừ (Voucher<span id="q-voucher-code" class="font-mono"></span>):</span>
+                    <span class="font-mono fw-semibold text-success" id="q-voucher-disc">0đ</span>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                    <span class="fw-bold">Tổng còn lại phải thanh toán:</span>
+                    <span class="fs-4 fw-bold font-mono text-success" id="q-final">0đ</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div id="checkout-step-2" class="d-none text-center">
-            <div class="alert alert-warning py-2">
-              Đang giữ sân tạm thời! Thời gian còn lại: <strong class="font-mono" id="hold-countdown">15:00</strong>
+          <!-- STEP 3: Payment Method & VietQR Confirmation -->
+          <div id="checkout-step-3" class="d-none">
+            <div id="checkout-payment-select">
+              <div class="alert alert-light border py-2 px-3 small mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                  SĐT: <strong class="font-mono" id="s3-phone"></strong>
+                  <span class="mx-2">·</span>
+                  <span id="s3-meta"></span>
+                </div>
+                <div>Cần thanh toán: <strong class="font-mono fs-6 text-success" id="s3-final-amount">0đ</strong></div>
+              </div>
+
+              <div class="small fw-semibold mb-2">Chọn phương thức thanh toán:</div>
+              <div class="d-flex flex-column gap-2" id="payment-options-group">
+                <label class="pay-option-card selected" data-method="BankTransfer">
+                  <div class="d-flex align-items-start gap-2">
+                    <input class="form-check-input mt-1" type="radio" name="chk-method" value="BankTransfer" checked>
+                    <div class="flex-grow-1">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold"><i class="bi bi-qr-code-scan text-success me-1"></i> Chuyển khoản VietQR (Mô phỏng - 100%)</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Giữ chỗ 15p</span>
+                      </div>
+                      <div class="small text-muted">Hiển thị mã VietQR mô phỏng và đồng hồ đếm ngược 15:00 để xác nhận thanh toán.</div>
+                    </div>
+                  </div>
+                </label>
+
+                <label class="pay-option-card" data-method="Wallet" id="card-wallet">
+                  <div class="d-flex align-items-start gap-2">
+                    <input class="form-check-input mt-1" type="radio" name="chk-method" id="radio-wallet" value="Wallet">
+                    <div class="flex-grow-1">
+                      <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+                        <span class="fw-bold"><i class="bi bi-wallet2 text-primary me-1"></i> Ví nội bộ ShuttleSlot</span>
+                        <span class="font-mono small fw-semibold" id="s3-wallet-badge">Cần đăng nhập</span>
+                      </div>
+                      <div class="small text-muted" id="s3-wallet-desc">Trừ trực tiếp số dư ví và xác nhận đơn ngay lập tức.</div>
+                    </div>
+                  </div>
+                </label>
+
+                <label class="pay-option-card" data-method="PayLater" id="card-paylater">
+                  <div class="d-flex align-items-start gap-2">
+                    <input class="form-check-input mt-1" type="radio" name="chk-method" id="radio-paylater" value="PayLater">
+                    <div class="flex-grow-1">
+                      <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+                        <span class="fw-bold"><i class="bi bi-hourglass-split text-warning me-1"></i> Play-Now-Pay-Later (Trả sau tại quầy)</span>
+                        <span class="badge bg-light text-muted border" id="s3-paylater-badge">Gold / Platinum</span>
+                      </div>
+                      <div class="small text-muted" id="s3-paylater-desc">Đặc quyền hội viên Gold / Platinum còn hạn mức đơn chưa thanh toán.</div>
+                    </div>
+                  </div>
+                </label>
+              </div>
             </div>
-            <p class="mb-1">Mã đơn đặt sân: <strong class="font-mono fs-5 text-success" id="qr-booking-code"></strong></p>
-            <p class="mb-3">Số tiền cần thanh toán: <strong class="font-mono fs-4 text-danger" id="qr-final-amount"></strong></p>
-            <div class="border rounded p-3 d-inline-block bg-light mb-3">
-              <i class="bi bi-qr-code" style="font-size: 6rem;"></i>
-              <div class="small text-muted">Mã VietQR Mô phỏng (ShuttleSlot Bank)</div>
-            </div>
-            <div>
-              <button class="btn btn-emerald btn-lg fw-bold" id="confirm-paid-btn"><i class="bi bi-check-circle"></i> Tôi đã chuyển khoản (Xác nhận Demo)</button>
+
+            <!-- VietQR Post-Create View -->
+            <div id="checkout-qr-view" class="d-none text-center">
+              <div class="alert alert-warning py-2">
+                Đang giữ sân tạm thời! Thời gian còn lại: <strong class="font-mono" id="hold-countdown">15:00</strong>
+              </div>
+              <p class="mb-1">Mã đơn đặt sân: <strong class="font-mono fs-5 text-success" id="qr-booking-code"></strong></p>
+              <p class="mb-3">Số tiền cần thanh toán: <strong class="font-mono fs-4 text-danger" id="qr-final-amount"></strong></p>
+              <div class="border rounded p-3 d-inline-block bg-light mb-3">
+                <i class="bi bi-qr-code" style="font-size: 6rem;"></i>
+                <div class="small text-muted">Mã VietQR Mô phỏng (ShuttleSlot Bank)</div>
+              </div>
+              <div class="d-flex flex-wrap justify-content-center gap-2">
+                <button class="btn btn-emerald btn-lg fw-bold" id="confirm-paid-btn"><i class="bi bi-check-circle me-1"></i> Tôi đã chuyển khoản (Xác nhận Demo)</button>
+                <a class="btn btn-outline-secondary btn-lg" id="qr-lookup-link" href="/my-bookings.html">Xem đơn của tôi</a>
+              </div>
             </div>
           </div>
         </div>
+
+        <!-- Step Footers -->
         <div class="modal-footer" id="checkout-footer-1">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-          <button type="button" class="btn btn-emerald fw-semibold" id="submit-booking-btn">Giữ sân & Thanh toán</button>
+          <button type="button" class="btn btn-emerald fw-semibold" id="goto-step-2-btn">Tiếp tục: Xác nhận &amp; Voucher <i class="bi bi-arrow-right"></i></button>
+        </div>
+        <div class="modal-footer d-none" id="checkout-footer-2">
+          <button type="button" class="btn btn-outline-secondary" id="back-step-1-btn"><i class="bi bi-arrow-left"></i> Quay lại</button>
+          <button type="button" class="btn btn-emerald fw-semibold" id="goto-step-3-btn">Tiếp tục: Chọn thanh toán <i class="bi bi-arrow-right"></i></button>
+        </div>
+        <div class="modal-footer d-none" id="checkout-footer-3">
+          <button type="button" class="btn btn-outline-secondary" id="back-step-2-btn"><i class="bi bi-arrow-left"></i> Quay lại</button>
+          <button type="button" class="btn btn-emerald fw-semibold" id="submit-booking-btn"><i class="bi bi-check2-circle me-1"></i> Xác nhận đặt sân</button>
         </div>
       </div>
     </div>
   </div>
 
+  <div id="ss-footer"></div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script type="module">
     import { apiFetch } from '/assets/js/api.js';
-    import { getUser, renderNavbar } from '/assets/js/auth.js';
-    import { formatVND, showToast, todayISO } from '/assets/js/utils.js';
+    import { getUser, renderFooter, renderNavbar } from '/assets/js/auth.js';
+    import { escapeHtml, formatDateVN, formatVND, showErrorModal, showToast, todayISO } from '/assets/js/utils.js';
 
     await renderNavbar('booking');
+    renderFooter();
+
     const user = getUser();
+    const isCustomer = user?.role === 'Customer';
+    const accountPhone = isCustomer ? (user.Phone || user.phone || '') : '';
+    const accountName = isCustomer ? (user.FullName || user.full_name || '') : '';
 
     const params = new URLSearchParams(window.location.search);
     const branchSel = document.getElementById('branch-select');
@@ -182,16 +323,24 @@
 
     document.getElementById('rec-start').value = todayISO(2);
     document.getElementById('rec-end').value = todayISO(23);
-    if (user?.Phone || user?.phone) {
-      document.getElementById('chk-phone').value = user.Phone || user.phone;
-      document.getElementById('chk-name').value = user.FullName || user.full_name || '';
-      document.getElementById('rec-phone').value = user.Phone || user.phone;
+    if (accountPhone) {
+      document.getElementById('rec-phone').value = accountPhone;
     }
 
     let currentGrid = null;
-    const selectedSlots = new Map(); // key: `${courtId}-${slotId}` -> {court_id, court_name, play_date, slot_id, start_time, end_time, price}
+    const selectedSlots = new Map(); // key: `${courtId}-${slotId}`
     let pendingBookingId = null;
+    let pendingCreatedHold = false;
     let countdownTimer = null;
+
+    // Checkout state
+    let latestQuote = null;
+    let appliedVoucherCode = null;
+    let isSubmittingBooking = false;
+    let isConfirmingPaid = false;
+
+    const checkoutModalEl = document.getElementById('checkoutModal');
+    const checkoutModal = new bootstrap.Modal(checkoutModalEl);
 
     // Load branches
     const branchData = await apiFetch('/api/branches');
@@ -203,15 +352,28 @@
     });
     if (params.get('branch_id')) branchSel.value = params.get('branch_id');
 
+    const slotCollator = new Intl.Collator('vi', { numeric: true, sensitivity: 'base' });
+    function getSortedSelectedSlots() {
+      return [...selectedSlots.values()].sort((a, b) =>
+        slotCollator.compare(a.court_name || a.court_code || '', b.court_name || b.court_code || '') ||
+        slotCollator.compare(a.court_code || '', b.court_code || '') ||
+        String(a.play_date || '').localeCompare(String(b.play_date || '')) ||
+        String(a.start_time || '').localeCompare(String(b.start_time || '')) ||
+        (Number(a.slot_id) - Number(b.slot_id))
+      );
+    }
+
     function updateStickyBar() {
       const bar = document.getElementById('sticky-bar');
       if (selectedSlots.size === 0) {
         bar.classList.add('d-none');
+        document.body.classList.remove('has-sticky-bar');
         return;
       }
       bar.classList.remove('d-none');
+      document.body.classList.add('has-sticky-bar');
       let total = 0;
-      const items = [...selectedSlots.values()];
+      const items = getSortedSelectedSlots();
       items.forEach(i => total += i.price);
       document.getElementById('sel-count').textContent = `${items.length} slot (${items.length * 30} phút)`;
       document.getElementById('sel-summary').textContent = items.slice(0, 4).map(i => `${i.court_code} ${i.start_time}`).join(', ') + (items.length > 4 ? '...' : '');
@@ -224,14 +386,13 @@
       const bid = branchSel.value;
       const pd = dateInput.value;
       try {
-        currentGrid = await apiFetch(`/api/branches/${bid}/grid?play_date=${pd}`);
+        currentGrid = await apiFetch(`/api/branches/${encodeURIComponent(bid)}/grid?play_date=${encodeURIComponent(pd)}`);
         renderGrid();
-        // Sync recurring court dropdown
         const recCourt = document.getElementById('rec-court');
         recCourt.innerHTML = '';
         currentGrid.courts.forEach(c => recCourt.add(new Option(`${c.CourtCode} - ${c.CourtName} (${c.CourtType})`, c.CourtID)));
       } catch (err) {
-        showToast(err.message, 'danger');
+        showErrorModal(err, { title: 'Lỗi tải lưới sân', onReload: loadGrid });
       }
     }
 
@@ -247,12 +408,12 @@
 
       let html = `<table class="table booking-grid-table"><thead><tr><th class="sticky-col">Sân / Khung giờ</th>`;
       currentGrid.slots.forEach(s => {
-        html += `<th class="font-mono">${s.StartTime}${s.TimeBand === 'Peak' ? ' ★' : ''}</th>`;
+        html += `<th class="font-mono">${escapeHtml(s.StartTime)}${s.TimeBand === 'Peak' ? ' ★' : ''}</th>`;
       });
       html += `</tr></thead><tbody>`;
 
       courts.forEach(c => {
-        html += `<tr><td class="sticky-col px-2"><strong>${c.CourtName}</strong><br><span class="badge bg-light text-dark border">${c.CourtType}</span> <span class="small text-muted">${c.SurfaceType}</span></td>`;
+        html += `<tr><td class="sticky-col px-2"><strong>${escapeHtml(c.CourtName)}</strong><br><span class="badge bg-light text-dark border">${escapeHtml(c.CourtType)}</span> <span class="small text-muted">${escapeHtml(c.SurfaceType)}</span></td>`;
         c.cells.forEach(cell => {
           const key = `${c.CourtID}-${cell.slot_id}`;
           const isSel = selectedSlots.has(key);
@@ -265,7 +426,7 @@
           else if (cell.time_band === 'Peak') { cls = 'slot-peak'; }
           if (isSel) cls += ' slot-selected';
 
-          html += `<td class="slot-cell font-mono ${cls}" data-court="${c.CourtID}" data-code="${c.CourtCode}" data-slot="${cell.slot_id}" data-status="${cell.status}" data-price="${cell.price}" data-start="${cell.start_time}" data-end="${cell.end_time}">${label}</td>`;
+          html += `<td class="slot-cell font-mono ${cls}" data-court="${c.CourtID}" data-code="${escapeHtml(c.CourtCode)}" data-court-name="${escapeHtml(c.CourtName)}" data-slot="${cell.slot_id}" data-status="${escapeHtml(cell.status)}" data-price="${Number(cell.price)}" data-start="${escapeHtml(cell.start_time)}" data-end="${escapeHtml(cell.end_time)}">${label}</td>`;
         });
         html += `</tr>`;
       });
@@ -283,6 +444,7 @@
             selectedSlots.set(key, {
               court_id: Number(td.dataset.court),
               court_code: td.dataset.code,
+              court_name: td.dataset.courtName,
               play_date: currentGrid.play_date,
               slot_id: Number(td.dataset.slot),
               start_time: td.dataset.start,
@@ -302,23 +464,364 @@
     document.getElementById('reload-grid-btn').addEventListener('click', loadGrid);
     document.getElementById('clear-sel-btn').addEventListener('click', () => { selectedSlots.clear(); renderGrid(); updateStickyBar(); });
 
-    const checkoutModal = new bootstrap.Modal(document.getElementById('checkoutModal'));
+    // ─── 3-Step Checkout Helpers ──────────────────────────────────────────
+    function setStep(step) {
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`checkout-step-${n}`).classList.toggle('d-none', n !== step);
+        const footer = document.getElementById(`checkout-footer-${n}`);
+        if (footer) footer.classList.toggle('d-none', n !== step);
+        const pill = document.querySelector(`#checkout-stepper .ss-step[data-step="${n}"]`);
+        if (pill) {
+          pill.classList.toggle('active', n === step);
+          pill.classList.toggle('done', n < step);
+        }
+      });
+    }
+
+    function setVoucherFeedback(type, message) {
+      const input = document.getElementById('chk-voucher');
+      const fb = document.getElementById('chk-voucher-feedback');
+      input.classList.remove('is-invalid', 'is-valid');
+      fb.classList.remove('d-none', 'text-danger', 'text-success', 'text-muted');
+      if (!message) {
+        fb.classList.add('d-none');
+        fb.textContent = '';
+        return;
+      }
+      if (type === 'error') {
+        input.classList.add('is-invalid');
+        fb.classList.add('text-danger', 'fw-semibold');
+      } else if (type === 'success') {
+        input.classList.add('is-valid');
+        fb.classList.add('text-success', 'fw-semibold');
+      } else {
+        fb.classList.add('text-muted');
+      }
+      fb.textContent = message;
+    }
+
+    function renderQuoteUI(q) {
+      const tbody = document.getElementById('chk-slots-table-body');
+      const details = (Array.isArray(q.slot_details) ? [...q.slot_details] : []).sort((a, b) =>
+        slotCollator.compare(a.CourtName || a.CourtCode || '', b.CourtName || b.CourtCode || '') ||
+        slotCollator.compare(a.CourtCode || '', b.CourtCode || '') ||
+        String(a.PlayDate || '').localeCompare(String(b.PlayDate || '')) ||
+        String(a.StartTime || '').localeCompare(String(b.StartTime || ''))
+      );
+      tbody.innerHTML = details.map(s => `
+        <tr>
+          <td class="ps-2 fw-semibold">${escapeHtml(s.CourtCode)} <span class="text-muted fw-normal">(${escapeHtml(s.CourtName)})</span></td>
+          <td class="font-mono">${escapeHtml(formatDateVN(s.PlayDate))}</td>
+          <td class="font-mono">${escapeHtml(s.StartTime)}–${escapeHtml(s.EndTime)}</td>
+          <td><span class="badge ${s.TimeBand === 'Peak' ? 'bg-warning-subtle text-dark border border-warning-subtle' : 'bg-light text-dark border'}">${escapeHtml(s.TimeBand)}</span></td>
+          <td class="text-end pe-2 font-mono">${formatVND(s.UnitPrice)}</td>
+        </tr>`).join('');
+
+      document.getElementById('q-slot-count').textContent = String(details.length);
+      document.getElementById('q-subtotal').textContent = formatVND(q.court_subtotal);
+      const tierPct = Number(q.member_discount_percent || 0);
+      document.getElementById('q-tier-label').textContent = tierPct > 0 ? `${q.tier_name} -${tierPct}%` : (q.tier_name || 'Guest');
+      document.getElementById('q-member-disc').textContent = Number(q.member_discount || 0) > 0 ? `-${formatVND(q.member_discount)}` : '0đ';
+
+      const vDisc = Number(q.voucher_discount || 0);
+      const vCodeEl = document.getElementById('q-voucher-code');
+      vCodeEl.textContent = (vDisc > 0 && q.voucher_code) ? ` ${q.voucher_code}` : '';
+      document.getElementById('q-voucher-disc').textContent = vDisc > 0 ? `-${formatVND(vDisc)}` : '0đ';
+      document.getElementById('q-final').textContent = formatVND(q.final_amount);
+
+      document.getElementById('clear-voucher-btn').classList.toggle('d-none', !appliedVoucherCode);
+    }
+
+    async function fetchQuote(voucherCode = null) {
+      const slots = getSortedSelectedSlots().map(s => ({
+        court_id: s.court_id,
+        play_date: s.play_date,
+        slot_id: s.slot_id,
+      }));
+      return apiFetch('/api/bookings/quote', {
+        method: 'POST',
+        body: JSON.stringify({
+          branch_id: Number(branchSel.value),
+          guest_phone: document.getElementById('chk-phone').value.trim() || null,
+          voucher_code: voucherCode ? voucherCode.trim().toUpperCase() : null,
+          slots,
+        }),
+      });
+    }
+
+    function syncPaymentCardStyles() {
+      const selectedVal = document.querySelector('input[name="chk-method"]:checked')?.value || 'BankTransfer';
+      document.querySelectorAll('#payment-options-group .pay-option-card').forEach(card => {
+        card.classList.toggle('selected', card.dataset.method === selectedVal);
+      });
+    }
+
+    function prepareStep3() {
+      const finalAmt = Number(latestQuote?.final_amount || 0);
+      const walletBal = Number(latestQuote?.wallet_balance || 0);
+      const allowPayLater = Boolean(latestQuote?.allow_pay_later);
+      const slotCount = latestQuote?.slot_details?.length || selectedSlots.size;
+
+      document.getElementById('s3-phone').textContent = document.getElementById('chk-phone').value.trim();
+      document.getElementById('s3-meta').textContent = `${slotCount} slot · ${formatDateVN(currentGrid.play_date)}${appliedVoucherCode ? ` · Voucher ${appliedVoucherCode}` : ''}`;
+      document.getElementById('s3-final-amount').textContent = formatVND(finalAmt);
+
+      // Wallet availability
+      const walletCard = document.getElementById('card-wallet');
+      const walletRadio = document.getElementById('radio-wallet');
+      const walletBadge = document.getElementById('s3-wallet-badge');
+      const walletDesc = document.getElementById('s3-wallet-desc');
+
+      if (!isCustomer) {
+        walletRadio.disabled = true;
+        walletCard.classList.add('disabled');
+        walletBadge.textContent = 'Cần đăng nhập Customer';
+        walletBadge.className = 'badge bg-light text-muted border';
+        walletDesc.textContent = 'Đăng nhập tài khoản Khách hàng để thanh toán bằng Ví nội bộ.';
+      } else if (walletBal < finalAmt) {
+        walletRadio.disabled = true;
+        walletCard.classList.add('disabled');
+        walletBadge.textContent = `Số dư: ${formatVND(walletBal)} (không đủ)`;
+        walletBadge.className = 'badge bg-danger-subtle text-danger border border-danger-subtle font-mono';
+        walletDesc.innerHTML = 'Vui lòng <a href="/profile.html" target="_blank">nạp thêm tiền vào ví</a> hoặc chọn VietQR.';
+      } else {
+        walletRadio.disabled = false;
+        walletCard.classList.remove('disabled');
+        walletBadge.textContent = `Số dư: ${formatVND(walletBal)}`;
+        walletBadge.className = 'badge bg-success-subtle text-success border border-success-subtle font-mono';
+        walletDesc.textContent = 'Trừ trực tiếp số dư ví và xác nhận đơn ngay lập tức.';
+      }
+
+      // PayLater availability
+      const plCard = document.getElementById('card-paylater');
+      const plRadio = document.getElementById('radio-paylater');
+      const plBadge = document.getElementById('s3-paylater-badge');
+      const plDesc = document.getElementById('s3-paylater-desc');
+
+      if (!isCustomer) {
+        plRadio.disabled = true;
+        plCard.classList.add('disabled');
+        plBadge.textContent = 'Cần đăng nhập Gold+';
+        plBadge.className = 'badge bg-light text-muted border';
+        plDesc.textContent = 'Đăng nhập hội viên Gold / Platinum để sử dụng Pay-Now-Pay-Later.';
+      } else if (!allowPayLater) {
+        plRadio.disabled = true;
+        plCard.classList.add('disabled');
+        plBadge.textContent = `Hạng ${latestQuote?.tier_name || 'hiện tại'} chưa đủ điều kiện`;
+        plBadge.className = 'badge bg-warning-subtle text-warning-emphasis border border-warning-subtle';
+        plDesc.textContent = 'Chỉ hội viên hạng Gold / Platinum còn hạn mức mới được trả sau tại quầy.';
+      } else {
+        plRadio.disabled = false;
+        plCard.classList.remove('disabled');
+        plBadge.textContent = `Đủ điều kiện (${latestQuote?.tier_name})`;
+        plBadge.className = 'badge bg-success-subtle text-success border border-success-subtle';
+        plDesc.textContent = 'Xác nhận giữ sân ngay và thanh toán trực tiếp tại quầy khi đến chơi.';
+      }
+
+      // Ensure a valid radio option is selected
+      const checked = document.querySelector('input[name="chk-method"]:checked');
+      if (!checked || checked.disabled) {
+        document.querySelector('input[name="chk-method"][value="BankTransfer"]').checked = true;
+      }
+      document.getElementById('checkout-payment-select').classList.remove('d-none');
+      document.getElementById('checkout-qr-view').classList.add('d-none');
+      syncPaymentCardStyles();
+    }
+
+    document.querySelectorAll('input[name="chk-method"]').forEach(r => {
+      r.addEventListener('change', syncPaymentCardStyles);
+    });
+
+    // Account 1-click fill toggle
+    const accBox = document.getElementById('chk-account-box');
+    const accCheckbox = document.getElementById('chk-use-account');
+    const guestHint = document.getElementById('chk-guest-hint');
+    if (accountPhone) {
+      accBox.classList.remove('d-none');
+      guestHint.classList.add('d-none');
+      document.getElementById('chk-account-label').textContent = `${accountName || 'Khách hàng'} — ${accountPhone}`;
+      accCheckbox.checked = true;
+      document.getElementById('chk-phone').value = accountPhone;
+      document.getElementById('chk-name').value = accountName;
+    } else {
+      accBox.classList.add('d-none');
+      guestHint.classList.remove('d-none');
+    }
+
+    accCheckbox.addEventListener('change', () => {
+      const phoneEl = document.getElementById('chk-phone');
+      const nameEl = document.getElementById('chk-name');
+      phoneEl.classList.remove('is-invalid');
+      if (accCheckbox.checked) {
+        phoneEl.value = accountPhone;
+        nameEl.value = accountName;
+      } else {
+        phoneEl.value = '';
+        nameEl.value = '';
+        phoneEl.focus();
+      }
+    });
+
+    document.getElementById('chk-phone').addEventListener('input', e => {
+      e.target.classList.remove('is-invalid');
+      if (accountPhone && e.target.value.trim() !== accountPhone) {
+        accCheckbox.checked = false;
+      }
+    });
+
+    document.getElementById('chk-voucher').addEventListener('input', () => {
+      const val = document.getElementById('chk-voucher').value.trim().toUpperCase();
+      if (appliedVoucherCode && val !== appliedVoucherCode) {
+        setVoucherFeedback('info', 'Mã vừa thay đổi — bấm "Áp dụng" để kiểm tra lại.');
+      } else if (!val && !appliedVoucherCode) {
+        setVoucherFeedback('', '');
+      }
+    });
+
+    // Open modal -> reset to Step 1
     document.getElementById('open-checkout-btn').addEventListener('click', () => {
-      document.getElementById('checkout-step-1').classList.remove('d-none');
-      document.getElementById('checkout-footer-1').classList.remove('d-none');
-      document.getElementById('checkout-step-2').classList.add('d-none');
-      const items = [...selectedSlots.values()];
+      clearInterval(countdownTimer);
+      pendingBookingId = null;
+      pendingCreatedHold = false;
+      latestQuote = null;
+      appliedVoucherCode = null;
+      document.getElementById('chk-voucher').value = '';
+      setVoucherFeedback('', '');
+      document.getElementById('chk-phone').classList.remove('is-invalid');
+      document.getElementById('checkout-payment-select').classList.remove('d-none');
+      document.getElementById('checkout-qr-view').classList.add('d-none');
+
+      if (accountPhone && accCheckbox.checked) {
+        document.getElementById('chk-phone').value = accountPhone;
+        document.getElementById('chk-name').value = accountName;
+      }
+
+      const items = getSortedSelectedSlots();
       const sum = items.reduce((a, b) => a + b.price, 0);
-      document.getElementById('chk-slots-preview').innerHTML = `<strong>Đã chọn ${items.length} slot ngày ${currentGrid.play_date}:</strong> ` +
-        items.map(i => `${i.court_code} (${i.start_time}-${i.end_time})`).join(', ') + ` — Tạm tính: <strong>${formatVND(sum)}</strong>`;
+      document.getElementById('chk-step1-preview').innerHTML = `<strong>Đã chọn ${items.length} slot ngày ${escapeHtml(formatDateVN(currentGrid.play_date))}:</strong> ` +
+        items.map(i => `${escapeHtml(i.court_code)} (${escapeHtml(i.start_time)}-${escapeHtml(i.end_time)})`).join(', ') +
+        ` — Tạm tính: <strong class="font-mono text-success">${formatVND(sum)}</strong>`;
+
+      setStep(1);
       checkoutModal.show();
     });
 
+    // Step 1 -> Step 2 (calls /api/bookings/quote live)
+    document.getElementById('goto-step-2-btn').addEventListener('click', async () => {
+      const phoneEl = document.getElementById('chk-phone');
+      const phone = phoneEl.value.trim();
+      phoneEl.classList.remove('is-invalid');
+      if (phone.length < 9 || phone.length > 15) {
+        phoneEl.classList.add('is-invalid');
+        phoneEl.focus();
+        return;
+      }
+
+      const btn = document.getElementById('goto-step-2-btn');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang tính giá...';
+      setStep(2);
+      document.getElementById('chk-step2-loading').classList.remove('d-none');
+      document.getElementById('chk-step2-body').classList.add('d-none');
+
+      try {
+        latestQuote = await fetchQuote(appliedVoucherCode);
+        renderQuoteUI(latestQuote);
+        document.getElementById('chk-step2-loading').classList.add('d-none');
+        document.getElementById('chk-step2-body').classList.remove('d-none');
+      } catch (err) {
+        setStep(1);
+        showErrorModal(err, { title: 'Không thể tính báo giá' });
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    });
+
+    // Apply Voucher Live on Step 2
+    document.getElementById('apply-voucher-btn').addEventListener('click', async () => {
+      const voucherInput = document.getElementById('chk-voucher');
+      const code = voucherInput.value.trim().toUpperCase();
+      if (!code) {
+        setVoucherFeedback('error', 'Vui lòng nhập mã giảm giá trước khi bấm Áp dụng.');
+        voucherInput.focus();
+        return;
+      }
+
+      const btn = document.getElementById('apply-voucher-btn');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+      try {
+        const quote = await fetchQuote(code);
+        latestQuote = quote;
+        appliedVoucherCode = quote.voucher_code || code;
+        voucherInput.value = appliedVoucherCode;
+        renderQuoteUI(quote);
+        setVoucherFeedback('success', `✓ Đã áp dụng ${appliedVoucherCode}: giảm ${formatVND(quote.voucher_discount)}${quote.voucher_message ? ` — ${quote.voucher_message}` : ''}`);
+      } catch (err) {
+        appliedVoucherCode = null;
+        if (latestQuote) {
+          latestQuote = { ...latestQuote, voucher_code: null, voucher_discount: 0, voucher_message: null, final_amount: Math.max(0, Number(latestQuote.court_subtotal || 0) - Number(latestQuote.member_discount || 0)) };
+          renderQuoteUI(latestQuote);
+        }
+        setVoucherFeedback('error', err.message || 'Mã giảm giá không hợp lệ.');
+        showErrorModal(err, { title: 'Mã giảm giá không hợp lệ' });
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    });
+
+    // Clear Voucher
+    document.getElementById('clear-voucher-btn').addEventListener('click', async () => {
+      document.getElementById('chk-voucher').value = '';
+      appliedVoucherCode = null;
+      setVoucherFeedback('', '');
+      try {
+        latestQuote = await fetchQuote(null);
+        renderQuoteUI(latestQuote);
+      } catch (err) {
+        showErrorModal(err, { title: 'Lỗi cập nhật báo giá' });
+      }
+    });
+
+    document.getElementById('back-step-1-btn').addEventListener('click', () => setStep(1));
+    document.getElementById('back-step-2-btn').addEventListener('click', () => setStep(2));
+
+    // Step 2 -> Step 3
+    document.getElementById('goto-step-3-btn').addEventListener('click', () => {
+      if (!latestQuote) return;
+      const typedCode = document.getElementById('chk-voucher').value.trim().toUpperCase();
+      if (typedCode && typedCode !== (appliedVoucherCode || '')) {
+        setVoucherFeedback('error', 'Bạn vừa nhập mã chưa được kiểm tra. Vui lòng bấm "Áp dụng" hoặc xóa mã trước khi tiếp tục.');
+        document.getElementById('chk-voucher').focus();
+        return;
+      }
+      prepareStep3();
+      setStep(3);
+    });
+
+    // Step 3: Submit booking (locked against double-submit)
     document.getElementById('submit-booking-btn').addEventListener('click', async () => {
+      if (isSubmittingBooking) return;
       const phone = document.getElementById('chk-phone').value.trim();
-      if (phone.length < 9) { showToast('Vui lòng nhập số điện thoại hợp lệ (>= 9 số).', 'warning'); return; }
-      const method = document.getElementById('chk-method').value;
+      if (phone.length < 9 || phone.length > 15) {
+        setStep(1);
+        document.getElementById('chk-phone').classList.add('is-invalid');
+        return;
+      }
+
+      const method = document.querySelector('input[name="chk-method"]:checked')?.value || 'BankTransfer';
       const paymentTerm = method === 'PayLater' ? 'PayLater' : 'Prepaid';
+
+      const btn = document.getElementById('submit-booking-btn');
+      const origHtml = btn.innerHTML;
+      isSubmittingBooking = true;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang tạo đơn...';
+
       try {
         const res = await apiFetch('/api/bookings', {
           method: 'POST',
@@ -327,8 +830,8 @@
             guest_name: document.getElementById('chk-name').value.trim() || null,
             guest_phone: phone,
             payment_term: paymentTerm,
-            voucher_code: document.getElementById('chk-voucher').value.trim() || null,
-            slots: [...selectedSlots.values()].map(s => ({ court_id: s.court_id, play_date: s.play_date, slot_id: s.slot_id })),
+            voucher_code: appliedVoucherCode || null,
+            slots: getSortedSelectedSlots().map(s => ({ court_id: s.court_id, play_date: s.play_date, slot_id: s.slot_id })),
           }),
         });
         const bk = res.booking;
@@ -341,7 +844,7 @@
           return;
         }
         if (method === 'Wallet') {
-          await apiFetch(`/api/bookings/${bk.BookingID}/confirm-payment`, {
+          await apiFetch(`/api/bookings/${encodeURIComponent(bk.BookingID)}/confirm-payment`, {
             method: 'POST',
             body: JSON.stringify({ payment_method: 'Wallet' }),
           });
@@ -351,38 +854,79 @@
           return;
         }
 
-        // BankTransfer VietQR demo step
-        document.getElementById('checkout-step-1').classList.add('d-none');
-        document.getElementById('checkout-footer-1').classList.add('d-none');
-        document.getElementById('checkout-step-2').classList.remove('d-none');
+        // BankTransfer VietQR demo countdown view inside Step 3
+        pendingCreatedHold = true;
+        document.getElementById('checkout-payment-select').classList.add('d-none');
+        document.getElementById('checkout-footer-3').classList.add('d-none');
+        document.getElementById('checkout-qr-view').classList.remove('d-none');
         document.getElementById('qr-booking-code').textContent = bk.BookingCode;
         document.getElementById('qr-final-amount').textContent = formatVND(bk.FinalAmount);
+        document.getElementById('qr-lookup-link').href = `/my-bookings.html?phone=${encodeURIComponent(phone)}`;
+
         let sec = 900;
-        clearInterval(countdownTimer);
-        countdownTimer = setInterval(() => {
-          sec = Math.max(0, sec - 1);
+        if (bk.HoldExpiresAt) {
+          const diff = Math.floor((new Date(bk.HoldExpiresAt).getTime() - Date.now()) / 1000);
+          if (Number.isFinite(diff) && diff > 0 && diff <= 1800) sec = diff;
+        }
+        const tick = () => {
           const m = String(Math.floor(sec / 60)).padStart(2, '0');
           const s = String(sec % 60).padStart(2, '0');
           document.getElementById('hold-countdown').textContent = `${m}:${s}`;
+        };
+        tick();
+        clearInterval(countdownTimer);
+        countdownTimer = setInterval(() => {
+          sec = Math.max(0, sec - 1);
+          tick();
         }, 1000);
       } catch (err) {
-        showToast(err.message, 'danger');
-        if (err.errorCode === 'SLOT_ALREADY_BOOKED') await loadGrid();
+        if (err.status === 409) {
+          showErrorModal(err, {
+            title: 'Khung giờ không khả dụng',
+            onReload: () => { checkoutModal.hide(); loadGrid(); },
+          });
+        } else {
+          showErrorModal(err, { title: 'Đặt sân thất bại' });
+        }
+      } finally {
+        isSubmittingBooking = false;
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
       }
     });
 
+    // Confirm VietQR Demo Payment (locked against double-submit)
     document.getElementById('confirm-paid-btn').addEventListener('click', async () => {
+      if (!pendingBookingId || isConfirmingPaid) return;
+      const btn = document.getElementById('confirm-paid-btn');
+      const origHtml = btn.innerHTML;
+      isConfirmingPaid = true;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang xác nhận...';
       try {
-        const res = await apiFetch(`/api/bookings/${pendingBookingId}/confirm-payment`, {
+        const res = await apiFetch(`/api/bookings/${encodeURIComponent(pendingBookingId)}/confirm-payment`, {
           method: 'POST',
           body: JSON.stringify({ payment_method: 'BankTransfer' }),
         });
         clearInterval(countdownTimer);
+        pendingCreatedHold = false;
         showToast(`Xác nhận thanh toán thành công! Mã vé: ${res.result.BookingCode}`);
         checkoutModal.hide();
         await loadGrid();
       } catch (err) {
-        showToast(err.message, 'danger');
+        showErrorModal(err, { title: 'Xác nhận thanh toán thất bại' });
+      } finally {
+        isConfirmingPaid = false;
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    });
+
+    checkoutModalEl.addEventListener('hidden.bs.modal', async () => {
+      clearInterval(countdownTimer);
+      if (pendingCreatedHold) {
+        pendingCreatedHold = false;
+        await loadGrid();
       }
     });
 
@@ -402,6 +946,8 @@
     }
 
     document.getElementById('rec-preview-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('rec-preview-btn');
+      btn.disabled = true;
       try {
         const res = await apiFetch('/api/recurring/preview', { method: 'POST', body: JSON.stringify(getRecBody()) });
         document.getElementById('rec-result-box').innerHTML = `
@@ -409,18 +955,28 @@
             Tổng <strong>${res.total_dates}</strong> buổi: <span class="text-success fw-bold">${res.available_count} hợp lệ</span>,
             <span class="text-danger fw-bold">${res.conflict_count} trùng lịch (sẽ tự bỏ qua)</span> — Giảm <strong>5%</strong>!
           </div>`;
-      } catch (err) { showToast(err.message, 'danger'); }
+      } catch (err) {
+        showErrorModal(err, { title: 'Lỗi xem trước lịch định kỳ' });
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById('rec-create-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('rec-create-btn');
+      btn.disabled = true;
       try {
         const res = await apiFetch('/api/recurring', { method: 'POST', body: JSON.stringify(getRecBody()) });
         showToast(`Tạo gói định kỳ ${res.summary.PlanCode}: ${res.summary.CreatedCount} buổi thành công, bỏ qua ${res.summary.SkippedCount} buổi trùng!`);
         document.getElementById('rec-result-box').innerHTML = `
           <div class="alert alert-success small">
-            Gói <strong>${res.summary.PlanCode}</strong> — Tạo thành công: <strong>${res.summary.CreatedCount}</strong> buổi | Tổng tiền (đã giảm 5%): <strong>${formatVND(res.summary.TotalFinalAmount)}</strong>
+            Gói <strong>${escapeHtml(res.summary.PlanCode)}</strong> — Tạo thành công: <strong>${res.summary.CreatedCount}</strong> buổi | Tổng tiền (đã giảm 5%): <strong>${formatVND(res.summary.TotalFinalAmount)}</strong>
           </div>`;
-      } catch (err) { showToast(err.message, 'danger'); }
+      } catch (err) {
+        showErrorModal(err, { title: 'Tạo lịch định kỳ thất bại' });
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     await loadGrid();

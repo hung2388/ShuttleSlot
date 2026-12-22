@@ -11,11 +11,13 @@ PRINT '=== STARTING CONSTRAINT VERIFICATION SUITE (MEMBER C) ===';
 
 -- Test 1: Negative PricePerSlot must fail CK_PricingRules_Price
 BEGIN TRY
-    INSERT INTO org.PricingRules (BranchID, CourtType, DayCategory, TimeBand, PricePerSlot)
-    VALUES (1, 'Standard', 'Weekday', 'OffPeak', -5000);
+    BEGIN TRAN;
+    UPDATE TOP (1) org.PricingRules SET PricePerSlot = -5000;
+    ROLLBACK TRAN;
     PRINT '[FAIL] Test 1: Negative price was unexpectedly allowed!';
 END TRY
 BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRAN;
     PRINT '[PASS] Test 1: Caught negative price -> ' + ERROR_MESSAGE();
 END CATCH;
 
@@ -45,6 +47,63 @@ BEGIN TRY
 END TRY
 BEGIN CATCH
     PRINT '[PASS] Test 4: Caught negative wallet -> ' + ERROR_MESSAGE();
+END CATCH;
+
+-- Test 5: Duplicate (BranchID, SKU) must fail UQ_Products_BranchSKU (Error 2627)
+BEGIN TRY
+    BEGIN TRAN;
+    INSERT INTO pos.Products (BranchID, SKU, ProductName, Category, ItemKind, UnitPrice, StockQuantity, ReorderLevel)
+    VALUES (1, 'BEV-AQUA', N'Duplicate SKU Test', 'Beverage', 'Consumable', 10000, 5, 2);
+    ROLLBACK TRAN;
+    PRINT '[FAIL] Test 5: Duplicate SKU on same branch was unexpectedly allowed!';
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRAN;
+    PRINT '[PASS] Test 5: Caught UNIQUE violation UQ_Products_BranchSKU (Err ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) + ') -> ' + ERROR_MESSAGE();
+END CATCH;
+
+-- Test 6: Non-existent BranchID must fail FK_Courts_Branch (Error 547)
+BEGIN TRY
+    BEGIN TRAN;
+    INSERT INTO org.Courts (BranchID, CourtCode, CourtName, CourtType, SurfaceType)
+    VALUES (999999, 'FK-ERR', N'Invalid Branch Court', 'Standard', 'PVC');
+    ROLLBACK TRAN;
+    PRINT '[FAIL] Test 6: Invalid BranchID foreign key was unexpectedly allowed!';
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRAN;
+    PRINT '[PASS] Test 6: Caught FK violation FK_Courts_Branch (Err ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) + ') -> ' + ERROR_MESSAGE();
+END CATCH;
+
+-- Test 7: Duplicate active (CourtID, PlayDate, SlotID) must fail Filtered Unique Index UX_BookingSlots_NoDoubleBook (Error 2601)
+BEGIN TRY
+    BEGIN TRAN;
+    DECLARE @ExistingBookingID INT, @ExistingCourtID INT, @ExistingPlayDate DATE, @ExistingSlotID INT;
+    SELECT TOP (1)
+        @ExistingBookingID = BookingID,
+        @ExistingCourtID   = CourtID,
+        @ExistingPlayDate  = PlayDate,
+        @ExistingSlotID    = SlotID
+    FROM booking.BookingSlots
+    WHERE SlotStatus IN ('Held', 'Booked')
+    ORDER BY BookingSlotID;
+
+    IF @ExistingBookingID IS NULL
+    BEGIN
+        ROLLBACK TRAN;
+        PRINT '[FAIL] Test 7: No active BookingSlot found to verify UX_BookingSlots_NoDoubleBook!';
+    END
+    ELSE
+    BEGIN
+        INSERT INTO booking.BookingSlots (BookingID, CourtID, PlayDate, SlotID, UnitPrice, SlotStatus)
+        VALUES (@ExistingBookingID, @ExistingCourtID, @ExistingPlayDate, @ExistingSlotID, 70000, 'Booked');
+        ROLLBACK TRAN;
+        PRINT '[FAIL] Test 7: Duplicate active BookingSlot was unexpectedly allowed!';
+    END
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRAN;
+    PRINT '[PASS] Test 7: Caught Filtered Unique Index UX_BookingSlots_NoDoubleBook (Err ' + CAST(ERROR_NUMBER() AS VARCHAR(10)) + ') -> ' + ERROR_MESSAGE();
 END CATCH;
 
 PRINT '=== CONSTRAINT VERIFICATION COMPLETED ===';

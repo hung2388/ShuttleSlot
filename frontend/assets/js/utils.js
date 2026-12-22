@@ -1,3 +1,32 @@
+export function escapeHtml(str) {
+  return String(str ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+export function formatDateTimeVN(val) {
+  if (!val) return '—';
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return String(val);
+  return d.toLocaleString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function formatDateVN(val) {
+  if (!val) return '—';
+  const parts = String(val).slice(0, 10).split('-');
+  if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return String(val);
+}
+
 export function formatVND(amount) {
   const n = Number(amount || 0);
   return n.toLocaleString('vi-VN') + 'đ';
@@ -26,8 +55,12 @@ export function statusBadge(status) {
     Refunded: ['bg-info text-dark', 'Đã hoàn tiền'],
     Active: ['bg-success', 'Hoạt động'],
     PendingConflict: ['bg-warning text-dark', 'Chờ xử lý trùng lịch'],
+    TopUp: ['bg-success-subtle text-success border border-success-subtle', 'Nạp ví'],
+    Payment: ['bg-danger-subtle text-danger border border-danger-subtle', 'Thanh toán'],
+    Refund: ['bg-info-subtle text-info-emphasis border border-info-subtle', 'Hoàn tiền'],
+    Adjustment: ['bg-warning-subtle text-warning-emphasis border border-warning-subtle', 'Điều chỉnh'],
   };
-  const [cls, label] = map[status] || ['bg-secondary', status || 'N/A'];
+  const [cls, label] = map[status] || ['bg-secondary', escapeHtml(status || 'N/A')];
   return `<span class="badge ${cls}">${label}</span>`;
 }
 
@@ -50,7 +83,7 @@ export function showToast(message, type = 'success') {
   el.role = 'alert';
   el.innerHTML = `
     <div class="d-flex">
-      <div class="toast-body fw-semibold">${message || 'Thao tác hoàn tất.'}</div>
+      <div class="toast-body fw-semibold">${escapeHtml(message || 'Thao tác hoàn tất.')}</div>
       <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
     </div>`;
   container.appendChild(el);
@@ -112,10 +145,19 @@ export function showErrorModal(errOrMessage, opts = {}) {
 
   const fieldsUl = modalEl.querySelector('#ss-err-fields');
   if (fieldErrors.length) {
-    fieldsUl.innerHTML = fieldErrors.map(f => `<li>${f}</li>`).join('');
+    fieldsUl.innerHTML = fieldErrors.map(f => `<li>${escapeHtml(f)}</li>`).join('');
     fieldsUl.classList.remove('d-none');
   } else {
     fieldsUl.classList.add('d-none');
+  }
+
+  if (!modalEl.dataset.boundHidden) {
+    modalEl.dataset.boundHidden = '1';
+    modalEl.addEventListener('hidden.bs.modal', () => {
+      if (document.querySelector('.modal.show')) {
+        document.body.classList.add('modal-open');
+      }
+    });
   }
 
   const reloadBtn = modalEl.querySelector('#ss-err-reload-btn');
