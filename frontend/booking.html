@@ -196,7 +196,7 @@
                     <span class="font-mono text-success" id="q-member-disc">0đ</span>
                   </div>
                   <div class="d-flex justify-content-between small mb-2">
-                    <span class="text-muted">Số tiền được trừ (Voucher <span id="q-voucher-code" class="font-mono"></span>):</span>
+                    <span class="text-muted">Số tiền được trừ (Voucher<span id="q-voucher-code" class="font-mono"></span>):</span>
                     <span class="font-mono fw-semibold text-success" id="q-voucher-disc">0đ</span>
                   </div>
                   <div class="d-flex justify-content-between align-items-center pt-2 border-top">
@@ -352,6 +352,17 @@
     });
     if (params.get('branch_id')) branchSel.value = params.get('branch_id');
 
+    const slotCollator = new Intl.Collator('vi', { numeric: true, sensitivity: 'base' });
+    function getSortedSelectedSlots() {
+      return [...selectedSlots.values()].sort((a, b) =>
+        slotCollator.compare(a.court_name || a.court_code || '', b.court_name || b.court_code || '') ||
+        slotCollator.compare(a.court_code || '', b.court_code || '') ||
+        String(a.play_date || '').localeCompare(String(b.play_date || '')) ||
+        String(a.start_time || '').localeCompare(String(b.start_time || '')) ||
+        (Number(a.slot_id) - Number(b.slot_id))
+      );
+    }
+
     function updateStickyBar() {
       const bar = document.getElementById('sticky-bar');
       if (selectedSlots.size === 0) {
@@ -362,7 +373,7 @@
       bar.classList.remove('d-none');
       document.body.classList.add('has-sticky-bar');
       let total = 0;
-      const items = [...selectedSlots.values()];
+      const items = getSortedSelectedSlots();
       items.forEach(i => total += i.price);
       document.getElementById('sel-count').textContent = `${items.length} slot (${items.length * 30} phút)`;
       document.getElementById('sel-summary').textContent = items.slice(0, 4).map(i => `${i.court_code} ${i.start_time}`).join(', ') + (items.length > 4 ? '...' : '');
@@ -415,7 +426,7 @@
           else if (cell.time_band === 'Peak') { cls = 'slot-peak'; }
           if (isSel) cls += ' slot-selected';
 
-          html += `<td class="slot-cell font-mono ${cls}" data-court="${c.CourtID}" data-code="${escapeHtml(c.CourtCode)}" data-slot="${cell.slot_id}" data-status="${escapeHtml(cell.status)}" data-price="${Number(cell.price)}" data-start="${escapeHtml(cell.start_time)}" data-end="${escapeHtml(cell.end_time)}">${label}</td>`;
+          html += `<td class="slot-cell font-mono ${cls}" data-court="${c.CourtID}" data-code="${escapeHtml(c.CourtCode)}" data-court-name="${escapeHtml(c.CourtName)}" data-slot="${cell.slot_id}" data-status="${escapeHtml(cell.status)}" data-price="${Number(cell.price)}" data-start="${escapeHtml(cell.start_time)}" data-end="${escapeHtml(cell.end_time)}">${label}</td>`;
         });
         html += `</tr>`;
       });
@@ -433,6 +444,7 @@
             selectedSlots.set(key, {
               court_id: Number(td.dataset.court),
               court_code: td.dataset.code,
+              court_name: td.dataset.courtName,
               play_date: currentGrid.play_date,
               slot_id: Number(td.dataset.slot),
               start_time: td.dataset.start,
@@ -490,7 +502,12 @@
 
     function renderQuoteUI(q) {
       const tbody = document.getElementById('chk-slots-table-body');
-      const details = Array.isArray(q.slot_details) ? q.slot_details : [];
+      const details = (Array.isArray(q.slot_details) ? [...q.slot_details] : []).sort((a, b) =>
+        slotCollator.compare(a.CourtName || a.CourtCode || '', b.CourtName || b.CourtCode || '') ||
+        slotCollator.compare(a.CourtCode || '', b.CourtCode || '') ||
+        String(a.PlayDate || '').localeCompare(String(b.PlayDate || '')) ||
+        String(a.StartTime || '').localeCompare(String(b.StartTime || ''))
+      );
       tbody.innerHTML = details.map(s => `
         <tr>
           <td class="ps-2 fw-semibold">${escapeHtml(s.CourtCode)} <span class="text-muted fw-normal">(${escapeHtml(s.CourtName)})</span></td>
@@ -508,7 +525,7 @@
 
       const vDisc = Number(q.voucher_discount || 0);
       const vCodeEl = document.getElementById('q-voucher-code');
-      vCodeEl.textContent = (vDisc > 0 && q.voucher_code) ? `(${q.voucher_code})` : '';
+      vCodeEl.textContent = (vDisc > 0 && q.voucher_code) ? ` ${q.voucher_code}` : '';
       document.getElementById('q-voucher-disc').textContent = vDisc > 0 ? `-${formatVND(vDisc)}` : '0đ';
       document.getElementById('q-final').textContent = formatVND(q.final_amount);
 
@@ -516,7 +533,7 @@
     }
 
     async function fetchQuote(voucherCode = null) {
-      const slots = [...selectedSlots.values()].map(s => ({
+      const slots = getSortedSelectedSlots().map(s => ({
         court_id: s.court_id,
         play_date: s.play_date,
         slot_id: s.slot_id,
@@ -679,7 +696,7 @@
         document.getElementById('chk-name').value = accountName;
       }
 
-      const items = [...selectedSlots.values()];
+      const items = getSortedSelectedSlots();
       const sum = items.reduce((a, b) => a + b.price, 0);
       document.getElementById('chk-step1-preview').innerHTML = `<strong>Đã chọn ${items.length} slot ngày ${escapeHtml(formatDateVN(currentGrid.play_date))}:</strong> ` +
         items.map(i => `${escapeHtml(i.court_code)} (${escapeHtml(i.start_time)}-${escapeHtml(i.end_time)})`).join(', ') +
@@ -814,7 +831,7 @@
             guest_phone: phone,
             payment_term: paymentTerm,
             voucher_code: appliedVoucherCode || null,
-            slots: [...selectedSlots.values()].map(s => ({ court_id: s.court_id, play_date: s.play_date, slot_id: s.slot_id })),
+            slots: getSortedSelectedSlots().map(s => ({ court_id: s.court_id, play_date: s.play_date, slot_id: s.slot_id })),
           }),
         });
         const bk = res.booking;

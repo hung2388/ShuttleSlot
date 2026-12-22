@@ -6,7 +6,7 @@ from typing import Any
 from urllib.parse import quote_plus
 
 import pyodbc
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
 
 from backend.app.core.config import settings
@@ -14,7 +14,7 @@ from backend.app.core.config import settings
 
 def build_engine() -> Engine:
     odbc_str = quote_plus(settings.odbc_connection_string())
-    return create_engine(
+    eng = create_engine(
         f"mssql+pyodbc:///?odbc_connect={odbc_str}",
         pool_pre_ping=True,
         pool_size=20,
@@ -22,6 +22,15 @@ def build_engine() -> Engine:
         pool_timeout=30,
         future=True,
     )
+
+    @event.listens_for(eng, "checkout")
+    def _reset_stale_implicit_tran(dbapi_connection, _connection_record, _connection_proxy) -> None:
+        # Ensure pooled pyodbc connections (including after pool_pre_ping SELECT 1)
+        # never carry an older implicit transaction start time into Temporal DML.
+        if not getattr(dbapi_connection, "autocommit", False):
+            dbapi_connection.rollback()
+
+    return eng
 
 
 engine: Engine = build_engine()

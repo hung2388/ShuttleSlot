@@ -405,6 +405,7 @@
             <div class="card border-0 shadow-sm h-100">
               <div class="card-body">
                 <h6 class="fw-bold"><i class="bi bi-plus-square text-success me-1"></i>Thêm Mặt hàng / Dụng cụ POS</h6>
+                <div id="pos-create-feedback" class="alert alert-success py-2 px-3 small d-none mb-2"></div>
                 <form id="form-create-product" novalidate>
                   <div class="row g-2 mb-2">
                     <div class="col-6">
@@ -443,17 +444,17 @@
                   <div class="row g-2 mb-3">
                     <div class="col-5">
                       <label class="form-label small fw-semibold mb-1">Đơn giá (đ)</label>
-                      <input id="p-price" type="number" min="0" step="1000" class="form-control form-control-sm font-mono" value="15000">
+                      <input id="p-price" type="number" min="0" step="1000" class="form-control form-control-sm font-mono" value="15000" placeholder="15000">
                       <div class="invalid-feedback">Giá ≥ 0.</div>
                     </div>
                     <div class="col-4">
                       <label class="form-label small fw-semibold mb-1">Tồn đầu</label>
-                      <input id="p-stock" type="number" min="0" class="form-control form-control-sm font-mono" value="50">
+                      <input id="p-stock" type="number" min="0" class="form-control form-control-sm font-mono" value="50" placeholder="50">
                       <div class="invalid-feedback">Tồn ≥ 0.</div>
                     </div>
                     <div class="col-3">
                       <label class="form-label small fw-semibold mb-1">Định mức</label>
-                      <input id="p-reorder" type="number" min="0" class="form-control form-control-sm font-mono" value="10">
+                      <input id="p-reorder" type="number" min="0" class="form-control form-control-sm font-mono" value="10" placeholder="10">
                     </div>
                   </div>
                   <button type="submit" class="btn btn-sm btn-emerald w-100 fw-semibold" id="btn-submit-product">
@@ -654,10 +655,11 @@
     await renderNavbar('manager');
     renderFooter();
 
-    const managerBranchId = currentUser?.branch_id || 1;
+    const managerBranchId = Number(currentUser?.branch_id ?? currentUser?.BranchID ?? 1);
     let branchesCache = [];
     let revChartInstance = null;
     let confirmActionCallback = null;
+    let lastCreatedPosKey = null;
 
     function nowUtcIsoSeconds(offsetSeconds = 0) {
       return new Date(Date.now() + offsetSeconds * 1000).toISOString().slice(0, 19);
@@ -703,7 +705,8 @@
     async function initBranches() {
       const res = await apiFetch('/api/branches');
       branchesCache = res.branches || [];
-      const myBranch = branchesCache.find(b => b.BranchID === managerBranchId) || branchesCache[0];
+      const myBranch = branchesCache.find(b => Number(b.BranchID) === managerBranchId) || branchesCache[0];
+      const defaultBid = myBranch ? Number(myBranch.BranchID) : managerBranchId;
       if (myBranch) {
         document.getElementById('mgr-branch-badge').innerHTML =
           `<i class="bi bi-geo-alt-fill me-1"></i>Chi nhánh: ${escapeHtml(myBranch.BranchCode)} — ${escapeHtml(myBranch.BranchName)}`;
@@ -713,14 +716,16 @@
       const optsAll = `<option value="">Tất cả chi nhánh</option>` +
         branchesCache.map(b => `<option value="${b.BranchID}">${escapeHtml(b.BranchCode)} — ${escapeHtml(b.BranchName)}</option>`).join('');
       const optsExact = branchesCache.map(b =>
-        `<option value="${b.BranchID}" ${b.BranchID === managerBranchId ? 'selected' : ''}>${escapeHtml(b.BranchCode)} — ${escapeHtml(b.BranchName)}</option>`
+        `<option value="${b.BranchID}" ${Number(b.BranchID) === defaultBid ? 'selected' : ''}>${escapeHtml(b.BranchCode)} — ${escapeHtml(b.BranchName)}</option>`
       ).join('');
 
       document.getElementById('an-branch').innerHTML = optsAll;
       document.getElementById('c-filter-branch').innerHTML = optsAll;
       document.getElementById('pos-branch-filter').innerHTML = optsAll;
       document.getElementById('c-branch').innerHTML = optsExact;
+      document.getElementById('c-branch').value = String(defaultBid);
       document.getElementById('p-branch').innerHTML = optsExact;
+      document.getElementById('p-branch').value = String(defaultBid);
       document.getElementById('pr-branch-filter').innerHTML = optsExact + `<option value="">Tất cả chi nhánh</option>`;
       document.getElementById('temporal-branch-filter').innerHTML = optsExact + `<option value="">Tất cả chi nhánh</option>`;
     }
@@ -1012,6 +1017,21 @@
     // =========================================================================
     // TAB 3: LIVE PRICING (PUT /api/manager/pricing) ABOVE TEMPORAL AS OF
     // =========================================================================
+    function renderTimeBandBadge(timeBand) {
+      switch (timeBand) {
+        case 'Peak':
+          return '<span class="badge bg-warning text-dark">★ Peak (Giờ vàng)</span>';
+        case 'OffPeak':
+          return '<span class="badge bg-info-subtle text-info-emphasis">OffPeak</span>';
+        case 'Normal':
+          return '<span class="badge bg-secondary-subtle text-secondary-emphasis">Normal</span>';
+        case 'LateNight':
+          return '<span class="badge bg-dark-subtle text-dark border border-dark-subtle">Đêm muộn (LateNight)</span>';
+        default:
+          return `<span class="badge bg-light text-dark border">${escapeHtml(timeBand || '')}</span>`;
+      }
+    }
+
     async function loadLivePricing() {
       const bid = document.getElementById('pr-branch-filter').value;
       const qs = bid ? `?branch_id=${encodeURIComponent(bid)}` : '';
@@ -1025,11 +1045,7 @@
       }
 
       tbody.innerHTML = rules.map(r => {
-        const bandBadge = r.TimeBand === 'Peak'
-          ? '<span class="badge bg-warning text-dark">★ Peak (Giờ vàng)</span>'
-          : (r.TimeBand === 'OffPeak'
-            ? '<span class="badge bg-info-subtle text-info-emphasis">OffPeak</span>'
-            : '<span class="badge bg-secondary-subtle text-secondary-emphasis">Normal</span>');
+        const bandBadge = renderTimeBandBadge(r.TimeBand);
         return `
           <tr data-rule-id="${r.PricingRuleID}">
             <td class="font-mono text-muted">#${r.PricingRuleID}</td>
@@ -1091,8 +1107,8 @@
             row.classList.add('table-success');
             setTimeout(() => row.classList.remove('table-success'), 1800);
 
-            // Sync Temporal AS OF helper banner using SQL Server's exact pre-update SYSUTCDATETIME() - 1s
-            const exactAsOf = resp.pre_update_utc || preUpdateUtc;
+            // Sync Temporal AS OF helper banner using SQL Server's exact SysStartTime - 2s (before_utc)
+            const exactAsOf = resp.before_utc || resp.pre_update_utc || preUpdateUtc;
             document.getElementById('as-of-input').value = exactAsOf;
             if (ruleBranchId) {
               document.getElementById('temporal-branch-filter').value = String(ruleBranchId);
@@ -1141,7 +1157,7 @@
     document.getElementById('btn-temporal-query').addEventListener('click', async (e) => {
       const asOfEl = document.getElementById('as-of-input');
       const asOf = asOfEl.value.trim();
-      if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}$/.test(asOf)) {
+      if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?$/.test(asOf)) {
         setInvalid(asOfEl, true);
         return;
       }
@@ -1192,12 +1208,27 @@
     // =========================================================================
     // TAB 4: POS INVENTORY & VOUCHER REPORTS (reports_c.py + manager.py)
     // =========================================================================
+    function renderVoucherStatusBadge(v) {
+      const rawEnd = v.ValidTo || v.EndDate || '';
+      const normEnd = String(rawEnd).trim().length === 10
+        ? `${String(rawEnd).trim()}T23:59:59`
+        : String(rawEnd).trim().replace(' ', 'T');
+      const endMs = normEnd ? new Date(normEnd).getTime() : NaN;
+      if (!Number.isNaN(endMs) && endMs < Date.now()) {
+        return '<span class="badge bg-danger">Hết hạn</span>';
+      }
+      return v.IsActive
+        ? '<span class="badge bg-success">Active</span>'
+        : '<span class="badge bg-secondary">Off</span>';
+    }
+
     async function loadPosAndVouchers() {
       const bid = document.getElementById('pos-branch-filter').value;
       const bqs = bid ? `?branch_id=${encodeURIComponent(bid)}` : '';
-      const [lowRes, topRes, vStatRes] = await Promise.all([
+      const [lowRes, prodRes, topRes, vStatRes] = await Promise.all([
         apiFetch(`/api/reports/low-stock${bqs}`),
-        apiFetch(`/api/reports/top-products${bqs ? bqs + '&top=100' : '?top=100'}`),
+        apiFetch(`/api/manager/products${bqs}`),
+        apiFetch(`/api/reports/top-products${bqs ? bqs + '&top=200' : '?top=200'}`),
         apiFetch('/api/reports/voucher-stats?top=50'),
       ]);
 
@@ -1218,10 +1249,41 @@
       }
 
       const lowSet = new Set(lowItems.map(i => i.ProductID));
-      const products = topRes.items || [];
+      const topStatsMap = new Map();
+      (topRes.items || []).forEach(it => {
+        if (it.ProductID != null) topStatsMap.set(Number(it.ProductID), it);
+        if (it.BranchCode && it.SKU) topStatsMap.set(`${it.BranchCode}:${it.SKU}`, it);
+      });
+
+      const products = (prodRes.products || []).map(p => {
+        const stat = topStatsMap.get(Number(p.ProductID)) || topStatsMap.get(`${p.BranchCode}:${p.SKU}`);
+        return {
+          ProductID: p.ProductID,
+          BranchID: p.BranchID,
+          BranchCode: p.BranchCode,
+          SKU: p.SKU,
+          ProductName: p.ProductName,
+          Category: p.Category,
+          ItemKind: p.ItemKind,
+          CurrentUnitPrice: p.UnitPrice ?? stat?.CurrentUnitPrice ?? 0,
+          StockQuantity: p.StockQuantity ?? stat?.StockQuantity ?? 0,
+          TotalQuantitySold: Number(stat?.TotalQuantitySold ?? 0),
+          TotalRevenue: Number(stat?.TotalRevenue ?? 0),
+        };
+      }).sort((a, b) => {
+        const aNew = lastCreatedPosKey && `${a.BranchID}:${a.SKU}` === lastCreatedPosKey ? 1 : 0;
+        const bNew = lastCreatedPosKey && `${b.BranchID}:${b.SKU}` === lastCreatedPosKey ? 1 : 0;
+        if (aNew !== bNew) return bNew - aNew;
+        if (b.TotalQuantitySold !== a.TotalQuantitySold) return b.TotalQuantitySold - a.TotalQuantitySold;
+        return Number(b.ProductID) - Number(a.ProductID);
+      });
+
       const pTbody = document.getElementById('pos-products-tbody');
-      pTbody.innerHTML = products.map(p => `
-        <tr class="${lowSet.has(p.ProductID) ? 'table-warning' : ''}">
+      pTbody.innerHTML = products.map(p => {
+        const isJustCreated = lastCreatedPosKey && `${p.BranchID}:${p.SKU}` === lastCreatedPosKey;
+        const rowClass = isJustCreated ? 'table-success' : (lowSet.has(p.ProductID) ? 'table-warning' : '');
+        return `
+        <tr class="${rowClass}" data-product-id="${p.ProductID}" data-sku="${escapeHtml(p.SKU)}">
           <td><span class="badge bg-dark">${escapeHtml(p.BranchCode)}</span></td>
           <td>
             <div class="fw-semibold">${escapeHtml(p.ProductName)}</div>
@@ -1235,7 +1297,13 @@
           <td class="text-end">
             <button type="button" class="btn btn-xs btn-emerald btn-save-prod" data-id="${p.ProductID}">Lưu</button>
           </td>
-        </tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">Chưa có sản phẩm POS nào.</td></tr>';
+        </tr>`;
+      }).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">Chưa có sản phẩm POS nào.</td></tr>';
+
+      if (lastCreatedPosKey) {
+        const tableWrap = pTbody.closest('.table-responsive');
+        if (tableWrap) tableWrap.scrollTop = 0;
+      }
 
       pTbody.querySelectorAll('.btn-save-prod').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -1244,8 +1312,8 @@
           const stockIn = row.querySelector('.prod-stock-in');
           const up = Number(priceIn.value);
           const sq = Number(stockIn.value);
-          if (Number.isNaN(up) || up < 0 || !Number.isInteger(up)) { setInvalid(priceIn, true); return; }
-          if (Number.isNaN(sq) || sq < 0 || !Number.isInteger(sq)) { setInvalid(stockIn, true); return; }
+          if (priceIn.value.trim() === '' || Number.isNaN(up) || up < 0 || !Number.isInteger(up)) { setInvalid(priceIn, true); return; }
+          if (stockIn.value.trim() === '' || Number.isNaN(sq) || sq < 0 || !Number.isInteger(sq)) { setInvalid(stockIn, true); return; }
           setInvalid(priceIn, false);
           setInvalid(stockIn, false);
 
@@ -1269,8 +1337,8 @@
           <td class="font-mono">${formatVND(v.MinOrderAmount)}</td>
           <td class="font-mono">${v.ActualUsageCount}/${v.MaxUsage} (${v.UsageRatePercent}%)</td>
           <td class="font-mono text-danger">${formatVND(v.TotalDiscountAmount)}</td>
-          <td class="small">${formatDateVN(v.ValidTo)}</td>
-          <td>${v.IsActive ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Off</span>'}</td>
+          <td class="small">${formatDateVN(v.ValidTo || v.EndDate)}</td>
+          <td>${renderVoucherStatusBadge(v)}</td>
         </tr>`).join('') || '<tr><td colspan="7" class="text-center text-muted py-3">Chưa có mã khuyến mãi nào.</td></tr>';
     }
 
@@ -1280,42 +1348,71 @@
 
     document.getElementById('form-create-product').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const formEl = e.currentTarget;
+      const branchEl = document.getElementById('p-branch');
       const skuEl = document.getElementById('p-sku');
       const nameEl = document.getElementById('p-name');
       const priceEl = document.getElementById('p-price');
       const stockEl = document.getElementById('p-stock');
+      const reorderEl = document.getElementById('p-reorder');
+      const fbEl = document.getElementById('pos-create-feedback');
 
       const sku = skuEl.value.trim();
       const name = nameEl.value.trim();
-      const price = Number(priceEl.value);
-      const stock = Number(stockEl.value);
+      const priceRaw = priceEl.value.trim();
+      const stockRaw = stockEl.value.trim();
+      const price = Number(priceRaw);
+      const stock = Number(stockRaw);
 
       let err = false;
       if (sku.length < 2 || sku.length > 30) { setInvalid(skuEl, true); err = true; } else setInvalid(skuEl, false);
       if (name.length < 2 || name.length > 120) { setInvalid(nameEl, true); err = true; } else setInvalid(nameEl, false);
-      if (Number.isNaN(price) || price < 0) { setInvalid(priceEl, true); err = true; } else setInvalid(priceEl, false);
-      if (Number.isNaN(stock) || stock < 0) { setInvalid(stockEl, true); err = true; } else setInvalid(stockEl, false);
+      if (priceRaw === '' || Number.isNaN(price) || price < 0) { setInvalid(priceEl, true); err = true; } else setInvalid(priceEl, false);
+      if (stockRaw === '' || Number.isNaN(stock) || stock < 0) { setInvalid(stockEl, true); err = true; } else setInvalid(stockEl, false);
       if (err) return;
 
+      const selectedBranchId = Number(branchEl.value);
       const btn = document.getElementById('btn-submit-product');
       btn.disabled = true;
       try {
         await apiFetch('/api/manager/products', {
           method: 'POST',
           body: JSON.stringify({
-            branch_id: Number(document.getElementById('p-branch').value),
+            branch_id: selectedBranchId,
             sku,
             product_name: name,
             category: document.getElementById('p-cat').value,
             item_kind: document.getElementById('p-kind').value,
             unit_price: Math.trunc(price),
             stock_quantity: Math.trunc(stock),
-            reorder_level: Math.max(0, Math.trunc(Number(document.getElementById('p-reorder').value || 10))),
+            reorder_level: Math.max(0, Math.trunc(Number(reorderEl.value || 10))),
           }),
         });
+
+        lastCreatedPosKey = `${selectedBranchId}:${sku}`;
+        const posFilterEl = document.getElementById('pos-branch-filter');
+        if (posFilterEl.value && Number(posFilterEl.value) !== selectedBranchId) {
+          posFilterEl.value = String(selectedBranchId);
+        }
+
+        // Reset form cleanly and keep Manager's branch selected by default
+        formEl.reset();
+        const myBranch = branchesCache.find(b => Number(b.BranchID) === managerBranchId) || branchesCache[0];
+        branchEl.value = String(myBranch ? myBranch.BranchID : managerBranchId);
         skuEl.value = '';
         nameEl.value = '';
-        showToast('Đã thêm sản phẩm POS mới!');
+        priceEl.value = '';
+        stockEl.value = '';
+        reorderEl.value = '10';
+        document.getElementById('p-cat').value = 'Beverage';
+        document.getElementById('p-kind').value = 'Consumable';
+        [skuEl, nameEl, priceEl, stockEl].forEach(el => setInvalid(el, false));
+
+        if (fbEl) {
+          fbEl.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Đã thêm mặt hàng POS <strong>${escapeHtml(name)}</strong> (<code>${escapeHtml(sku)}</code>) thành công! Dữ liệu đã được cập nhật ngay trên bảng kho.`;
+          fbEl.classList.remove('d-none');
+        }
+        showToast(`Đã thêm sản phẩm POS "${name}" (${sku}) thành công!`);
         await loadPosAndVouchers();
       } catch (ex) { showErrorModal(ex); } finally { btn.disabled = false; }
     });

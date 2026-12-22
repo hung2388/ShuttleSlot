@@ -315,6 +315,13 @@
       listWrap.innerHTML = listHtml;
     }
 
+    function syncCourtFilterOptions(activeCourtTypes) {
+      const prevVal = courtFilter.value || 'ALL';
+      courtFilter.innerHTML = `<option value="ALL">Tất cả loại sân</option>` +
+        activeCourtTypes.map(ct => `<option value="${escapeHtml(ct)}">${escapeHtml(ct)}</option>`).join('');
+      courtFilter.value = activeCourtTypes.includes(prevVal) ? prevVal : 'ALL';
+    }
+
     async function loadPricing(branchId) {
       if (!branchId) return;
       bookBranchBtn.href = `/booking.html?branch_id=${encodeURIComponent(branchId)}`;
@@ -322,9 +329,24 @@
       const wrap = document.getElementById('pricing-table-wrap');
       wrap.innerHTML = '<div class="p-4 text-center text-muted"><span class="spinner-border spinner-border-sm text-success me-2"></span>Đang tải bảng giá...</div>';
       try {
-        const data = await apiFetch(`/api/branches/${encodeURIComponent(branchId)}/pricing`);
+        const [data, catalogData] = await Promise.all([
+          apiFetch(`/api/branches/${encodeURIComponent(branchId)}/pricing`),
+          apiFetch(`/api/reports/court-catalog?branch_id=${encodeURIComponent(branchId)}`),
+        ]);
         currentBranchData = data.branch || null;
-        currentRules = Array.isArray(data.pricing_rules) ? data.pricing_rules : [];
+
+        const catalogItems = Array.isArray(catalogData?.items) ? catalogData.items : [];
+        const activeCourts = catalogItems.filter(c => {
+          const st = c.Status ?? c.CourtStatus;
+          return !st || st === 'Active';
+        });
+        const activeCourtTypes = [...new Set(activeCourts.map(c => c.CourtType).filter(Boolean))]
+          .sort((a, b) => (COURT_ORDER[a] || 99) - (COURT_ORDER[b] || 99));
+
+        syncCourtFilterOptions(activeCourtTypes);
+        const activeTypeSet = new Set(activeCourtTypes);
+        const rawRules = Array.isArray(data.pricing_rules) ? data.pricing_rules : [];
+        currentRules = rawRules.filter(r => activeTypeSet.has(r.CourtType));
         renderPricingViews();
       } catch (err) {
         wrap.innerHTML = '<div class="p-4 text-center text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Không tải được bảng giá chi nhánh.</div>';

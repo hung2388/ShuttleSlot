@@ -150,32 +150,32 @@
               <h5 class="fw-bold mb-0"><i class="bi bi-pencil-square text-success me-1"></i> Cập nhật thông tin &amp; Mật khẩu</h5>
             </div>
             <div class="card-body">
-              <form id="profile-update-form" novalidate>
+              <form id="profile-update-form" autocomplete="off" novalidate>
                 <div class="mb-3">
                   <label for="upd-phone" class="form-label small fw-semibold">Số điện thoại (định danh tài khoản)</label>
-                  <input type="text" id="upd-phone" class="form-control font-mono bg-light" readonly>
+                  <input type="text" id="upd-phone" class="form-control font-mono bg-light" autocomplete="off" readonly>
                   <div class="form-text">Số điện thoại được cố định để đồng bộ lịch đặt &amp; đăng nhập.</div>
                 </div>
                 <div class="mb-3">
                   <label for="upd-name" class="form-label small fw-semibold">Họ và tên *</label>
-                  <input type="text" id="upd-name" class="form-control" maxlength="100" required>
+                  <input type="text" id="upd-name" class="form-control" maxlength="100" autocomplete="off" required>
                   <div class="invalid-feedback">Họ và tên cần tối thiểu 2 ký tự.</div>
                 </div>
                 <div class="mb-3">
                   <label for="upd-email" class="form-label small fw-semibold">Email</label>
-                  <input type="email" id="upd-email" class="form-control" maxlength="150" placeholder="ban@email.com">
+                  <input type="email" id="upd-email" class="form-control" maxlength="150" autocomplete="off" placeholder="ban@email.com">
                   <div class="invalid-feedback">Vui lòng nhập định dạng email hợp lệ.</div>
                 </div>
                 <hr class="my-3">
                 <div class="small fw-semibold text-muted mb-2">Đổi mật khẩu (bỏ trống nếu không muốn đổi)</div>
                 <div class="mb-2">
                   <label for="upd-password" class="form-label small fw-semibold">Mật khẩu mới</label>
-                  <input type="password" id="upd-password" class="form-control" minlength="6" maxlength="100" placeholder="Tối thiểu 6 ký tự">
+                  <input type="password" id="upd-password" class="form-control" minlength="6" maxlength="100" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự">
                   <div class="invalid-feedback">Mật khẩu mới cần tối thiểu 6 ký tự.</div>
                 </div>
                 <div class="mb-3">
                   <label for="upd-password-confirm" class="form-label small fw-semibold">Nhập lại mật khẩu mới</label>
-                  <input type="password" id="upd-password-confirm" class="form-control" placeholder="Khớp với mật khẩu mới">
+                  <input type="password" id="upd-password-confirm" class="form-control" autocomplete="new-password" placeholder="Khớp với mật khẩu mới">
                   <div class="invalid-feedback">Mật khẩu nhập lại không khớp.</div>
                 </div>
                 <button type="submit" id="save-profile-btn" class="btn btn-emerald w-100 fw-semibold">
@@ -266,6 +266,8 @@
       document.getElementById('upd-phone').value = p.Phone || '';
       document.getElementById('upd-name').value = p.FullName || '';
       document.getElementById('upd-email').value = p.Email || '';
+      document.getElementById('upd-password').value = '';
+      document.getElementById('upd-password-confirm').value = '';
 
       // Tier progress
       const bar = document.getElementById('tier-progress-bar');
