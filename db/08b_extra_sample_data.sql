@@ -158,4 +158,4 @@ INNER JOIN @Vouchers v
     ON existing.VoucherCode = v.VoucherCode;
 
 GO
-```[cite: 9]
+
