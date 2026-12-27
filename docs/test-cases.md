@@ -16,3 +16,17 @@
 | TC-10 | DB Lab Demo: Concurrency | Đăng nhập `admin`, mở `/admin.html`, bấm "Bắn 2 Request đồng thời" | Đúng 1 Thành công / 1 Bị chặn `409` | `[ ]` |
 | TC-11 | DB Lab Demo: SQL Injection | Nhập `' OR 1=1 --`, bấm So sánh | Vulnerable lộ toàn bộ sân, Parameterized trả 0 | `[ ]` |
 | TC-12 | DB Lab Demo: Role Privacy `DENY` | Bấm "Chạy kiểm chứng phân quyền DB" | `org.Branches` ✅, `customer.Customers` & `GuestPhone` 🚫 Lỗi 229 | `[ ]` |
+| TC-13 | Áp voucher `STUDENT10` hợp lệ | Đặt sân đơn `>= 80k`, nhập `STUDENT10` | Giảm 10%, tối đa `30.000`, lưu `booking.VoucherUsages` | `[ ]` |
+| TC-14 | Chặn voucher dưới mức tối thiểu / sai mã | Thử `STUDENT10` với đơn `< 80k` hoặc mã không tồn tại | Trả `400 INVALID_VOUCHER`, không tạo usage | `[ ]` |
+| TC-15 | Chặn giới hạn lượt dùng voucher | Dùng hết `UsagePerUser` của voucher rồi thử lại | Bị từ chối (`400 INVALID_VOUCHER`) | `[ ]` |
+| TC-16 | Hủy đơn sát giờ (`<6h` / `6-24h`) | Hủy booking có `PlayDate`/slot trong `<6h` hoặc `6-24h` | `fn_CalculateRefundRate` trả `0` hoặc `0.5`, trạng thái `Cancelled` | `[ ]` |
+| TC-17 | Hoàn tiền Guest vs Customer | Hủy đơn có thanh toán của Guest và của Customer | Guest ghi `PendingBankTransfer`; Customer cộng Ví + `WalletTransactions` | `[ ]` |
+| TC-18 | Cô lập POS theo chi nhánh | Gọi `GET /api/staff/products` với `staff_hn1` và `Manager` đổi `branch_id` | Chỉ trả sản phẩm đúng chi nhánh (`IsDeleted=0, IsActive=1`) | `[ ]` |
+| TC-19 | Chặn bán vượt tồn kho POS | Thêm `InvoiceProductItems` vượt `StockQuantity` | Trigger/SQL lỗi tồn kho, `raise_from_sql_error` trả `409 INSUFFICIENT_STOCK` | `[ ]` |
+| TC-20 | Chặn checkout khi còn đồ thuê | Gọi `POST /api/staff/bookings/{id}/checkout` khi còn `Rented` | Bị chặn `409 UNRETURNED_RENTALS`, không chuyển `Completed` | `[ ]` |
+| TC-21 | Idempotency `08b_extra_sample_data.sql` | Chạy lại `08b_extra_sample_data.sql` trên `ShuttleSlotDB` | `Commands completed successfully`, không lỗi trùng | `[ ]` |
+| TC-22 | Thiếu / sai JWT token | Gọi `/api/me/profile` hoặc `/api/admin/branches` không có `Bearer` | Trả `401 AUTH_REQUIRED` hoặc `INVALID_TOKEN` | `[ ]` |
+| TC-23 | RBAC Staff vs Manager vs Admin | Dùng `staff_hn1` gọi `/api/manager/analytics` và `/api/admin/branches` | Cả hai trả `403 FORBIDDEN` | `[ ]` |
+| TC-24 | RBAC Demo Lab cho Manager | Dùng `manager_hn1` gọi `/api/demo/sqli-compare` | Được phép (`200`), không bị `403` như kỳ vọng `Admin-only` | `[ ]` |
+| TC-25 | Chặn lệnh nguy hiểm ở SQLi sandbox | Gọi `/api/demo/sqli-compare?keyword=1;DROP%20TABLE%20org.Courts` | Bị chặn `400 SANDBOX_BLOCKED` | `[ ]` |
+| TC-26 | Đồng bộ sau F5 & đổi lịch | Tạo booking ở `TC-02`, F5 trên `/my-bookings.html`, test reschedule | Dữ liệu giữ từ DB; đổi lịch `<6h` với non-staff bị `400` | `[ ]` |
