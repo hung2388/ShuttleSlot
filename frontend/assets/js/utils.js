@@ -11,7 +11,7 @@ export function formatDateTimeVN(val) {
   if (!val) return '—';
   const d = new Date(val);
   if (Number.isNaN(d.getTime())) return String(val);
-  return d.toLocaleString('vi-VN', {
+  return d.toLocaleString('en-GB', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -29,7 +29,7 @@ export function formatDateVN(val) {
 
 export function formatVND(amount) {
   const n = Number(amount || 0);
-  return n.toLocaleString('vi-VN') + 'đ';
+  return n.toLocaleString('en-US') + ' VND';
 }
 
 export function todayISO(offsetDays = 0) {
@@ -43,22 +43,22 @@ export function todayISO(offsetDays = 0) {
 
 export function statusBadge(status) {
   const map = {
-    PendingPayment: ['bg-warning text-dark', 'Chờ thanh toán'],
-    Confirmed: ['bg-success', 'Đã xác nhận'],
-    CheckedIn: ['bg-primary', 'Đang chơi'],
-    Completed: ['bg-secondary', 'Hoàn tất'],
-    Cancelled: ['bg-danger', 'Đã hủy'],
-    Expired: ['bg-dark', 'Hết hạn'],
-    Paid: ['bg-success', 'Đã thanh toán'],
-    PartiallyPaid: ['bg-warning text-dark', 'Thanh toán một phần'],
-    Unpaid: ['bg-danger', 'Chưa thanh toán'],
-    Refunded: ['bg-info text-dark', 'Đã hoàn tiền'],
-    Active: ['bg-success', 'Hoạt động'],
-    PendingConflict: ['bg-warning text-dark', 'Chờ xử lý trùng lịch'],
-    TopUp: ['bg-success-subtle text-success border border-success-subtle', 'Nạp ví'],
-    Payment: ['bg-danger-subtle text-danger border border-danger-subtle', 'Thanh toán'],
-    Refund: ['bg-info-subtle text-info-emphasis border border-info-subtle', 'Hoàn tiền'],
-    Adjustment: ['bg-warning-subtle text-warning-emphasis border border-warning-subtle', 'Điều chỉnh'],
+    PendingPayment: ['bg-warning text-dark', 'Pending Payment'],
+    Confirmed: ['bg-success', 'Confirmed'],
+    CheckedIn: ['bg-primary', 'Checked In'],
+    Completed: ['bg-secondary', 'Completed'],
+    Cancelled: ['bg-danger', 'Cancelled'],
+    Expired: ['bg-dark', 'Expired'],
+    Paid: ['bg-success', 'Paid'],
+    PartiallyPaid: ['bg-warning text-dark', 'Partially Paid'],
+    Unpaid: ['bg-danger', 'Unpaid'],
+    Refunded: ['bg-info text-dark', 'Refunded'],
+    Active: ['bg-success', 'Active'],
+    PendingConflict: ['bg-warning text-dark', 'Pending Conflict'],
+    TopUp: ['bg-success-subtle text-success border border-success-subtle', 'Top Up'],
+    Payment: ['bg-danger-subtle text-danger border border-danger-subtle', 'Payment'],
+    Refund: ['bg-info-subtle text-info-emphasis border border-info-subtle', 'Refund'],
+    Adjustment: ['bg-warning-subtle text-warning-emphasis border border-warning-subtle', 'Adjustment'],
   };
   const [cls, label] = map[status] || ['bg-secondary', escapeHtml(status || 'N/A')];
   return `<span class="badge ${cls}">${label}</span>`;
@@ -83,7 +83,7 @@ export function showToast(message, type = 'success') {
   el.role = 'alert';
   el.innerHTML = `
     <div class="d-flex">
-      <div class="toast-body fw-semibold">${escapeHtml(message || 'Thao tác hoàn tất.')}</div>
+      <div class="toast-body fw-semibold">${escapeHtml(message || 'Action completed.')}</div>
       <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
     </div>`;
   container.appendChild(el);
@@ -92,17 +92,13 @@ export function showToast(message, type = 'success') {
   el.addEventListener('hidden.bs.toast', () => el.remove());
 }
 
-/**
- * Center Error Panel Modal (UX v2 Q3.1 = C):
- * Displays impossible-to-miss centered error modal with field-level list & technical SQL/HTTP details.
- */
 export function showErrorModal(errOrMessage, opts = {}) {
   const isErrObj = errOrMessage && typeof errOrMessage === 'object';
-  const message = isErrObj ? (errOrMessage.message || 'Đã xảy ra lỗi không xác định.') : (String(errOrMessage || 'Đã xảy ra lỗi.'));
+  const message = isErrObj ? (errOrMessage.message || 'An unexpected error occurred.') : (String(errOrMessage || 'An error occurred.'));
   const errorCode = isErrObj ? (errOrMessage.errorCode || `HTTP_${errOrMessage.status || 'ERR'}`) : 'ERROR';
   const fieldErrors = isErrObj && Array.isArray(errOrMessage.fieldErrors) ? errOrMessage.fieldErrors : [];
   const rawDetail = isErrObj ? (errOrMessage.rawDetail || '') : '';
-  const title = opts.title || 'Không thể thực hiện thao tác';
+  const title = opts.title || 'Action Could Not Be Completed';
 
   let modalEl = document.getElementById('ss-center-error-modal');
   if (!modalEl) {
@@ -125,13 +121,13 @@ export function showErrorModal(errOrMessage, opts = {}) {
             <p class="fw-semibold mb-2" id="ss-err-msg"></p>
             <ul class="small text-danger mb-2 d-none" id="ss-err-fields"></ul>
             <details class="small text-muted bg-light p-2 rounded border" id="ss-err-tech-wrap">
-              <summary class="fw-semibold" style="cursor:pointer">Chi tiết mã lỗi kỹ thuật (<span class="font-mono" id="ss-err-code"></span>)</summary>
+              <summary class="fw-semibold" style="cursor:pointer">Technical error details (<span class="font-mono" id="ss-err-code"></span>)</summary>
               <div class="font-mono mt-1 text-break" id="ss-err-raw"></div>
             </details>
           </div>
           <div class="modal-footer py-2">
-            <button type="button" class="btn btn-outline-danger btn-sm d-none" id="ss-err-reload-btn"><i class="bi bi-arrow-clockwise"></i> Tải lại dữ liệu</button>
-            <button type="button" class="btn btn-danger btn-sm px-4 fw-semibold" data-bs-dismiss="modal">Đã hiểu</button>
+            <button type="button" class="btn btn-outline-danger btn-sm d-none" id="ss-err-reload-btn"><i class="bi bi-arrow-clockwise"></i> Reload Data</button>
+            <button type="button" class="btn btn-danger btn-sm px-4 fw-semibold" data-bs-dismiss="modal">Got it</button>
           </div>
         </div>
       </div>`;

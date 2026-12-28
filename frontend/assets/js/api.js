@@ -1,25 +1,25 @@
 const FIELD_LABELS = {
-  guest_phone: 'Số điện thoại',
-  phone: 'Số điện thoại',
-  guest_name: 'Họ và tên',
-  full_name: 'Họ và tên',
+  guest_phone: 'Phone number',
+  phone: 'Phone number',
+  guest_name: 'Full name',
+  full_name: 'Full name',
   email: 'Email',
-  password: 'Mật khẩu',
-  new_password: 'Mật khẩu mới',
-  username: 'Tên đăng nhập',
-  slots: 'Khung giờ đặt sân',
-  voucher_code: 'Mã giảm giá',
-  price_per_slot: 'Giá mỗi slot',
-  reason: 'Lý do',
-  amount: 'Số tiền',
-  branch_id: 'Chi nhánh',
-  booking_id: 'Mã đơn đặt sân',
-  rating: 'Số sao đánh giá',
-  comment: 'Nhận xét',
-  play_date: 'Ngày chơi',
-  start_date: 'Từ ngày',
-  end_date: 'Đến ngày',
-  days_of_week_csv: 'Thứ trong tuần',
+  password: 'Password',
+  new_password: 'New password',
+  username: 'Username',
+  slots: 'Selected time slots',
+  voucher_code: 'Voucher code',
+  price_per_slot: 'Price per slot',
+  reason: 'Reason',
+  amount: 'Amount',
+  branch_id: 'Branch',
+  booking_id: 'Booking ID',
+  rating: 'Rating',
+  comment: 'Comment',
+  play_date: 'Play date',
+  start_date: 'Start date',
+  end_date: 'End date',
+  days_of_week_csv: 'Days of week',
 };
 
 export function getToken() {
@@ -40,12 +40,12 @@ function parseErrorDetail(detail, status) {
   if (Array.isArray(detail)) {
     const items = detail.map(d => {
       const loc = Array.isArray(d.loc) ? d.loc.filter(x => x !== 'body').join('.') : '';
-      const label = FIELD_LABELS[loc] || loc || 'Dữ liệu';
+      const label = FIELD_LABELS[loc] || loc || 'Input';
       const msg = typeof d.msg === 'string' ? d.msg : stringifyDetail(d.msg);
       return `${label}: ${msg}`;
     });
     return {
-      message: 'Dữ liệu nhập chưa hợp lệ. Vui lòng kiểm tra lại các trường bên dưới:',
+      message: 'Invalid input. Please check the highlighted fields below:',
       errorCode: `VALIDATION_${status}`,
       fieldErrors: items,
       rawDetail: stringifyDetail(detail),
@@ -54,7 +54,7 @@ function parseErrorDetail(detail, status) {
   if (detail && typeof detail === 'object') {
     const msg = typeof detail.message === 'string' && detail.message.trim()
       ? detail.message
-      : (typeof detail.error_code === 'string' ? detail.error_code : `Lỗi hệ thống (HTTP ${status})`);
+      : (typeof detail.error_code === 'string' ? detail.error_code : `Server error (HTTP ${status})`);
     return {
       message: msg,
       errorCode: typeof detail.error_code === 'string' ? detail.error_code : `HTTP_${status}`,
@@ -63,7 +63,7 @@ function parseErrorDetail(detail, status) {
     };
   }
   return {
-    message: typeof detail === 'string' && detail.trim() ? detail : `Yêu cầu thất bại (HTTP ${status}).`,
+    message: typeof detail === 'string' && detail.trim() ? detail : `Request failed (HTTP ${status}).`,
     errorCode: `HTTP_${status}`,
     fieldErrors: [],
     rawDetail: '',
@@ -81,7 +81,7 @@ export async function apiFetch(path, options = {}) {
   try {
     res = await fetch(path, { ...options, headers });
   } catch (netErr) {
-    const err = new Error('Không thể kết nối tới máy chủ ShuttleSlot (kiểm tra uvicorn đang chạy tại cổng 8000).');
+    const err = new Error('Unable to connect to the ShuttleSlot server (check that uvicorn is running on port 8000).');
     err.status = 0;
     err.errorCode = 'NETWORK_ERROR';
     err.fieldErrors = [];

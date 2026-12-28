@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ShuttleSlot — Quản lý Chi nhánh & Phân tích Doanh thu</title>
-  <link rel="icon" href="data:,">
+  <title>ShuttleSlot — Branch Management & Revenue Analytics</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16x16.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#059669">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -16,36 +22,36 @@
   <main class="container-fluid px-3 py-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
-        <h4 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow text-success"></i> Manager Dashboard — Phân tích SQL Server & Vận hành Chi nhánh</h4>
-        <small class="text-muted" id="mgr-subtitle">Quản trị doanh thu Indexed View, Bảng giá động Temporal, Kho POS, Bảo trì &amp; Nhân sự chi nhánh.</small>
+        <h4 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow text-success"></i> Manager Dashboard — SQL Server Analytics &amp; Branch Operations</h4>
+        <small class="text-muted" id="mgr-subtitle">Manage Indexed View revenue, Temporal dynamic pricing, POS inventory, court maintenance, and branch staff.</small>
       </div>
-      <span class="badge bg-emerald text-bg-success px-3 py-2" id="mgr-branch-badge">Đang tải chi nhánh...</span>
+      <span class="badge bg-emerald text-bg-success px-3 py-2" id="mgr-branch-badge">Loading branch...</span>
     </div>
 
     <ul class="nav nav-tabs mb-3" id="manager-tabs" role="tablist">
       <li class="nav-item" role="presentation">
         <button class="nav-link active fw-semibold" id="tab-btn-analytics" data-bs-toggle="tab" data-bs-target="#tab-analytics" type="button" role="tab">
-          <i class="bi bi-bar-chart-line me-1"></i>1. Analytics &amp; Thống kê SQL
+          <i class="bi bi-bar-chart-line me-1"></i>1. Analytics &amp; SQL Stats
         </button>
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link fw-semibold" id="tab-btn-maintenance" data-bs-toggle="tab" data-bs-target="#tab-maintenance" type="button" role="tab">
-          <i class="bi bi-tools me-1"></i>2. Sân &amp; Bảo trì
+          <i class="bi bi-tools me-1"></i>2. Courts &amp; Maintenance
         </button>
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link fw-semibold" id="tab-btn-pricing" data-bs-toggle="tab" data-bs-target="#tab-pricing" type="button" role="tab">
-          <i class="bi bi-tags me-1"></i>3. Bảng giá &amp; Temporal History
+          <i class="bi bi-tags me-1"></i>3. Pricing &amp; Temporal History
         </button>
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link fw-semibold" id="tab-btn-pos" data-bs-toggle="tab" data-bs-target="#tab-pos" type="button" role="tab">
-          <i class="bi bi-box-seam me-1"></i>4. Kho POS &amp; Voucher
+          <i class="bi bi-box-seam me-1"></i>4. POS Inventory &amp; Vouchers
         </button>
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link fw-semibold" id="tab-btn-staff" data-bs-toggle="tab" data-bs-target="#tab-staff" type="button" role="tab">
-          <i class="bi bi-people me-1"></i>5. Nhân sự chi nhánh
+          <i class="bi bi-people me-1"></i>5. Branch Staff
         </button>
       </li>
     </ul>
@@ -59,22 +65,22 @@
           <div class="card-body py-2">
             <div class="row g-2 align-items-end">
               <div class="col-md-4">
-                <label class="form-label small fw-semibold mb-1">Chi nhánh phân tích</label>
+                <label class="form-label small fw-semibold mb-1">Analytics Branch</label>
                 <select id="an-branch" class="form-select form-select-sm">
-                  <option value="">Tất cả chi nhánh</option>
+                  <option value="">All Branches</option>
                 </select>
               </div>
               <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Từ ngày</label>
+                <label class="form-label small fw-semibold mb-1">From Date</label>
                 <input id="an-from" type="date" class="form-control form-control-sm">
               </div>
               <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Đến ngày</label>
+                <label class="form-label small fw-semibold mb-1">To Date</label>
                 <input id="an-to" type="date" class="form-control form-control-sm">
               </div>
               <div class="col-md-2 d-flex gap-1">
                 <button class="btn btn-sm btn-emerald w-100 fw-semibold" id="btn-filter-analytics">
-                  <i class="bi bi-funnel"></i> Lọc dữ liệu
+                  <i class="bi bi-funnel"></i> Apply Filter
                 </button>
               </div>
             </div>
@@ -88,7 +94,7 @@
             <div class="card border-0 shadow-sm h-100">
               <div class="card-body">
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
-                  <h6 class="fw-bold mb-0">Doanh thu theo ngày (Indexed View <code>WITH (NOEXPAND)</code>)</h6>
+                  <h6 class="fw-bold mb-0">Daily Revenue (Indexed View <code>WITH (NOEXPAND)</code>)</h6>
                   <div id="cashflow-pills" class="d-flex flex-wrap gap-1 small"></div>
                 </div>
                 <canvas id="revChart" height="110"></canvas>
@@ -98,7 +104,7 @@
           <div class="col-lg-4">
             <div class="card border-0 shadow-sm h-100">
               <div class="card-body">
-                <h6 class="fw-bold">Peak Hour MODE (Khung giờ đặt nhiều nhất)</h6>
+                <h6 class="fw-bold">Peak Hour MODE (Most Booked Time Slots)</h6>
                 <div id="mode-list" class="small"></div>
               </div>
             </div>
@@ -109,12 +115,12 @@
           <div class="col-lg-7">
             <div class="card border-0 shadow-sm h-100">
               <div class="card-body">
-                <h6 class="fw-bold">Xếp hạng Sân theo Chi nhánh (Window Functions: <code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code>)</h6>
+                <h6 class="fw-bold">Court Rankings by Branch (Window Functions: <code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code>)</h6>
                 <div class="table-responsive">
                   <table class="table table-sm table-striped small mb-0">
                     <thead>
                       <tr>
-                        <th>Chi nhánh</th><th>Sân</th><th>Loại</th><th>Slot đặt</th><th>Doanh thu</th>
+                        <th>Branch</th><th>Court</th><th>Type</th><th>Booked Slots</th><th>Revenue</th>
                         <th>ROW_NUMBER</th><th>RANK</th><th>DENSE_RANK</th>
                       </tr>
                     </thead>
@@ -128,19 +134,19 @@
             <div class="card border-0 shadow-sm h-100">
               <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                  <h6 class="fw-bold mb-0">Lịch sử đặt sân khách hàng (<code>vw_CustomerBookingHistory</code>)</h6>
+                  <h6 class="fw-bold mb-0">Customer Booking History (<code>vw_CustomerBookingHistory</code>)</h6>
                   <select id="rep-hist-status" class="form-select form-select-sm" style="max-width:165px">
-                    <option value="">Mọi trạng thái</option>
-                    <option value="Confirmed">Đã xác nhận</option>
-                    <option value="Completed">Hoàn tất</option>
-                    <option value="PendingPayment">Chờ thanh toán</option>
-                    <option value="Cancelled">Đã hủy</option>
+                    <option value="">All Statuses</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Completed">Completed</option>
+                    <option value="PendingPayment">Pending Payment</option>
+                    <option value="Cancelled">Cancelled</option>
                   </select>
                 </div>
                 <div class="table-responsive" style="max-height:310px;overflow-y:auto">
                   <table class="table table-sm table-hover small mb-0">
                     <thead class="table-light">
-                      <tr><th>Mã đơn</th><th>Khách hàng</th><th>Hạng</th><th>Tổng tiền</th><th>TT</th></tr>
+                      <tr><th>Code</th><th>Customer</th><th>Tier</th><th>Total</th><th>Status</th></tr>
                     </thead>
                     <tbody id="cust-history-tbody"></tbody>
                   </table>
@@ -159,36 +165,36 @@
           <div class="col-lg-12">
             <div class="card border-0 shadow-sm">
               <div class="card-body">
-                <h6 class="fw-bold"><i class="bi bi-wrench-adjustable-circle text-warning me-1"></i>Tạo lịch Bảo trì sân (Tự phát hiện đơn trùng &amp; Gợi ý sân trống thay thế)</h6>
+                <h6 class="fw-bold"><i class="bi bi-wrench-adjustable-circle text-warning me-1"></i>Schedule Court Maintenance (Auto-detects conflicts &amp; suggests replacement courts)</h6>
                 <div class="row g-2 align-items-start">
                   <div class="col-md-3">
-                    <label class="form-label small fw-semibold mb-1">Chọn Sân bảo trì</label>
+                    <label class="form-label small fw-semibold mb-1">Court</label>
                     <select id="m-court" class="form-select form-select-sm"></select>
-                    <div class="invalid-feedback">Vui lòng chọn sân hợp lệ.</div>
+                    <div class="invalid-feedback">Please select a valid court.</div>
                   </div>
                   <div class="col-md-2">
-                    <label class="form-label small fw-semibold mb-1">Ngày bảo trì</label>
+                    <label class="form-label small fw-semibold mb-1">Maintenance Date</label>
                     <input id="m-date" type="date" class="form-control form-control-sm">
-                    <div class="invalid-feedback">Vui lòng chọn ngày bảo trì.</div>
+                    <div class="invalid-feedback">Please select a maintenance date.</div>
                   </div>
                   <div class="col-md-2">
-                    <label class="form-label small fw-semibold mb-1">Slot từ (1–36)</label>
+                    <label class="form-label small fw-semibold mb-1">Start Slot (1–36)</label>
                     <input id="m-s1" type="number" min="1" max="36" class="form-control form-control-sm font-mono" value="25">
-                    <div class="invalid-feedback">Slot từ 1..36.</div>
+                    <div class="invalid-feedback">Slot must be 1–36.</div>
                   </div>
                   <div class="col-md-2">
-                    <label class="form-label small fw-semibold mb-1">Slot đến (1–36)</label>
+                    <label class="form-label small fw-semibold mb-1">End Slot (1–36)</label>
                     <input id="m-s2" type="number" min="1" max="36" class="form-control form-control-sm font-mono" value="26">
-                    <div class="invalid-feedback">Slot đến phải ≥ Slot từ (1..36).</div>
+                    <div class="invalid-feedback">End slot must be ≥ Start slot (1–36).</div>
                   </div>
                   <div class="col-md-3">
-                    <label class="form-label small fw-semibold mb-1">Lý do bảo trì</label>
-                    <input id="m-reason" class="form-control form-control-sm" value="Bảo dưỡng đèn LED &amp; thảm PVC" maxlength="255">
-                    <div class="invalid-feedback">Nhập lý do tối thiểu 3 ký tự.</div>
+                    <label class="form-label small fw-semibold mb-1">Maintenance Reason</label>
+                    <input id="m-reason" class="form-control form-control-sm" value="LED lighting &amp; PVC mat maintenance" maxlength="255">
+                    <div class="invalid-feedback">Enter a reason (at least 3 characters).</div>
                   </div>
                 </div>
                 <button class="btn btn-sm btn-warning mt-2 fw-semibold" id="btn-create-maint">
-                  <i class="bi bi-shield-exclamation"></i> Kiểm tra &amp; Tạo lịch bảo trì
+                  <i class="bi bi-shield-exclamation"></i> Check &amp; Schedule Maintenance
                 </button>
                 <div id="maint-result" class="mt-3"></div>
               </div>
@@ -199,27 +205,27 @@
           <div class="col-lg-4">
             <div class="card border-0 shadow-sm h-100">
               <div class="card-body">
-                <h6 class="fw-bold"><i class="bi bi-plus-circle text-success me-1"></i>Thêm Sân Mới</h6>
+                <h6 class="fw-bold"><i class="bi bi-plus-circle text-success me-1"></i>Add New Court</h6>
                 <form id="form-create-court" novalidate>
                   <div class="mb-2">
-                    <label class="form-label small fw-semibold mb-1">Chi nhánh</label>
+                    <label class="form-label small fw-semibold mb-1">Branch</label>
                     <select id="c-branch" class="form-select form-select-sm"></select>
                   </div>
                   <div class="row g-2 mb-2">
                     <div class="col-5">
-                      <label class="form-label small fw-semibold mb-1">Mã sân</label>
+                      <label class="form-label small fw-semibold mb-1">Court Code</label>
                       <input id="c-code" class="form-control form-control-sm font-mono" placeholder="HN1-C09" maxlength="20">
-                      <div class="invalid-feedback">Mã sân 2–20 ký tự.</div>
+                      <div class="invalid-feedback">Court code must be 2–20 characters.</div>
                     </div>
                     <div class="col-7">
-                      <label class="form-label small fw-semibold mb-1">Tên sân</label>
-                      <input id="c-name" class="form-control form-control-sm" placeholder="Sân số 9 (Khu B)" maxlength="100">
-                      <div class="invalid-feedback">Tên sân 2–100 ký tự.</div>
+                      <label class="form-label small fw-semibold mb-1">Court Name</label>
+                      <input id="c-name" class="form-control form-control-sm" placeholder="Court 9 (Zone B)" maxlength="100">
+                      <div class="invalid-feedback">Court name must be 2–100 characters.</div>
                     </div>
                   </div>
                   <div class="row g-2 mb-2">
                     <div class="col-4">
-                      <label class="form-label small fw-semibold mb-1">Loại sân</label>
+                      <label class="form-label small fw-semibold mb-1">Court Type</label>
                       <select id="c-type" class="form-select form-select-sm">
                         <option value="Standard">Standard</option>
                         <option value="VIP">VIP</option>
@@ -227,7 +233,7 @@
                       </select>
                     </div>
                     <div class="col-4">
-                      <label class="form-label small fw-semibold mb-1">Mặt sân</label>
+                      <label class="form-label small fw-semibold mb-1">Surface</label>
                       <select id="c-surface" class="form-select form-select-sm">
                         <option value="PVC">PVC</option>
                         <option value="Wood">Wood</option>
@@ -235,22 +241,22 @@
                       </select>
                     </div>
                     <div class="col-4">
-                      <label class="form-label small fw-semibold mb-1">Khu vực</label>
-                      <input id="c-zone" class="form-control form-control-sm" value="Khu A">
+                      <label class="form-label small fw-semibold mb-1">Zone</label>
+                      <input id="c-zone" class="form-control form-control-sm" value="Zone A">
                     </div>
                   </div>
                   <div class="d-flex gap-3 mb-3 small">
                     <div class="form-check">
                       <input class="form-check-input" type="checkbox" id="c-indoor" checked>
-                      <label class="form-check-label" for="c-indoor">Trong nhà</label>
+                      <label class="form-check-label" for="c-indoor">Indoor</label>
                     </div>
                     <div class="form-check">
                       <input class="form-check-input" type="checkbox" id="c-ac">
-                      <label class="form-check-label" for="c-ac">Có điều hòa (AC)</label>
+                      <label class="form-check-label" for="c-ac">Air Conditioning (AC)</label>
                     </div>
                   </div>
                   <button type="submit" class="btn btn-sm btn-emerald w-100 fw-semibold" id="btn-submit-court">
-                    <i class="bi bi-plus-lg"></i> Thêm sân vào hệ thống
+                    <i class="bi bi-plus-lg"></i> Add Court
                   </button>
                 </form>
               </div>
@@ -261,15 +267,15 @@
             <div class="card border-0 shadow-sm h-100">
               <div class="card-body">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                  <h6 class="fw-bold mb-0">Danh mục Sân &amp; Tiện ích (<code>org.Courts</code> + <code>vw_BranchCourtCatalog</code>)</h6>
+                  <h6 class="fw-bold mb-0">Court Catalog &amp; Amenities (<code>org.Courts</code> + <code>vw_BranchCourtCatalog</code>)</h6>
                   <select id="c-filter-branch" class="form-select form-select-sm" style="max-width:220px">
-                    <option value="">Tất cả chi nhánh</option>
+                    <option value="">All Branches</option>
                   </select>
                 </div>
                 <div class="table-responsive" style="max-height:360px;overflow-y:auto">
                   <table class="table table-sm table-hover align-middle small mb-0">
                     <thead class="table-light">
-                      <tr><th>ID</th><th>Chi nhánh</th><th>Sân</th><th>Loại / Mặt sân</th><th>Tiện ích (View)</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr>
+                      <tr><th>ID</th><th>Branch</th><th>Court</th><th>Type / Surface</th><th>Amenities (View)</th><th>Status</th><th class="text-end">Action</th></tr>
                     </thead>
                     <tbody id="courts-tbody"></tbody>
                   </table>
@@ -290,17 +296,17 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
               <div>
                 <h6 class="fw-bold mb-0 text-success">
-                  <i class="bi bi-pencil-square me-1"></i>Cập nhật Bảng giá Trực tiếp (<code>PUT /api/manager/pricing</code>)
+                  <i class="bi bi-pencil-square me-1"></i>Live Pricing Rules (<code>PUT /api/manager/pricing</code>)
                 </h6>
-                <small class="text-muted">Mọi chỉnh sửa trên <code>org.PricingRules</code> sẽ tự động lưu phiên bản cũ vào <code>org.PricingRulesHistory</code> (System-Versioned Temporal Table) và ghi <code>audit.AuditLogs</code>.</small>
+                <small class="text-muted">Every update to <code>org.PricingRules</code> automatically archives the previous version into <code>org.PricingRulesHistory</code> (System-Versioned Temporal Table) and writes to <code>audit.AuditLogs</code>.</small>
               </div>
               <div class="d-flex flex-wrap gap-2 align-items-center">
                 <select id="pr-branch-filter" class="form-select form-select-sm" style="min-width:210px"></select>
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-capture-utc" title="Ghi lại mốc giờ UTC hiện tại xuống ô Temporal AS OF bên dưới trước khi sửa giá">
-                  <i class="bi bi-stopwatch"></i> Chốt mốc UTC xuống ô AS OF
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-capture-utc" title="Capture current UTC timestamp into the Temporal AS OF field below before updating prices">
+                  <i class="bi bi-stopwatch"></i> Stamp UTC to AS OF
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-success" id="btn-reload-pricing">
-                  <i class="bi bi-arrow-clockwise"></i> Tải lại
+                  <i class="bi bi-arrow-clockwise"></i> Refresh
                 </button>
               </div>
             </div>
@@ -312,17 +318,17 @@
                 <thead class="table-light">
                   <tr>
                     <th>Rule ID</th>
-                    <th>Chi nhánh</th>
-                    <th>Loại sân (<code>CourtType</code>)</th>
-                    <th>Loại ngày (<code>DayCategory</code>)</th>
-                    <th>Khung giờ (<code>TimeBand</code>)</th>
-                    <th>Giá hiện hành / 30p</th>
-                    <th style="min-width:230px">Giá mới (VNĐ / slot 30p)</th>
-                    <th class="text-end">Cập nhật</th>
+                    <th>Branch</th>
+                    <th>Court Type (<code>CourtType</code>)</th>
+                    <th>Day Category (<code>DayCategory</code>)</th>
+                    <th>Time Band (<code>TimeBand</code>)</th>
+                    <th>Current Price / 30m</th>
+                    <th style="min-width:230px">New Price (VND / 30m slot)</th>
+                    <th class="text-end">Update</th>
                   </tr>
                 </thead>
                 <tbody id="pricing-live-tbody">
-                  <tr><td colspan="8" class="text-center text-muted py-3">Đang tải bảng giá hiện hành...</td></tr>
+                  <tr><td colspan="8" class="text-center text-muted py-3">Loading live pricing rules...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -333,25 +339,25 @@
         <div class="card border-0 shadow-sm mb-3 border-start border-4 border-primary" id="pricing-temporal-card">
           <div class="card-body">
             <h6 class="fw-bold text-primary mb-1">
-              <i class="bi bi-clock-history me-1"></i>Truy vấn Bảng giá lịch sử — SQL Server Temporal Table (<code>FOR SYSTEM_TIME AS OF</code>)
+              <i class="bi bi-clock-history me-1"></i>Historical Pricing Query — SQL Server Temporal Table (<code>FOR SYSTEM_TIME AS OF</code>)
             </h6>
-            <p class="small text-muted mb-2">Đối chiếu trực tiếp bảng giá tại bất kỳ thời điểm UTC nào trong quá khứ ngay sau khi cập nhật giá ở bảng phía trên.</p>
+            <p class="small text-muted mb-2">Inspect historical pricing rules at any past UTC timestamp right after updating live rates above.</p>
             <div class="row g-2 align-items-start mb-3">
               <div class="col-md-3">
-                <label class="form-label small fw-semibold mb-1">Chi nhánh đối chiếu</label>
+                <label class="form-label small fw-semibold mb-1">Branch</label>
                 <select id="temporal-branch-filter" class="form-select form-select-sm"></select>
               </div>
               <div class="col-md-4">
-                <label class="form-label small fw-semibold mb-1">Thời điểm UTC (<code>YYYY-MM-DDTHH:MM:SS</code>)</label>
+                <label class="form-label small fw-semibold mb-1">UTC Timestamp (<code>YYYY-MM-DDTHH:MM:SS</code>)</label>
                 <input id="as-of-input" type="text" class="form-control form-control-sm font-mono" placeholder="YYYY-MM-DDTHH:MM:SS (UTC)">
-                <div class="invalid-feedback">Định dạng chuẩn: YYYY-MM-DDTHH:MM:SS (ví dụ 2026-12-21T07:30:00).</div>
+                <div class="invalid-feedback">Expected format: YYYY-MM-DDTHH:MM:SS (e.g., 2026-12-21T07:30:00).</div>
               </div>
               <div class="col-md-5 d-flex flex-wrap gap-1 align-items-end pt-md-4">
                 <button class="btn btn-sm btn-primary fw-semibold" id="btn-temporal-query">
-                  <i class="bi bi-search"></i> Truy vấn giá tại thời điểm UTC này
+                  <i class="bi bi-search"></i> Query Prices at UTC Time
                 </button>
-                <button class="btn btn-sm btn-outline-secondary" type="button" id="btn-asof-minus1m" title="Lùi 1 phút UTC">-1 phút</button>
-                <button class="btn btn-sm btn-outline-secondary" type="button" id="btn-asof-now" title="Lấy giờ UTC hiện tại">Hiện tại UTC</button>
+                <button class="btn btn-sm btn-outline-secondary" type="button" id="btn-asof-minus1m" title="Subtract 1 minute UTC">-1 min</button>
+                <button class="btn btn-sm btn-outline-secondary" type="button" id="btn-asof-now" title="Use current UTC time">Now (UTC)</button>
               </div>
             </div>
             <div id="temporal-result" class="small"></div>
@@ -368,10 +374,10 @@
           <div class="card-body py-2">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
               <h6 class="fw-bold mb-0 text-warning-emphasis">
-                <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>Cảnh báo Tồn kho thấp (View <code>analytics.vw_LowStockAlert</code>)
+                <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>Low Stock Alerts (View <code>analytics.vw_LowStockAlert</code>)
               </h6>
               <select id="pos-branch-filter" class="form-select form-select-sm" style="max-width:220px">
-                <option value="">Tất cả chi nhánh</option>
+                <option value="">All Branches</option>
               </select>
             </div>
             <div id="low-stock-box" class="small"></div>
@@ -382,16 +388,16 @@
           <div class="col-lg-8">
             <div class="card border-0 shadow-sm h-100">
               <div class="card-body">
-                <h6 class="fw-bold">Kho POS &amp; Thống kê Bán chạy (<code>analytics.vw_TopSellingProducts</code> + Cập nhật trực tiếp)</h6>
+                <h6 class="fw-bold">POS Inventory &amp; Top Sellers (<code>analytics.vw_TopSellingProducts</code> + Inline Edit)</h6>
                 <div class="table-responsive" style="max-height:360px;overflow-y:auto">
                   <table class="table table-sm table-hover align-middle small mb-0">
                     <thead class="table-light">
                       <tr>
-                        <th>CN</th><th>SKU / Sản phẩm</th><th>Loại</th>
-                        <th>Đã bán</th><th>Doanh thu</th>
-                        <th style="width:120px">Đơn giá (đ)</th>
-                        <th style="width:95px">Tồn kho</th>
-                        <th class="text-end">Lưu</th>
+                        <th>Branch</th><th>SKU / Product</th><th>Category</th>
+                        <th>Sold</th><th>Revenue</th>
+                        <th style="width:120px">Unit Price (VND)</th>
+                        <th style="width:95px">Stock</th>
+                        <th class="text-end">Save</th>
                       </tr>
                     </thead>
                     <tbody id="pos-products-tbody"></tbody>
@@ -404,61 +410,61 @@
           <div class="col-lg-4">
             <div class="card border-0 shadow-sm h-100">
               <div class="card-body">
-                <h6 class="fw-bold"><i class="bi bi-plus-square text-success me-1"></i>Thêm Mặt hàng / Dụng cụ POS</h6>
+                <h6 class="fw-bold"><i class="bi bi-plus-square text-success me-1"></i>Add POS Product / Rental Gear</h6>
                 <div id="pos-create-feedback" class="alert alert-success py-2 px-3 small d-none mb-2"></div>
                 <form id="form-create-product" novalidate>
                   <div class="row g-2 mb-2">
                     <div class="col-6">
-                      <label class="form-label small fw-semibold mb-1">Chi nhánh</label>
+                      <label class="form-label small fw-semibold mb-1">Branch</label>
                       <select id="p-branch" class="form-select form-select-sm"></select>
                     </div>
                     <div class="col-6">
-                      <label class="form-label small fw-semibold mb-1">Mã SKU</label>
+                      <label class="form-label small fw-semibold mb-1">SKU</label>
                       <input id="p-sku" class="form-control form-control-sm font-mono" placeholder="HN1-REVIVE" maxlength="30">
-                      <div class="invalid-feedback">SKU 2–30 ký tự.</div>
+                      <div class="invalid-feedback">SKU must be 2–30 characters.</div>
                     </div>
                   </div>
                   <div class="mb-2">
-                    <label class="form-label small fw-semibold mb-1">Tên sản phẩm / dụng cụ</label>
-                    <input id="p-name" class="form-control form-control-sm" placeholder="Nước điện giải Revive 500ml" maxlength="120">
-                    <div class="invalid-feedback">Tên từ 2–120 ký tự.</div>
+                    <label class="form-label small fw-semibold mb-1">Product / Gear Name</label>
+                    <input id="p-name" class="form-control form-control-sm" placeholder="Revive Electrolyte Drink 500ml" maxlength="120">
+                    <div class="invalid-feedback">Name must be 2–120 characters.</div>
                   </div>
                   <div class="row g-2 mb-2">
                     <div class="col-6">
-                      <label class="form-label small fw-semibold mb-1">Nhóm hàng</label>
+                      <label class="form-label small fw-semibold mb-1">Category</label>
                       <select id="p-cat" class="form-select form-select-sm">
-                        <option value="Beverage">Beverage (Đồ uống)</option>
-                        <option value="Shuttlecock">Shuttlecock (Ống cầu)</option>
-                        <option value="Accessory">Accessory (Phụ kiện)</option>
-                        <option value="RentalGear">RentalGear (Đồ thuê)</option>
+                        <option value="Beverage">Beverage</option>
+                        <option value="Shuttlecock">Shuttlecock</option>
+                        <option value="Accessory">Accessory</option>
+                        <option value="RentalGear">Rental Gear</option>
                       </select>
                     </div>
                     <div class="col-6">
-                      <label class="form-label small fw-semibold mb-1">Hình thức</label>
+                      <label class="form-label small fw-semibold mb-1">Item Kind</label>
                       <select id="p-kind" class="form-select form-select-sm">
-                        <option value="Consumable">Consumable (Bán đứt)</option>
-                        <option value="Rental">Rental (Cho thuê)</option>
+                        <option value="Consumable">Consumable (Sale)</option>
+                        <option value="Rental">Rental (Loan)</option>
                       </select>
                     </div>
                   </div>
                   <div class="row g-2 mb-3">
                     <div class="col-5">
-                      <label class="form-label small fw-semibold mb-1">Đơn giá (đ)</label>
+                      <label class="form-label small fw-semibold mb-1">Unit Price (VND)</label>
                       <input id="p-price" type="number" min="0" step="1000" class="form-control form-control-sm font-mono" value="15000" placeholder="15000">
-                      <div class="invalid-feedback">Giá ≥ 0.</div>
+                      <div class="invalid-feedback">Price must be ≥ 0.</div>
                     </div>
                     <div class="col-4">
-                      <label class="form-label small fw-semibold mb-1">Tồn đầu</label>
+                      <label class="form-label small fw-semibold mb-1">Initial Stock</label>
                       <input id="p-stock" type="number" min="0" class="form-control form-control-sm font-mono" value="50" placeholder="50">
-                      <div class="invalid-feedback">Tồn ≥ 0.</div>
+                      <div class="invalid-feedback">Stock must be ≥ 0.</div>
                     </div>
                     <div class="col-3">
-                      <label class="form-label small fw-semibold mb-1">Định mức</label>
+                      <label class="form-label small fw-semibold mb-1">Reorder</label>
                       <input id="p-reorder" type="number" min="0" class="form-control form-control-sm font-mono" value="10" placeholder="10">
                     </div>
                   </div>
                   <button type="submit" class="btn btn-sm btn-emerald w-100 fw-semibold" id="btn-submit-product">
-                    <i class="bi bi-check2-circle"></i> Lưu sản phẩm POS
+                    <i class="bi bi-check2-circle"></i> Save POS Product
                   </button>
                 </form>
               </div>
@@ -471,11 +477,11 @@
           <div class="col-lg-8">
             <div class="card border-0 shadow-sm h-100">
               <div class="card-body">
-                <h6 class="fw-bold">Hiệu quả Mã khuyến mãi (View <code>analytics.vw_VoucherEffectiveness</code>)</h6>
+                <h6 class="fw-bold">Voucher Effectiveness (View <code>analytics.vw_VoucherEffectiveness</code>)</h6>
                 <div class="table-responsive" style="max-height:290px;overflow-y:auto">
                   <table class="table table-sm table-striped align-middle small mb-0">
                     <thead>
-                      <tr><th>Mã Voucher</th><th>Mức giảm</th><th>Đơn tối thiểu</th><th>Lượt dùng</th><th>Tổng tiền giảm</th><th>Hiệu lực đến</th><th>TT</th></tr>
+                      <tr><th>Voucher Code</th><th>Discount</th><th>Min Order</th><th>Usage</th><th>Total Discounted</th><th>Valid Until</th><th>Status</th></tr>
                     </thead>
                     <tbody id="vouchers-tbody"></tbody>
                   </table>
@@ -486,62 +492,62 @@
           <div class="col-lg-4">
             <div class="card border-0 shadow-sm h-100">
               <div class="card-body">
-                <h6 class="fw-bold"><i class="bi bi-ticket-perforated text-primary me-1"></i>Tạo Mã Voucher Mới</h6>
+                <h6 class="fw-bold"><i class="bi bi-ticket-perforated text-primary me-1"></i>Create New Voucher</h6>
                 <form id="form-create-voucher" novalidate>
                   <div class="row g-2 mb-2">
                     <div class="col-6">
-                      <label class="form-label small fw-semibold mb-1">Mã Voucher</label>
+                      <label class="form-label small fw-semibold mb-1">Voucher Code</label>
                       <input id="v-code" class="form-control form-control-sm font-mono text-uppercase" placeholder="SHUTTLE20" maxlength="30">
-                      <div class="invalid-feedback">Mã 3–30 ký tự.</div>
+                      <div class="invalid-feedback">Code must be 3–30 characters.</div>
                     </div>
                     <div class="col-6">
-                      <label class="form-label small fw-semibold mb-1">Loại giảm</label>
+                      <label class="form-label small fw-semibold mb-1">Discount Type</label>
                       <select id="v-type" class="form-select form-select-sm">
                         <option value="Percent">Percent (%)</option>
-                        <option value="Fixed">Fixed (VNĐ)</option>
+                        <option value="Fixed">Fixed (VND)</option>
                       </select>
                     </div>
                   </div>
                   <div class="row g-2 mb-2">
                     <div class="col-4">
-                      <label class="form-label small fw-semibold mb-1">Giá trị</label>
+                      <label class="form-label small fw-semibold mb-1">Value</label>
                       <input id="v-val" type="number" min="1" class="form-control form-control-sm font-mono" value="10">
                       <div class="invalid-feedback">&gt; 0.</div>
                     </div>
                     <div class="col-4">
-                      <label class="form-label small fw-semibold mb-1">Giảm tối đa</label>
+                      <label class="form-label small fw-semibold mb-1">Max Discount</label>
                       <input id="v-maxd" type="number" min="0" step="1000" class="form-control form-control-sm font-mono" value="50000">
                     </div>
                     <div class="col-4">
-                      <label class="form-label small fw-semibold mb-1">Đơn tối thiểu</label>
+                      <label class="form-label small fw-semibold mb-1">Min Order</label>
                       <input id="v-minord" type="number" min="0" step="1000" class="form-control form-control-sm font-mono" value="100000">
                     </div>
                   </div>
                   <div class="row g-2 mb-2">
                     <div class="col-6">
-                      <label class="form-label small fw-semibold mb-1">Từ ngày</label>
+                      <label class="form-label small fw-semibold mb-1">Valid From</label>
                       <input id="v-from" type="date" class="form-control form-control-sm">
-                      <div class="invalid-feedback">Chọn ngày bắt đầu.</div>
+                      <div class="invalid-feedback">Select a start date.</div>
                     </div>
                     <div class="col-6">
-                      <label class="form-label small fw-semibold mb-1">Đến ngày</label>
+                      <label class="form-label small fw-semibold mb-1">Valid To</label>
                       <input id="v-to" type="date" class="form-control form-control-sm">
-                      <div class="invalid-feedback">Đến ngày ≥ Từ ngày.</div>
+                      <div class="invalid-feedback">End date must be ≥ Start date.</div>
                     </div>
                   </div>
                   <div class="row g-2 mb-3">
                     <div class="col-8">
-                      <label class="form-label small fw-semibold mb-1">Mô tả ngắn</label>
-                      <input id="v-desc" class="form-control form-control-sm" placeholder="Ưu đãi khung giờ câu lạc bộ">
+                      <label class="form-label small fw-semibold mb-1">Short Description</label>
+                      <input id="v-desc" class="form-control form-control-sm" placeholder="Club time-slot promo">
                     </div>
                     <div class="col-4">
-                      <label class="form-label small fw-semibold mb-1">Tổng lượt</label>
+                      <label class="form-label small fw-semibold mb-1">Max Uses</label>
                       <input id="v-maxu" type="number" min="1" class="form-control form-control-sm font-mono" value="100">
                       <div class="invalid-feedback">&gt; 0.</div>
                     </div>
                   </div>
                   <button type="submit" class="btn btn-sm btn-primary w-100 fw-semibold" id="btn-submit-voucher">
-                    <i class="bi bi-plus-circle"></i> Phát hành Voucher
+                    <i class="bi bi-plus-circle"></i> Issue Voucher
                   </button>
                 </form>
               </div>
@@ -558,28 +564,28 @@
           <div class="col-lg-4">
             <div class="card border-0 shadow-sm h-100">
               <div class="card-body">
-                <h6 class="fw-bold text-success"><i class="bi bi-person-plus-fill me-1"></i>Tạo Tài khoản Lễ tân (Staff) Chi nhánh</h6>
+                <h6 class="fw-bold text-success"><i class="bi bi-person-plus-fill me-1"></i>Create Branch Receptionist (Staff)</h6>
                 <p class="small text-muted mb-3">
-                  Tài khoản mới được gán cứng vai trò <code>Staff</code> thuộc chi nhánh của Manager hiện tại (<strong id="ms-branch-label">Chi nhánh của tôi</strong>). Manager không được sửa quyền <code>Manager</code> hoặc <code>Admin</code>.
+                  New accounts are locked to the <code>Staff</code> role under your branch (<strong id="ms-branch-label">My Branch</strong>). Managers cannot modify <code>Manager</code> or <code>Admin</code> privileges.
                 </p>
                 <form id="form-manager-create-staff" novalidate>
                   <div class="mb-2">
-                    <label class="form-label small fw-semibold mb-1" for="ms-username">Tên đăng nhập (<code>Username</code>) <span class="text-danger">*</span></label>
-                    <input id="ms-username" type="text" class="form-control form-control-sm font-mono" placeholder="vd: staff_hn1_ca2" maxlength="50" autocomplete="off">
-                    <div class="invalid-feedback" id="ms-username-err">Tên đăng nhập từ 3–50 ký tự, không chứa khoảng trắng.</div>
+                    <label class="form-label small fw-semibold mb-1" for="ms-username">Username (<code>Username</code>) <span class="text-danger">*</span></label>
+                    <input id="ms-username" type="text" class="form-control form-control-sm font-mono" placeholder="e.g., staff_hn1_shift2" maxlength="50" autocomplete="off">
+                    <div class="invalid-feedback" id="ms-username-err">Username must be 3–50 characters with no spaces.</div>
                   </div>
                   <div class="mb-2">
-                    <label class="form-label small fw-semibold mb-1" for="ms-fullname">Họ và tên nhân viên <span class="text-danger">*</span></label>
-                    <input id="ms-fullname" type="text" class="form-control form-control-sm" placeholder="vd: Nguyễn Thu Trang" maxlength="100">
-                    <div class="invalid-feedback" id="ms-fullname-err">Vui lòng nhập họ và tên (tối thiểu 2 ký tự).</div>
+                    <label class="form-label small fw-semibold mb-1" for="ms-fullname">Full Name <span class="text-danger">*</span></label>
+                    <input id="ms-fullname" type="text" class="form-control form-control-sm" placeholder="e.g., Nguyen Thu Trang" maxlength="100">
+                    <div class="invalid-feedback" id="ms-fullname-err">Please enter full name (at least 2 characters).</div>
                   </div>
                   <div class="mb-3">
-                    <label class="form-label small fw-semibold mb-1" for="ms-password">Mật khẩu khởi tạo <span class="text-danger">*</span></label>
-                    <input id="ms-password" type="password" class="form-control form-control-sm" placeholder="Tối thiểu 6 ký tự" maxlength="100" autocomplete="new-password">
-                    <div class="invalid-feedback" id="ms-password-err">Mật khẩu phải có ít nhất 6 ký tự.</div>
+                    <label class="form-label small fw-semibold mb-1" for="ms-password">Initial Password <span class="text-danger">*</span></label>
+                    <input id="ms-password" type="password" class="form-control form-control-sm" placeholder="At least 6 characters" maxlength="100" autocomplete="new-password">
+                    <div class="invalid-feedback" id="ms-password-err">Password must be at least 6 characters.</div>
                   </div>
                   <button type="submit" class="btn btn-sm btn-emerald w-100 fw-semibold" id="btn-ms-create">
-                    <i class="bi bi-person-check"></i> Tạo tài khoản Nhân viên Quầy
+                    <i class="bi bi-person-check"></i> Create Front Desk Account
                   </button>
                 </form>
               </div>
@@ -591,11 +597,11 @@
               <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                   <div>
-                    <h6 class="fw-bold mb-0"><i class="bi bi-people-fill text-primary me-1"></i>Danh sách Nhân sự Quầy thuộc Chi nhánh (<code>GET /api/manager/staff</code>)</h6>
-                    <small class="text-muted">Khóa tài khoản sẽ chặn đăng nhập ngay lập tức nhưng bảo toàn toàn bộ lịch sử hóa đơn POS cũ.</small>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-people-fill text-primary me-1"></i>Branch Front Desk Staff (<code>GET /api/manager/staff</code>)</h6>
+                    <small class="text-muted">Locking an account immediately blocks sign-in while preserving all historical POS invoices.</small>
                   </div>
                   <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-reload-branch-staff">
-                    <i class="bi bi-arrow-clockwise"></i> Làm mới
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
                   </button>
                 </div>
                 <div class="table-responsive">
@@ -604,16 +610,16 @@
                       <tr>
                         <th>ID</th>
                         <th>Username</th>
-                        <th>Họ và tên</th>
-                        <th>Chi nhánh</th>
-                        <th>Vai trò</th>
-                        <th>Trạng thái</th>
-                        <th>Ngày tạo</th>
-                        <th class="text-end">Thao tác</th>
+                        <th>Full Name</th>
+                        <th>Branch</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="text-end">Action</th>
                       </tr>
                     </thead>
                     <tbody id="branch-staff-tbody">
-                      <tr><td colspan="8" class="text-center text-muted py-3">Đang tải danh sách nhân viên chi nhánh...</td></tr>
+                      <tr><td colspan="8" class="text-center text-muted py-3">Loading branch staff...</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -630,13 +636,13 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow">
         <div class="modal-header bg-dark text-white py-2">
-          <h6 class="modal-title fw-bold" id="mgr-confirm-title">Xác nhận thao tác</h6>
+          <h6 class="modal-title fw-bold" id="mgr-confirm-title">Confirm Action</h6>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body small" id="mgr-confirm-body"></div>
         <div class="modal-footer py-2">
-          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
-          <button type="button" class="btn btn-sm btn-danger fw-semibold" id="mgr-confirm-ok">Xác nhận thực hiện</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-sm btn-danger fw-semibold" id="mgr-confirm-ok">Confirm</button>
         </div>
       </div>
     </div>
@@ -709,11 +715,11 @@
       const defaultBid = myBranch ? Number(myBranch.BranchID) : managerBranchId;
       if (myBranch) {
         document.getElementById('mgr-branch-badge').innerHTML =
-          `<i class="bi bi-geo-alt-fill me-1"></i>Chi nhánh: ${escapeHtml(myBranch.BranchCode)} — ${escapeHtml(myBranch.BranchName)}`;
+          `<i class="bi bi-geo-alt-fill me-1"></i>Branch: ${escapeHtml(myBranch.BranchCode)} — ${escapeHtml(myBranch.BranchName)}`;
         document.getElementById('ms-branch-label').textContent = `${myBranch.BranchCode} — ${myBranch.BranchName}`;
       }
 
-      const optsAll = `<option value="">Tất cả chi nhánh</option>` +
+      const optsAll = `<option value="">All Branches</option>` +
         branchesCache.map(b => `<option value="${b.BranchID}">${escapeHtml(b.BranchCode)} — ${escapeHtml(b.BranchName)}</option>`).join('');
       const optsExact = branchesCache.map(b =>
         `<option value="${b.BranchID}" ${Number(b.BranchID) === defaultBid ? 'selected' : ''}>${escapeHtml(b.BranchCode)} — ${escapeHtml(b.BranchName)}</option>`
@@ -726,8 +732,8 @@
       document.getElementById('c-branch').value = String(defaultBid);
       document.getElementById('p-branch').innerHTML = optsExact;
       document.getElementById('p-branch').value = String(defaultBid);
-      document.getElementById('pr-branch-filter').innerHTML = optsExact + `<option value="">Tất cả chi nhánh</option>`;
-      document.getElementById('temporal-branch-filter').innerHTML = optsExact + `<option value="">Tất cả chi nhánh</option>`;
+      document.getElementById('pr-branch-filter').innerHTML = optsExact + `<option value="">All Branches</option>`;
+      document.getElementById('temporal-branch-filter').innerHTML = optsExact + `<option value="">All Branches</option>`;
     }
 
     // =========================================================================
@@ -746,10 +752,10 @@
       const k = an.kpi_and_stats || {};
 
       document.getElementById('kpi-cards').innerHTML = `
-        <div class="col-md-3"><div class="kpi-card h-100"><div class="small text-muted">Tổng doanh thu (Paid)</div><div class="fs-4 fw-bold font-mono text-success">${formatVND(k.TotalRevenue)}</div><div class="small text-muted">${k.TotalPaidInvoices ?? 0} hóa đơn đã thu</div></div></div>
-        <div class="col-md-3"><div class="kpi-card h-100"><div class="small text-muted">Trung bình (Mean) / Hóa đơn</div><div class="fs-4 fw-bold font-mono">${formatVND(k.MeanInvoiceAmount)}</div><div class="small text-muted">SQL <code>AVG()</code></div></div></div>
-        <div class="col-md-3"><div class="kpi-card h-100"><div class="small text-muted">Trung vị (Median) / Hóa đơn</div><div class="fs-4 fw-bold font-mono text-primary">${formatVND(k.MedianInvoiceAmount)}</div><div class="small text-muted"><code>PERCENTILE_CONT(0.5)</code></div></div></div>
-        <div class="col-md-3"><div class="kpi-card h-100"><div class="small text-muted">Độ lệch chuẩn (StdDev) Ngày</div><div class="fs-4 fw-bold font-mono text-warning">${formatVND(k.DailyRevenueStdDev)}</div><div class="small text-muted">VAR: ${Number(k.DailyRevenueVariance || 0).toLocaleString('vi-VN')}</div></div></div>`;
+        <div class="col-md-3"><div class="kpi-card h-100"><div class="small text-muted">Total Revenue (Paid)</div><div class="fs-4 fw-bold font-mono text-success">${formatVND(k.TotalRevenue)}</div><div class="small text-muted">${k.TotalPaidInvoices ?? 0} paid invoices</div></div></div>
+        <div class="col-md-3"><div class="kpi-card h-100"><div class="small text-muted">Mean / Invoice</div><div class="fs-4 fw-bold font-mono">${formatVND(k.MeanInvoiceAmount)}</div><div class="small text-muted">SQL <code>AVG()</code></div></div></div>
+        <div class="col-md-3"><div class="kpi-card h-100"><div class="small text-muted">Median / Invoice</div><div class="fs-4 fw-bold font-mono text-primary">${formatVND(k.MedianInvoiceAmount)}</div><div class="small text-muted"><code>PERCENTILE_CONT(0.5)</code></div></div></div>
+        <div class="col-md-3"><div class="kpi-card h-100"><div class="small text-muted">Daily Revenue StdDev</div><div class="fs-4 fw-bold font-mono text-warning">${formatVND(k.DailyRevenueStdDev)}</div><div class="small text-muted">VAR: ${Number(k.DailyRevenueVariance || 0).toLocaleString('en-US')}</div></div></div>`;
 
       const streams = an.cashflow_streams_union_all || [];
       document.getElementById('cashflow-pills').innerHTML = streams.map(s =>
@@ -762,14 +768,14 @@
         type: 'bar',
         data: {
           labels: daily.map(d => `${d.InvoiceDate} (${d.BranchCode})`),
-          datasets: [{ label: 'Doanh thu ròng (VND)', data: daily.map(d => d.TotalNetRevenue), backgroundColor: '#059669' }]
+          datasets: [{ label: 'Net Revenue (VND)', data: daily.map(d => d.TotalNetRevenue), backgroundColor: '#059669' }]
         },
         options: { responsive: true }
       });
 
       document.getElementById('mode-list').innerHTML = (an.peak_hour_mode || []).map(m =>
-        `<div class="p-2 border-bottom"><strong>${escapeHtml(m.BranchName)}</strong><br><span class="font-mono text-success">${escapeHtml(m.StartTime)} - ${escapeHtml(m.EndTime)}</span> (${escapeHtml(m.TimeBand)}) — <strong>${m.BookingCount}</strong> lượt</div>`
-      ).join('') || '<div class="text-muted py-2">Chưa có dữ liệu khung giờ.</div>';
+        `<div class="p-2 border-bottom"><strong>${escapeHtml(m.BranchName)}</strong><br><span class="font-mono text-success">${escapeHtml(m.StartTime)} - ${escapeHtml(m.EndTime)}</span> (${escapeHtml(m.TimeBand)}) — <strong>${m.BookingCount}</strong> bookings</div>`
+      ).join('') || '<div class="text-muted py-2">No time-slot data available.</div>';
 
       document.getElementById('rank-tbody').innerHTML = (an.court_rankings || []).slice(0, 15).map(r => `
         <tr>
@@ -781,7 +787,7 @@
           <td class="font-mono">${r.RowNum}</td>
           <td class="font-mono">${r.RankPos}</td>
           <td class="font-mono">${r.DenseRankPos}</td>
-        </tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">Chưa có dữ liệu xếp hạng.</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">No ranking data available.</td></tr>';
     }
 
     async function loadCustomerBookingHistoryReport() {
@@ -797,7 +803,7 @@
           <td><span class="badge bg-light text-dark border">${escapeHtml(it.TierName)}</span></td>
           <td class="font-mono">${formatVND(it.FinalAmount)}</td>
           <td>${statusBadge(it.BookingStatus)}</td>
-        </tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted py-3">Không có lịch sử đơn phù hợp.</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted py-3">No matching booking history.</td></tr>';
     }
 
     document.getElementById('btn-filter-analytics').addEventListener('click', async (e) => {
@@ -828,7 +834,7 @@
       const activeCourts = courts.filter(c => c.Status === 'Active');
       maintSel.innerHTML = activeCourts.map(c =>
         `<option value="${c.CourtID}">#${c.CourtID} — ${escapeHtml(c.BranchCode)} · ${escapeHtml(c.CourtName)} (${escapeHtml(c.CourtType)})</option>`
-      ).join('') || '<option value="">Không có sân Active</option>';
+      ).join('') || '<option value="">No Active courts</option>';
       if (prevVal && activeCourts.some(c => String(c.CourtID) === String(prevVal))) {
         maintSel.value = prevVal;
       }
@@ -839,17 +845,17 @@
           <td><span class="badge bg-dark">${escapeHtml(c.BranchCode)}</span></td>
           <td><div class="fw-semibold">${escapeHtml(c.CourtName)}</div><small class="font-mono text-muted">${escapeHtml(c.CourtCode)} · ${escapeHtml(c.Zone || '')}</small></td>
           <td>${escapeHtml(c.CourtType)} / ${escapeHtml(c.SurfaceType)} ${c.HasAC ? '<span class="badge bg-info-subtle text-info-emphasis">AC</span>' : ''}</td>
-          <td class="text-muted">${escapeHtml(amenitiesMap.get(c.CourtID) || 'Tiêu chuẩn')}</td>
+          <td class="text-muted">${escapeHtml(amenitiesMap.get(c.CourtID) || 'Standard')}</td>
           <td>${statusBadge(c.Status)}</td>
           <td class="text-end text-nowrap">
             <button class="btn btn-xs btn-outline-secondary me-1 btn-toggle-court" data-id="${c.CourtID}" data-next="${c.Status === 'Active' ? 'Inactive' : 'Active'}">
-              ${c.Status === 'Active' ? 'Tạm ngưng' : 'Kích hoạt'}
+              ${c.Status === 'Active' ? 'Pause' : 'Activate'}
             </button>
             <button class="btn btn-xs btn-outline-danger btn-softdel-court" data-id="${c.CourtID}" data-name="${escapeHtml(c.CourtName)}">
-              Xóa mềm
+              Soft Delete
             </button>
           </td>
-        </tr>`).join('') || '<tr><td colspan="7" class="text-center text-muted py-3">Chưa có sân nào trong chi nhánh.</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="7" class="text-center text-muted py-3">No courts found in this branch.</td></tr>';
 
       document.querySelectorAll('.btn-toggle-court').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -859,7 +865,7 @@
               method: 'PATCH',
               body: JSON.stringify({ status: btn.dataset.next }),
             });
-            showToast('Đã cập nhật trạng thái hoạt động của sân.');
+            showToast('Court status updated.');
             await loadCourtsAndCatalog();
           } catch (err) { showErrorModal(err); } finally { btn.disabled = false; }
         });
@@ -870,12 +876,12 @@
           const cid = btn.dataset.id;
           const cname = btn.dataset.name;
           openConfirmModal(
-            'Xác nhận Xóa mềm Sân (Soft Delete)',
-            `Bạn có chắc muốn xóa mềm <strong>${cname} (#${cid})</strong>? Sân sẽ đặt <code>IsDeleted = 1, Status = 'Inactive'</code> để bảo toàn toàn bộ lịch sử đặt sân &amp; hóa đơn cũ.`,
+            'Confirm Court Soft Delete',
+            `Are you sure you want to soft-delete <strong>${cname} (#${cid})</strong>? This sets <code>IsDeleted = 1, Status = 'Inactive'</code> while preserving all past bookings and invoices.`,
             async () => {
               try {
                 await apiFetch(`/api/manager/courts/${cid}`, { method: 'DELETE' });
-                showToast(`Đã xóa mềm ${cname}.`);
+                showToast(`Soft-deleted ${cname}.`);
                 await loadCourtsAndCatalog();
               } catch (err) { showErrorModal(err); }
             }
@@ -911,14 +917,14 @@
             court_name: name,
             court_type: document.getElementById('c-type').value,
             surface_type: document.getElementById('c-surface').value,
-            zone: document.getElementById('c-zone').value.trim() || 'Khu A',
+            zone: document.getElementById('c-zone').value.trim() || 'Zone A',
             is_indoor: document.getElementById('c-indoor').checked,
             has_ac: document.getElementById('c-ac').checked,
           }),
         });
         codeEl.value = '';
         nameEl.value = '';
-        showToast('Đã thêm sân mới thành công!');
+        showToast('New court added successfully!');
         await loadCourtsAndCatalog();
       } catch (err) {
         showErrorModal(err);
@@ -963,19 +969,19 @@
         });
         const box = document.getElementById('maint-result');
         if (res.maintenance.Status === 'Active') {
-          box.innerHTML = `<div class="alert alert-success small mb-0"><i class="bi bi-check-circle-fill me-1"></i>Không có đơn trùng! Lịch bảo trì <strong>#${res.maintenance.MaintenanceID}</strong> đã kích hoạt (<code>Active</code>).</div>`;
+          box.innerHTML = `<div class="alert alert-success small mb-0"><i class="bi bi-check-circle-fill me-1"></i>No conflicts found! Maintenance schedule <strong>#${res.maintenance.MaintenanceID}</strong> is now <code>Active</code>.</div>`;
         } else {
           const repOpts = (res.replacement_courts || []).map(c => `<option value="${c.CourtID}">${escapeHtml(c.CourtName)} (${escapeHtml(c.CourtType)})</option>`).join('');
           box.innerHTML = `
-            <div class="alert alert-warning small">Phát hiện <strong>${res.conflicts.length}</strong> đơn trùng! Chọn sân thay thế miễn phí hoặc hủy hoàn 100%:</div>
+            <div class="alert alert-warning small">Found <strong>${res.conflicts.length}</strong> conflicting booking(s)! Select a free replacement court or cancel with a 100% refund:</div>
             ${res.conflicts.map(c => `
               <div class="d-flex flex-wrap gap-2 align-items-center mb-2 small p-2 border rounded bg-light">
                 <span class="font-mono fw-bold">${escapeHtml(c.BookingCode)}</span> (${escapeHtml(c.GuestPhone)})
                 ${repOpts
                   ? `<select class="form-select form-select-sm rep-sel" style="max-width:240px">${repOpts}</select>
-                     <button class="btn btn-sm btn-emerald reassign-btn" data-bid="${c.BookingID}">Chuyển sân miễn phí</button>`
-                  : `<span class="text-danger">Không còn sân trống cùng giờ</span>`}
-                <button class="btn btn-sm btn-outline-danger cancel100-btn" data-bid="${c.BookingID}" data-phone="${escapeHtml(c.GuestPhone)}">Hủy &amp; Hoàn 100%</button>
+                     <button class="btn btn-sm btn-emerald reassign-btn" data-bid="${c.BookingID}">Reassign Free</button>`
+                  : `<span class="text-danger">No available replacement court for this slot</span>`}
+                <button class="btn btn-sm btn-outline-danger cancel100-btn" data-bid="${c.BookingID}" data-phone="${escapeHtml(c.GuestPhone)}">Cancel &amp; 100% Refund</button>
               </div>`).join('')}`;
 
           box.querySelectorAll('.reassign-btn').forEach(rBtn => {
@@ -987,7 +993,7 @@
                   method: 'POST',
                   body: JSON.stringify({ old_court_id: courtId, new_court_id: newCourt, play_date: mDate }),
                 });
-                showToast('Đã chuyển sân miễn phí & kích hoạt lịch bảo trì!');
+                showToast('Court reassigned free & maintenance activated!');
                 rBtn.closest('div').remove();
               } catch (err) { showErrorModal(err); rBtn.disabled = false; }
             });
@@ -999,9 +1005,9 @@
               try {
                 await apiFetch(`/api/bookings/${cBtn.dataset.bid}/cancel`, {
                   method: 'POST',
-                  body: JSON.stringify({ phone: cBtn.dataset.phone, reason: 'Bảo trì sân khẩn cấp - Hoàn 100%', is_maintenance_cancel: true }),
+                  body: JSON.stringify({ phone: cBtn.dataset.phone, reason: 'Emergency court maintenance - 100% refund', is_maintenance_cancel: true }),
                 });
-                showToast('Đã hủy đơn & hoàn tiền 100% do bảo trì sân.');
+                showToast('Booking cancelled with 100% refund due to court maintenance.');
                 cBtn.closest('div').remove();
               } catch (err) { showErrorModal(err); cBtn.disabled = false; }
             });
@@ -1020,13 +1026,13 @@
     function renderTimeBandBadge(timeBand) {
       switch (timeBand) {
         case 'Peak':
-          return '<span class="badge bg-warning text-dark">★ Peak (Giờ vàng)</span>';
+          return '<span class="badge bg-warning text-dark">★ Peak</span>';
         case 'OffPeak':
           return '<span class="badge bg-info-subtle text-info-emphasis">OffPeak</span>';
         case 'Normal':
           return '<span class="badge bg-secondary-subtle text-secondary-emphasis">Normal</span>';
         case 'LateNight':
-          return '<span class="badge bg-dark-subtle text-dark border border-dark-subtle">Đêm muộn (LateNight)</span>';
+          return '<span class="badge bg-dark-subtle text-dark border border-dark-subtle">LateNight</span>';
         default:
           return `<span class="badge bg-light text-dark border">${escapeHtml(timeBand || '')}</span>`;
       }
@@ -1040,7 +1046,7 @@
 
       const tbody = document.getElementById('pricing-live-tbody');
       if (!rules.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Không có quy tắc bảng giá nào cho bộ lọc hiện tại.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">No pricing rules found for this filter.</td></tr>';
         return;
       }
 
@@ -1056,14 +1062,14 @@
             <td class="font-mono fw-bold text-success current-price-cell" data-raw-price="${r.PricePerSlot}">${formatVND(r.PricePerSlot)}</td>
             <td>
               <input type="number" min="0" step="1000" class="form-control form-control-sm font-mono price-edit-input"
-                     id="price-input-${r.PricingRuleID}" value="${r.PricePerSlot}" aria-label="Giá mỗi slot Rule ${r.PricingRuleID}">
-              <div class="invalid-feedback">Giá mỗi slot phải là số nguyên ≥ 0.</div>
+                     id="price-input-${r.PricingRuleID}" value="${r.PricePerSlot}" aria-label="Slot price for Rule ${r.PricingRuleID}">
+              <div class="invalid-feedback">Slot price must be an integer ≥ 0.</div>
             </td>
             <td class="text-end">
               <button type="button" class="btn btn-sm btn-emerald fw-semibold btn-save-price"
                       data-rule-id="${r.PricingRuleID}" data-branch-id="${r.BranchID}"
                       data-meta="${escapeHtml(r.BranchCode)} · ${escapeHtml(r.CourtType)} · ${escapeHtml(r.DayCategory)} · ${escapeHtml(r.TimeBand)}">
-                <i class="bi bi-check2"></i> Lưu giá
+                <i class="bi bi-check2"></i> Save Price
               </button>
             </td>
           </tr>`;
@@ -1079,7 +1085,7 @@
           const newPrice = Number(rawVal);
 
           if (rawVal === '' || Number.isNaN(newPrice) || !Number.isInteger(newPrice) || newPrice < 0) {
-            setInvalid(inputEl, true, 'Giá mỗi slot phải là số nguyên không âm (≥ 0 VNĐ).');
+            setInvalid(inputEl, true, 'Slot price must be a non-negative integer (≥ 0 VND).');
             return;
           }
           setInvalid(inputEl, false);
@@ -1090,7 +1096,7 @@
 
           btn.disabled = true;
           const origHtml = btn.innerHTML;
-          btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang lưu';
+          btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving';
           try {
             const resp = await apiFetch('/api/manager/pricing', {
               method: 'PUT',
@@ -1116,13 +1122,13 @@
             const banner = document.getElementById('pricing-last-change-banner');
             banner.innerHTML = `
               <i class="bi bi-check-circle-fill me-1"></i>
-              Đã cập nhật Rule <strong>#${ruleId}</strong> (${btn.dataset.meta}):
+              Updated Rule <strong>#${ruleId}</strong> (${btn.dataset.meta}):
               <span class="font-mono text-decoration-line-through">${formatVND(oldPrice)}</span> →
               <strong class="font-mono">${formatVND(newPrice)}</strong>.
-              Mốc UTC của SQL Server trước khi sửa (<code>${exactAsOf}</code>) đã được điền sẵn xuống ô <strong>Temporal AS OF</strong> ngay bên dưới để đối chiếu giá lịch sử!`;
+              Pre-update SQL Server UTC timestamp (<code>${exactAsOf}</code>) has been prefilled into the <strong>Temporal AS OF</strong> box below for instant historical comparison!`;
             banner.classList.remove('d-none');
 
-            showToast(resp.message || 'Đã cập nhật bảng giá thành công!');
+            showToast(resp.message || 'Pricing updated successfully!');
           } catch (err) {
             showErrorModal(err, { onReload: loadLivePricing });
           } finally {
@@ -1143,7 +1149,7 @@
     document.getElementById('btn-capture-utc').addEventListener('click', () => {
       const snap = nowUtcIsoSeconds(-1);
       document.getElementById('as-of-input').value = snap;
-      showToast(`Đã ghi nhận mốc UTC ${snap} xuống ô Temporal AS OF.`);
+      showToast(`Stamped UTC ${snap} into the Temporal AS OF field.`);
     });
 
     // Temporal AS OF Query (preserved & enhanced right below Live Pricing)
@@ -1174,20 +1180,20 @@
         const rows = res.pricing_rules || [];
         document.getElementById('temporal-result').innerHTML = `
           <div class="alert alert-info py-2 mb-2">
-            Tìm thấy <strong>${res.count}</strong> dòng bảng giá lịch sử tại mốc UTC <code>${escapeHtml(res.as_of_utc)}</code>
+            Found <strong>${res.count}</strong> historical pricing row(s) as of UTC <code>${escapeHtml(res.as_of_utc)}</code>
             (SQL Server <code>FOR SYSTEM_TIME AS OF</code>):
           </div>
           ${rows.length ? `
           <div class="table-responsive">
             <table class="table table-sm table-bordered align-middle mb-0">
               <thead class="table-light">
-                <tr><th>Rule ID</th><th>CN</th><th>CourtType</th><th>DayCategory</th><th>TimeBand</th><th>PricePerSlot (AS OF)</th><th>SysStartTime (UTC)</th><th>SysEndTime (UTC)</th></tr>
+                <tr><th>Rule ID</th><th>Branch</th><th>CourtType</th><th>DayCategory</th><th>TimeBand</th><th>PricePerSlot (AS OF)</th><th>SysStartTime (UTC)</th><th>SysEndTime (UTC)</th></tr>
               </thead>
               <tbody>
                 ${rows.map(p => `
                   <tr>
                     <td class="font-mono">#${p.PricingRuleID}</td>
-                    <td class="font-mono">CN #${p.BranchID}</td>
+                    <td class="font-mono">Branch #${p.BranchID}</td>
                     <td class="fw-semibold">${escapeHtml(p.CourtType)}</td>
                     <td>${escapeHtml(p.DayCategory)}</td>
                     <td>${escapeHtml(p.TimeBand)}</td>
@@ -1197,7 +1203,7 @@
                   </tr>`).join('')}
               </tbody>
             </table>
-          </div>` : '<div class="text-muted">Chưa có dữ liệu phiên bản tại thời điểm UTC đã chọn (thời điểm có thể trước lúc khởi tạo bảng).</div>'}`;
+          </div>` : '<div class="text-muted">No historical versions exist at the selected UTC timestamp (it may predate table initialization).</div>'}`;
       } catch (err) {
         showErrorModal(err);
       } finally {
@@ -1215,7 +1221,7 @@
         : String(rawEnd).trim().replace(' ', 'T');
       const endMs = normEnd ? new Date(normEnd).getTime() : NaN;
       if (!Number.isNaN(endMs) && endMs < Date.now()) {
-        return '<span class="badge bg-danger">Hết hạn</span>';
+        return '<span class="badge bg-danger">Expired</span>';
       }
       return v.IsActive
         ? '<span class="badge bg-success">Active</span>'
@@ -1235,7 +1241,7 @@
       const lowItems = lowRes.items || [];
       const lowBox = document.getElementById('low-stock-box');
       if (!lowItems.length) {
-        lowBox.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Tất cả sản phẩm &amp; dụng cụ POS đều đạt trên ngưỡng tồn kho an toàn (ReorderLevel).</span>';
+        lowBox.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>All POS products &amp; rental gear are above their safety stock threshold (ReorderLevel).</span>';
       } else {
         lowBox.innerHTML = `
           <div class="d-flex flex-wrap gap-2">
@@ -1243,7 +1249,7 @@
               <div class="px-2 py-1 rounded border border-warning bg-warning-subtle d-flex align-items-center gap-2">
                 <span class="badge bg-dark">${escapeHtml(item.BranchCode)}</span>
                 <strong>${escapeHtml(item.ProductName)}</strong>
-                <span class="font-mono text-danger fw-bold">Tồn: ${item.StockQuantity}/${item.ReorderLevel} (Thiếu ${item.ShortageQty})</span>
+                <span class="font-mono text-danger fw-bold">Stock: ${item.StockQuantity}/${item.ReorderLevel} (Short: ${item.ShortageQty})</span>
               </div>`).join('')}
           </div>`;
       }
@@ -1295,10 +1301,10 @@
           <td><input type="number" min="0" step="1000" class="form-control form-control-sm font-mono prod-price-in" value="${p.CurrentUnitPrice}"></td>
           <td><input type="number" min="0" class="form-control form-control-sm font-mono prod-stock-in" value="${p.StockQuantity}"></td>
           <td class="text-end">
-            <button type="button" class="btn btn-xs btn-emerald btn-save-prod" data-id="${p.ProductID}">Lưu</button>
+            <button type="button" class="btn btn-xs btn-emerald btn-save-prod" data-id="${p.ProductID}">Save</button>
           </td>
         </tr>`;
-      }).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">Chưa có sản phẩm POS nào.</td></tr>';
+      }).join('') || '<tr><td colspan="8" class="text-center text-muted py-3">No POS products found.</td></tr>';
 
       if (lastCreatedPosKey) {
         const tableWrap = pTbody.closest('.table-responsive');
@@ -1323,7 +1329,7 @@
               method: 'PATCH',
               body: JSON.stringify({ unit_price: up, stock_quantity: sq }),
             });
-            showToast('Đã cập nhật giá & tồn kho sản phẩm POS.');
+            showToast('POS product price and stock updated.');
             await loadPosAndVouchers();
           } catch (err) { showErrorModal(err); } finally { btn.disabled = false; }
         });
@@ -1339,7 +1345,7 @@
           <td class="font-mono text-danger">${formatVND(v.TotalDiscountAmount)}</td>
           <td class="small">${formatDateVN(v.ValidTo || v.EndDate)}</td>
           <td>${renderVoucherStatusBadge(v)}</td>
-        </tr>`).join('') || '<tr><td colspan="7" class="text-center text-muted py-3">Chưa có mã khuyến mãi nào.</td></tr>';
+        </tr>`).join('') || '<tr><td colspan="7" class="text-center text-muted py-3">No vouchers found.</td></tr>';
     }
 
     document.getElementById('pos-branch-filter').addEventListener('change', () => {
@@ -1409,10 +1415,10 @@
         [skuEl, nameEl, priceEl, stockEl].forEach(el => setInvalid(el, false));
 
         if (fbEl) {
-          fbEl.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Đã thêm mặt hàng POS <strong>${escapeHtml(name)}</strong> (<code>${escapeHtml(sku)}</code>) thành công! Dữ liệu đã được cập nhật ngay trên bảng kho.`;
+          fbEl.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>Added POS item <strong>${escapeHtml(name)}</strong> (<code>${escapeHtml(sku)}</code>)! Inventory table refreshed.`;
           fbEl.classList.remove('d-none');
         }
-        showToast(`Đã thêm sản phẩm POS "${name}" (${sku}) thành công!`);
+        showToast(`Added POS product "${name}" (${sku})!`);
         await loadPosAndVouchers();
       } catch (ex) { showErrorModal(ex); } finally { btn.disabled = false; }
     });
@@ -1459,7 +1465,7 @@
           }),
         });
         codeEl.value = '';
-        showToast('Đã phát hành mã Voucher mới!');
+        showToast('New voucher issued!');
         await loadPosAndVouchers();
       } catch (ex) { showErrorModal(ex); } finally { btn.disabled = false; }
     });
@@ -1477,7 +1483,7 @@
           <tr>
             <td colspan="8" class="text-center py-4 text-muted">
               <i class="bi bi-inbox fs-4 d-block mb-1"></i>
-              Chi nhánh hiện chưa có nhân viên Lễ tân (<code>Staff</code>) nào. Hãy tạo tài khoản mới ở khung bên trái.
+              No front desk staff (<code>Staff</code>) in this branch yet. Create an account using the form on the left.
             </td>
           </tr>`;
         return;
@@ -1488,12 +1494,12 @@
           <td class="font-mono text-muted">#${s.StaffID}</td>
           <td class="font-mono fw-semibold">${escapeHtml(s.Username)}</td>
           <td>${escapeHtml(s.FullName)}</td>
-          <td><span class="badge bg-dark">${escapeHtml(s.BranchCode || `CN #${s.BranchID}`)}</span> <small class="text-muted">${escapeHtml(s.BranchName || '')}</small></td>
+          <td><span class="badge bg-dark">${escapeHtml(s.BranchCode || `Branch #${s.BranchID}`)}</span> <small class="text-muted">${escapeHtml(s.BranchName || '')}</small></td>
           <td><span class="badge bg-info-subtle text-info-emphasis border">${escapeHtml(s.Role)}</span></td>
           <td>
             ${s.IsActive
-              ? '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Đang hoạt động</span>'
-              : '<span class="badge bg-danger"><i class="bi bi-lock-fill me-1"></i>Đã khóa</span>'}
+              ? '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Active</span>'
+              : '<span class="badge bg-danger"><i class="bi bi-lock-fill me-1"></i>Locked</span>'}
           </td>
           <td class="small text-muted">${formatDateTimeVN(s.CreatedAt)}</td>
           <td class="text-end">
@@ -1502,7 +1508,7 @@
                     data-id="${s.StaffID}"
                     data-next="${s.IsActive ? '0' : '1'}"
                     data-username="${escapeHtml(s.Username)}">
-              <i class="bi ${s.IsActive ? 'bi-lock' : 'bi-unlock'}"></i> ${s.IsActive ? 'Khóa tài khoản' : 'Mở khóa'}
+              <i class="bi ${s.IsActive ? 'bi-lock' : 'bi-unlock'}"></i> ${s.IsActive ? 'Lock' : 'Unlock'}
             </button>
           </td>
         </tr>`).join('');
@@ -1517,7 +1523,7 @@
               method: 'PATCH',
               body: JSON.stringify({ is_active: nextActive }),
             });
-            showToast(resp.message || `Đã ${nextActive ? 'mở khóa' : 'khóa'} tài khoản ${btn.dataset.username}.`);
+            showToast(resp.message || `${nextActive ? 'Unlocked' : 'Locked'} account ${btn.dataset.username}.`);
             await loadBranchStaff();
           } catch (err) {
             showErrorModal(err, { onReload: loadBranchStaff });
@@ -1543,21 +1549,21 @@
 
       let invalid = false;
       if (username.length < 3 || username.length > 50 || /\s/.test(username)) {
-        setInvalid(uEl, true, 'Tên đăng nhập từ 3–50 ký tự và không chứa khoảng trắng.');
+        setInvalid(uEl, true, 'Username must be 3–50 characters with no spaces.');
         invalid = true;
       } else {
         setInvalid(uEl, false);
       }
 
       if (fullName.length < 2 || fullName.length > 100) {
-        setInvalid(fnEl, true, 'Họ và tên nhân viên phải từ 2–100 ký tự.');
+        setInvalid(fnEl, true, 'Full name must be 2–100 characters.');
         invalid = true;
       } else {
         setInvalid(fnEl, false);
       }
 
       if (!password || password.length < 6) {
-        setInvalid(pwEl, true, 'Mật khẩu khởi tạo phải có ít nhất 6 ký tự.');
+        setInvalid(pwEl, true, 'Initial password must be at least 6 characters.');
         invalid = true;
       } else {
         setInvalid(pwEl, false);
@@ -1568,7 +1574,7 @@
       const btn = document.getElementById('btn-ms-create');
       btn.disabled = true;
       const origHtml = btn.innerHTML;
-      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang tạo...';
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Creating...';
       try {
         const resp = await apiFetch('/api/manager/staff', {
           method: 'POST',
@@ -1581,11 +1587,11 @@
         uEl.value = '';
         fnEl.value = '';
         pwEl.value = '';
-        showToast(resp.message || 'Đã tạo tài khoản nhân viên chi nhánh thành công!');
+        showToast(resp.message || 'Branch staff account created!');
         await loadBranchStaff();
       } catch (err) {
         if (err.status === 409 || err.errorCode === 'DUPLICATE_USERNAME' || err.errorCode === 'DUPLICATE_KEY') {
-          setInvalid(uEl, true, 'Tên đăng nhập này đã tồn tại trong hệ thống.');
+          setInvalid(uEl, true, 'This username already exists.');
         }
         showErrorModal(err);
       } finally {

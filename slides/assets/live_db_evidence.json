@@ -1,0 +1,136 @@
+{
+  "concurrency_10": {
+    "target": {
+      "branch_id": 1,
+      "court_id": 1,
+      "play_date": "2026-12-30",
+      "slot_id": 21,
+      "bot_count": 10
+    },
+    "summary": {
+      "bot_count": 10,
+      "unique_spids": 10,
+      "winners": 1,
+      "blocked": 9,
+      "min_ms": 366.31,
+      "avg_ms": 368.69,
+      "max_ms": 370.87
+    },
+    "results": [
+      {
+        "worker": "Bot #06",
+        "spid": 88,
+        "hit_timestamp": "2026-12-28 16:28:49.733",
+        "status": "SUCCESS",
+        "http_equivalent": 201,
+        "error_code": "CREATED_201",
+        "elapsed_ms": 366.31,
+        "data": {
+          "BookingID": 11,
+          "BookingCode": "SS-20261228-00011",
+          "InvoiceID": 11,
+          "InvoiceCode": "INV-20261228-00011",
+          "Status": "PendingPayment",
+          "PaymentTerm": "Prepaid",
+          "HoldExpiresAt": "2026-12-28 16:43:50",
+          "CourtSubtotal": 40000,
+          "MemberDiscount": 0,
+          "VoucherDiscount": 0,
+          "RecurringDiscount": 0,
+          "TotalDiscount": 0,
+          "FinalAmount": 40000
+        }
+      },
+      {
+        "worker": "Bot #02",
+        "spid": 89,
+        "hit_timestamp": "2026-12-28 16:28:49.734",
+        "status": "BLOCKED",
+        "http_equivalent": 409,
+        "error_code": "SLOT_ALREADY_BOOKED (50001)",
+        "elapsed_ms": 368.14,
+        "sql_error": "('42000', '[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]SLOT_ALREADY_BOOKED (50001) (SQLExecDirectW)')"
+      },
+      {
+        "worker": "Bot #07",
+        "spid": 93,
+        "hit_timestamp": "2026-12-28 16:28:49.735",
+        "status": "BLOCKED",
+        "http_equivalent": 409,
+        "error_code": "SLOT_ALREADY_BOOKED (50001)",
+        "elapsed_ms": 368.15,
+        "sql_error": "('42000', '[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]SLOT_ALREADY_BOOKED (50001) (SQLExecDirectW)')"
+      },
+      {
+        "worker": "Bot #05",
+        "spid": 91,
+        "hit_timestamp": "2026-12-28 16:28:49.733",
+        "status": "BLOCKED",
+        "http_equivalent": 409,
+        "error_code": "SLOT_ALREADY_BOOKED (50001)",
+        "elapsed_ms": 368.16,
+        "sql_error": "('42000', '[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]SLOT_ALREADY_BOOKED (50001) (SQLExecDirectW)')"
+      },
+      {
+        "worker": "Bot #09",
+        "spid": 94,
+        "hit_timestamp": "2026-12-28 16:28:49.734",
+        "status": "BLOCKED",
+        "http_equivalent": 409,
+        "error_code": "SLOT_ALREADY_BOOKED (50001)",
+        "elapsed_ms": 368.24,
+        "sql_error": "('42000', '[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]SLOT_ALREADY_BOOKED (50001) (SQLExecDirectW)')"
+      },
+      {
+        "worker": "Bot #04",
+        "spid": 92,
+        "hit_timestamp": "2026-12-28 16:28:49.734",
+        "status": "BLOCKED",
+        "http_equivalent": 409,
+        "error_code": "SLOT_ALREADY_BOOKED (50001)",
+        "elapsed_ms": 368.43,
+        "sql_error": "('42000', '[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]SLOT_ALREADY_BOOKED (50001) (SQLExecDirectW)')"
+      },
+      {
+        "worker": "Bot #01",
+        "spid": 87,
+        "hit_timestamp": "2026-12-28 16:28:49.738",
+        "status": "BLOCKED",
+        "http_equivalent": 409,
+        "error_code": "SLOT_ALREADY_BOOKED (50001)",
+        "elapsed_ms": 368.97,
+        "sql_error": "('42000', '[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]SLOT_ALREADY_BOOKED (50001) (SQLExecDirectW)')"
+      },
+      {
+        "worker": "Bot #10",
+        "spid": 86,
+        "hit_timestamp": "2026-12-28 16:28:49.738",
+        "status": "BLOCKED",
+        "http_equivalent": 409,
+        "error_code": "SLOT_ALREADY_BOOKED (50001)",
+        "elapsed_ms": 369.56,
+        "sql_error": "('42000', '[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]SLOT_ALREADY_BOOKED (50001) (SQLExecDirectW)')"
+      },
+      {
+        "worker": "Bot #03",
+        "spid": 90,
+        "hit_timestamp": "2026-12-28 16:28:49.740",
+        "status": "BLOCKED",
+        "http_equivalent": 409,
+        "error_code": "SLOT_ALREADY_BOOKED (50001)",
+        "elapsed_ms": 370.04,
+        "sql_error": "('42000', '[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]SLOT_ALREADY_BOOKED (50001) (SQLExecDirectW)')"
+      },
+      {
+        "worker": "Bot #08",
+        "spid": 95,
+        "hit_timestamp": "2026-12-28 16:28:49.733",
+        "status": "BLOCKED",
+        "http_equivalent": 409,
+        "error_code": "SLOT_ALREADY_BOOKED (50001)",
+        "elapsed_ms": 370.87,
+        "sql_error": "('42000', '[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]SLOT_ALREADY_BOOKED (50001) (SQLExecDirectW)')"
+      }
+    ]
+  }
+}

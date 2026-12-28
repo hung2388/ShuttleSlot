@@ -1,0 +1,129 @@
+================================================================================
+TRA CỨU NHANH — CHỈ NHỮNG GÌ CÓ TRÊN SLIDE (SLIDE 19 -> SLIDE 24)
+(Khớp 100% với bản slide mới: chứng minh 3NF trên 1 bảng, chiến lược chọn bảng
+đánh Index, và liệt kê đủ số lượng + 1 ví dụ tiêu biểu)
+================================================================================
+
+--------------------------------------------------------------------------------
+SLIDE 19 (11/16) — NORMALIZATION (3NF PROOF) & CONTROLLED DENORMALIZATION
+--------------------------------------------------------------------------------
+1. Chứng minh 3NF từng bước trên 1 bảng đại diện:
+   org.PricingRules(PricingRuleID, BranchID, CourtType, DayCategory, TimeBand, PricePerSlot)
+   (hiển thị trực tiếp trên màn hình /pricing.html bên phải):
+   - 1NF: mọi cột chứa giá trị nguyên tử, không có ô đa trị hay cột giá lặp.
+   - 2NF: xét khóa ứng viên ghép tự nhiên (BranchID, CourtType, DayCategory, TimeBand)
+     -> PricePerSlot: thiếu bất kỳ 1 trong 4 cột đều không xác định được đơn giá
+     => không có phụ thuộc bộ phận.
+   - 3NF: không có phụ thuộc bắc cầu — thông tin chi nhánh ở org.Branches, giờ slot
+     ở org.TimeSlots, ngày lễ ở org.Holidays => mọi cột không khóa chỉ phụ thuộc
+     trực tiếp vào khóa.
+
+2. Phi chuẩn hóa có chủ đích (Controlled Denormalization):
+   - Lưu sẵn các cột tổng tiền trên booking.Invoices (CourtSubtotal, PosSubtotal,
+     RentalSubtotal) và booking.Bookings (TotalCourtAmount) để in hóa đơn / xem
+     lịch sử nhanh mà không phải JOIN + SUM nhiều bảng mỗi lần đọc.
+   - Đảm bảo không lệch dữ liệu ngay trong SQL Server bằng Triggers + SPs + các
+     cột tính toán PERSISTED (TotalDiscount, FinalAmount).
+
+
+--------------------------------------------------------------------------------
+SLIDE 20 (12/16) — CONSTRAINTS, INDEX SELECTION & 50,000-ROW BENCHMARK
+--------------------------------------------------------------------------------
+1. Ràng buộc tầng DB:
+   - PK, FK, CHECK (SĐT hợp lệ, rating 1–5, số dư ví & tồn kho >= 0) và 5 PERSISTED
+     computed columns.
+
+2. Chiến lược chọn bảng đánh 10 Index (chỉ đánh lên bảng lớn / truy vấn nhiều):
+   - KHÔNG đánh non-clustered index thừa lên bảng danh mục siêu nhỏ (Branches 3 dòng,
+     MembershipTiers 4, TimeSlots 32, Amenities) vì vừa khít 1 trang 8 KB — Table Scan
+     nhanh hơn B-Tree và tránh chậm thao tác ghi.
+   - Đánh 10 index lên các bảng giao dịch lớn:
+     + booking.BookingSlots: Filtered Unique (UX_BookingSlots_NoDoubleBook — ảnh VS Code)
+       chặn trùng slot Held/Booked & tự nhả khi Cancelled/Expired + Covering Index lịch ngày.
+     + booking.Bookings: bảng lễ tân (BranchID, Status, CreatedAt), tra SĐT khách vãng lai
+       (IX_Bookings_GuestPhone), lọc đơn giữ chỗ 15p (PendingHold).
+     + booking.Invoices, Payments, Customers, CourtMaintenance: covering index doanh thu +
+       Indexed View (NOEXPAND), Filtered Unique Email (UX_Customers_Email_NotNull — ảnh VS Code),
+       lọc hạng thành viên, check trùng bảo trì.
+
+3. Biểu đồ nhỏ + bảng chốt 50.000 hóa đơn (bên phải):
+   - Base Table Scan (booking.Invoices): 152 pg, CPU 16 ms.
+   - Indexed View WITH (NOEXPAND): 5 pg, CPU 0 ms (nhanh hơn 30.4x).
+   - GuestPhone Covering Seek (IX_Phone): 4 pg, CPU 0 ms (O(log N)).
+
+
+--------------------------------------------------------------------------------
+SLIDE 21 (13/16) — DATABASE PROGRAMMING (FULL INVENTORY + 1 TRIGGER EXAMPLE)
+--------------------------------------------------------------------------------
+1. Tổng hợp đầy đủ những gì nhóm đã viết (cột trái):
+   - 11 Stored Procedures:
+     + Vòng đời đặt sân: tạo đơn, hết hạn giữ chỗ 15p, xác nhận thanh toán, hủy & hoàn tiền,
+       đổi lịch, đặt lịch cố định, nạp ví.
+     + Vận hành & báo cáo: lập bảo trì & phát hiện trùng, dời sân VIP, checkout POS,
+       thống kê quản lý.
+   - 6 Set-Based Triggers (xử lý đa dòng qua inserted & deleted):
+     + Trừ kho & đồng bộ POS, đồng bộ kho thuê vợt/giày, đồng bộ tiền sân, tích điểm &
+       nâng hạng thành viên, ghi audit bảng giá, chặn xóa cứng sân (soft-delete).
+   - 6 Functions:
+     + Loại ngày, tính giá 4 yếu tố, % hoàn tiền (100/50/0%), tìm slot trống, tìm sân
+       thay thế, bung ngày lịch cố định.
+   - 10 Views:
+     + 1 Indexed View doanh thu ngày + 9 view vận hành/báo cáo (dòng tiền, lịch ngày,
+       giờ cao điểm, đánh giá, danh mục sân, lịch sử khách, cảnh báo tồn kho, top sản
+       phẩm, hiệu quả voucher).
+
+2. Ví dụ tiêu biểu (cột phải + ảnh VS Code 06_triggers.sql):
+   - pos.trg_InvoiceProductItems_AfterChange (AFTER INSERT, UPDATE, DELETE):
+     + Chạy khi lễ tân thêm/sửa/xóa nước uống, cầu lông trên hóa đơn (/staff.html).
+     + Tính chênh lệch kho đa dòng bằng inserted UNION ALL deleted (không dùng cursor).
+     + Thiếu kho -> ROLLBACK + THROW 50010 ('INSUFFICIENT_STOCK'); đủ kho -> trừ
+       StockQuantity và tự cập nhật Invoices.PosSubtotal.
+
+
+--------------------------------------------------------------------------------
+SLIDE 22 (14/16) — TRANSACTION & CONCURRENCY (usp_CreateBooking)
+--------------------------------------------------------------------------------
+1. Phạm vi chung + ví dụ tiêu biểu (cột trái + ảnh VS Code 05_stored_procedures.sql):
+   - Toàn bộ luồng ghi nhiều bảng (đặt sân, thanh toán, hủy/hoàn tiền, dời sân bảo trì,
+     checkout POS) đều chạy trong Transaction TRY-CATCH nguyên tử.
+   - Ví dụ tranh chấp cao nhất: booking.usp_CreateBooking (chạy khi khách/lễ tân bấm đặt sân):
+     + Lớp 1: sp_getapplock theo (BranchID, PlayDate) + WITH (UPDLOCK, HOLDLOCK) ->
+       chặn slot đang Held/Booked bằng THROW 50001 (API trả HTTP 409 Conflict).
+     + Lớp 2: Filtered Unique Index UX_BookingSlots_NoDoubleBook bảo vệ ở tầng lưu trữ.
+
+2. Bằng chứng 10-Bot Stress Test (biểu đồ phải):
+   - 10 phiên SQL Server thật (@@SPID 86..95) cùng đặt Court 1, Slot 21 -> đúng 1 bot
+     thắng (HTTP 201), 9 bot bị chặn (HTTP 409 / 50001), 0 đơn trùng.
+
+
+--------------------------------------------------------------------------------
+SLIDE 23 (15/16) — DATABASE SECURITY (4 ROLES + SQLi & DENY PII)
+--------------------------------------------------------------------------------
+1. Ứng dụng & SQLi (chữ trên + thẻ trên-phải /admin.html):
+   - Mật khẩu băm bcrypt; chuyển khoản mô phỏng (không lưu số thẻ).
+   - 100% truy vấn tham số hóa: thử `' OR 1=1 --` -> bản nối chuỗi lộ 20 sân,
+     bản tham số hóa trả 0 dòng.
+
+2. Đủ 4 SQL Server Roles + ví dụ tiêu biểu (ảnh VS Code 07_security_roles.sql + thẻ dưới-phải):
+   - role_customer: tự đặt sân & xem lịch sử.
+   - role_receptionist: vận hành quầy, POS & check-in.
+   - role_manager: vận hành chi nhánh, bảng giá, báo cáo (DENY DELETE Bookings/Payments).
+   - role_sys_admin: quản trị hạ tầng & audit.
+   - Ví dụ tiêu biểu (dòng 104–105 VS Code): DENY SCHEMA::customer và DENY cột
+     Bookings(GuestName, GuestPhone) đối với role_sys_admin -> kiểm chứng trực tiếp bằng
+     EXECUTE AS USER = 'user_sys_admin_demo': đọc Branches/AuditLogs thành công (Allowed),
+     đọc Customers/GuestPhone bị SQL Server chặn bằng Error 229.
+
+
+--------------------------------------------------------------------------------
+SLIDE 24 (16/16) — SYNCHRONIZATION & VERIFICATION
+--------------------------------------------------------------------------------
+- Bản đồ Chức năng <-> SP/Trigger <-> Bảng chính:
+  + Online / Walk-in Booking  -> usp_CreateBooking                      -> Bookings, BookingSlots, Invoices
+  + Payment Confirmation      -> usp_ConfirmBookingPayment (+ Loyalty)  -> Payments, Invoices, Customers
+  + Cancellation & Refund     -> usp_CancelBooking (+ fn_CalculateRefundRate) -> Bookings, BookingSlots, Payments, WalletTx
+  + Maintenance & VIP Move    -> usp_CreateMaintenance... / usp_ReassignCourt... -> CourtMaintenance, Bookings, Notifications
+  + POS Checkout & Return     -> usp_CheckoutAndCompleteBooking (+ POS/Rental) -> Invoices, Products, EquipmentRentals, Payments
+  + Recurring & Analytics     -> usp_CreateRecurringBooking / usp_GetManagerAnalytics -> RecurringPlans, vw_BranchDailyRevenue_Indexed (NOEXPAND)
+- 4 cổng kiểm thử tự động: 33 / 33 PASS (clean DB rebuild, 18 DB contract, 7 API E2E, 8 UI smoke & reporting).
+================================================================================

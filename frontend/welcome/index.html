@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShuttleSlot — Pro-Grade Indoor Badminton Arenas</title>
+  <meta name="description"
+    content="ShuttleSlot sets a new standard for tournament-grade indoor badminton arenas across Hanoi and Ho Chi Minh City.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16x16.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#059669">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/scenes.css">
+</head>
+
+<body>
+  <!-- Single Persistent 60fps Pure-VFX Stage (Volumetric Lights · 426 Smash · Solar Arc · Bokeh) -->
+  <canvas id="stage-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-grain" aria-hidden="true"></div>
+
+  <!-- Adaptive Persistent Header (Zero Slide Bar) -->
+  <header id="site-header" data-theme="dark">
+    <a href="#scene-01" class="brand-mark" data-scroll-target="#scene-01" aria-label="ShuttleSlot Home">
+      <span class="brand-mark__court" aria-hidden="true"></span>
+      <span class="brand-mark__text">SHUTTLESLOT</span>
+    </a>
+
+    <nav class="header-nav" aria-label="Main navigation">
+      <a href="#scene-02" class="header-nav__link" data-scroll-target="#scene-02" data-nav-group="spirit">About</a>
+      <a href="#scene-05" class="header-nav__link" data-scroll-target="#scene-05" data-nav-group="arena">Arenas</a>
+      <a href="#scene-10" class="header-nav__link" data-scroll-target="#scene-10" data-nav-group="gear">Gear</a>
+      <a href="#scene-14" class="header-nav__link" data-scroll-target="#scene-14" data-nav-group="network">Locations</a>
+    </nav>
+
+    <a href="/index.html" data-app-href="/index.html"
+      class="header-cta btn-magnetic">
+      <span>Book Now</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <main id="film-root">
+    <!-- ===================================================================
+         CHƯƠNG I — ÁNH ĐÈN & TỐC ĐỘ (Obsidian Cinema · S01 – S04)
+         =================================================================== -->
+
+    <!-- SCENE 01 — KHÔI PHỤC MÀN MỞ ĐẦU MƯỢT MÀ CỦA PHIÊN BẢN 4.0 (180vh) -->
+    <section class="scene scene--01" id="scene-01" data-scene="1" data-theme="dark" data-vh="180"
+      data-motion="trigger-x" data-canvas-mode="volumetric-lights" style="--scene-vh: 180;">
+      <div class="scene__stage">
+        <div class="cinema-bg s01-bg" id="s01-bg" aria-hidden="true">
+          <video id="s01-lights-video" class="cinema-bg__video" muted loop playsinline preload="auto"></video>
+          <img id="s01-bg-img" class="cinema-bg__img s01-bg__img" src="assets/images/court-competition.jpg" alt=""
+            width="1408" height="768" decoding="async" fetchpriority="high">
+          <div class="s01-bg__veil" id="s01-bg-veil"></div>
+          <div class="s01-bg__scrim"></div>
+        </div>
+
+        <div class="scene__container s01-wrap" id="s01-wrap">
+          <p class="t-eyebrow s01-eyebrow" id="s01-eyebrow">SHUTTLESLOT · ONLINE BADMINTON COURT BOOKING</p>
+          <h1 class="t-hero s01-hero">
+            <span class="s01-line" id="s01-h1-line1">LIGHTS ON.</span>
+            <span class="s01-line is-emerald" id="s01-h1-line2">STEP IN.</span>
+          </h1>
+          <p class="s01-dim-spec" id="s01-dim-spec">20 INDOOR COURTS · HANOI &amp; HO CHI MINH CITY</p>
+        </div>
+
+        <div class="scroll-cue" id="s01-scroll-cue" aria-hidden="true">
+          <span class="scroll-cue__text">SCROLL DOWN</span>
+          <span class="scroll-cue__line"><span class="scroll-cue__drop"></span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 02 — HƠI THỞ CỦA SỰ TẬP TRUNG (185vh · Ảnh đứng yên 100%, 0 dây lưới) -->
+    <section class="scene scene--02" id="scene-02" data-scene="2" data-theme="dark" data-vh="185" data-motion="scrub"
+      data-canvas-mode="none" style="--scene-vh: 185;">
+      <div class="scene__stage">
+        <div class="s02-media" id="s02-media">
+          <img id="s02-bg-img" src="assets/images/hero-silhouette.jpg" alt="" width="1408" height="768"
+            decoding="async">
+          <div class="s02-media__scrim" aria-hidden="true"></div>
+        </div>
+
+        <div class="scene__container s02-content">
+          <div class="s02-copy" id="s02-copy">
+            <p class="t-eyebrow s02-eyebrow">02 / FIRST SERVE</p>
+            <h2 class="t-hero s02-manifesto" id="s02-manifesto">
+              Love – all.<br>Serve.
+            </h2>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 03 — CÚ ĐẬP 426 KM/H (180vh · 426 KM/H ở Center-Bottom · 0.15s phản xạ viết đủ câu) -->
+    <section class="scene scene--03" id="scene-03" data-scene="3" data-theme="dark" data-vh="180"
+      data-motion="trigger-x" data-canvas-mode="smash-impact" style="--scene-vh: 180;">
+      <div class="scene__stage">
+        <div class="scene__container s03-top-hud" id="s03-top-hud">
+          <div class="s03-context-left">
+            <p class="t-eyebrow">03 / THE FASTEST RACQUET SPORT ON EARTH</p>
+            <h2 class="t-context s03-context-title">
+              A smash can outpace a Formula 1 car.
+            </h2>
+          </div>
+
+          <div class="s03-reaction-box" id="s03-reaction-box">
+            <span class="s03-reaction-tag">INSTANT REFLEX</span>
+            <p class="s03-reaction-sentence">
+              You have just <strong class="is-lime">0.15 seconds</strong> to react before the shuttle hits the mat.
+            </p>
+          </div>
+        </div>
+
+        <div class="s03-shuttle-stage" id="s03-shuttle-stage">
+          <div class="s03-shuttle-wrap vfx-sprite-wrap" id="s03-shuttle">
+            <video id="s03-spin-video" class="s03-spin-video vfx-sprite-video" muted loop playsinline
+              preload="auto"></video>
+            <img id="s03-still-img" src="assets/images/shuttle-macro.jpg"
+              alt="Feather shuttlecock diving toward the badminton court surface" width="1408" height="768" decoding="async"
+              fetchpriority="high">
+          </div>
+        </div>
+
+        <div class="s03-speed-bottom" id="s03-speed-bottom" aria-label="Smash velocity">
+          <div class="s03-speed-row">
+            <span class="t-giant-telemetry s03-speed-num" id="s03-speed-num">426</span>
+            <span class="s03-speed-unit">KM/H</span>
+          </div>
+          <span class="s03-speed-sub">RECORD SMASH SPEED</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 04 — QUY MÔ THƯƠNG HIỆU (190vh · Tự nâng cấp lên s04-arena-banners.jpg gen nguyên bản) -->
+    <section class="scene scene--04" id="scene-04" data-scene="4" data-theme="dark" data-vh="190" data-motion="scrub"
+      data-canvas-mode="volumetric-lights" style="--scene-vh: 190;">
+      <div class="scene__stage">
+        <div class="cinema-bg s04-bg" aria-hidden="true">
+          <img class="cinema-bg__img" id="s04-bg-img" src="assets/images/s04-arena-banners.jpg" alt="" width="1920"
+            height="1080" decoding="async">
+          <div class="s04-bg__scrim"></div>
+        </div>
+
+        <div class="scene__container s04-wrap">
+          <div class="s04-head" id="s04-head">
+            <p class="t-eyebrow">04 / ARENA NETWORK</p>
+            <h2 class="t-headline s04-headline">20 indoor courts across 3 arenas.</h2>
+          </div>
+
+          <div class="s04-rule" id="s04-rule" aria-hidden="true"></div>
+
+          <div class="s04-metrics">
+            <div class="s04-metric" id="s04-metric-1">
+              <span class="t-giant-telemetry s04-num" data-live-branches>03</span>
+              <span class="s04-lbl">HANOI &amp; HCMC ARENAS</span>
+            </div>
+            <div class="s04-metric" id="s04-metric-2">
+              <span class="t-giant-telemetry s04-num" data-live-courts>20</span>
+              <span class="s04-lbl">PRO INDOOR COURTS</span>
+            </div>
+            <div class="s04-metric" id="s04-metric-3">
+              <span class="t-giant-telemetry s04-num">18H</span>
+              <span class="s04-lbl">OPEN DAILY 05:00 — 23:00</span>
+            </div>
+            <div class="s04-metric" id="s04-metric-4">
+              <span class="t-giant-telemetry s04-num is-lime" data-live-rating>4.9★</span>
+              <span class="s04-lbl">MEMBER RATING</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         CHƯƠNG II — PORTAL v4.0 + PHƯƠNG ÁN 1 ẢNH RIÊNG SIÊU NÉT (S05 – S09)
+         =================================================================== -->
+
+    <!-- SCENE 05 — KHÔI PHỤC PORTAL MỞ CỬA SÁNG CỦA PHIÊN BẢN 4.0 (195vh) -->
+    <section class="scene scene--05" id="scene-05" data-scene="5" data-theme="light" data-vh="195" data-motion="scrub"
+      data-canvas-mode="none" style="--scene-vh: 195;">
+      <div class="scene__stage">
+        <div class="s05-portal" id="s05-portal-frame">
+          <img id="s05-portal-img" src="assets/images/s04-arena-banners.jpg"
+            alt="Panoramic view of the green-mat indoor badminton hall with ShuttleSlot ceiling banners" width="1920"
+            height="1080" decoding="async" fetchpriority="high">
+          <div class="s05-portal__scrim" aria-hidden="true"></div>
+          <div class="scene__container s05-copy" id="s05-copy">
+            <p class="t-eyebrow s05-eyebrow">05 / ARENA ARCHITECTURE</p>
+            <h2 class="t-headline s05-headline">Wide courts, high ceilings, room to play.</h2>
+            <div class="s05-tags">
+              <span>HIGH CEILINGS</span>
+              <span>WIDE SIDELINES</span>
+              <span>BWF-GRADE MATS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 06 — FULL-BLEED MACRO MẶT SÂN CHUẨN BWF (180vh · ZERO ROUND BUTTONS!) -->
+    <section class="scene scene--06" id="scene-06" data-scene="6" data-theme="dark" data-vh="180" data-motion="scrub"
+      data-canvas-mode="none" style="--scene-vh: 180;">
+      <div class="scene__stage s06-full-stage">
+        <div class="cinema-bg s06-bg" aria-hidden="true">
+          <img id="s06-mat-img" class="cinema-bg__img" src="assets/images/s06-mat-closeup.jpg"
+            alt="Close-up of international-grade crystal-textured green PVC badminton court mat" width="1920" height="1080"
+            decoding="async">
+          <div class="s06-full-scrim"></div>
+        </div>
+
+        <div class="scene__container s06-editorial" id="s06-copy">
+          <div class="s06-head">
+            <p class="t-eyebrow s06-eyebrow">06 / TOURNAMENT-GRADE COURT SURFACE</p>
+            <h2 class="t-hero s06-headline">BWF-grade PVC mats.<br><span class="is-emerald">Sure grip, soft
+                landing.</span></h2>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 07 — FULL-BLEED HỆ THỐNG ĐÈN HÀNH LANG 45° (180vh) -->
+    <section class="scene scene--07" id="scene-07" data-scene="7" data-theme="dark" data-vh="180" data-motion="scrub"
+      data-canvas-mode="none" style="--scene-vh: 180;">
+      <div class="scene__stage s07-full-stage" id="s07-photo-stage">
+        <div class="cinema-bg s07-bg" aria-hidden="true">
+          <img id="s07-ceiling-img" class="cinema-bg__img" src="assets/images/s07-lighting-closeup.jpg" alt=""
+            width="1920" height="1080" decoding="async">
+          <div class="s07-full-scrim"></div>
+        </div>
+
+        <div class="scene__container s07-editorial" id="s07-copy">
+          <div class="s07-copy-left">
+            <p class="t-eyebrow s07-eyebrow">07 / LIGHTING</p>
+            <h2 class="t-headline s07-headline">Look up to smash, zero glare.</h2>
+            <p class="t-micro s07-sub">Side-mounted LED arrays run along both sidelines—never directly overhead.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 08 — FULL-BLEED HỆ THỐNG ĐIỀU HÒA ÂM VÁCH TĨNH GIÓ (180vh) -->
+    <section class="scene scene--08" id="scene-08" data-scene="8" data-theme="dark" data-vh="180" data-motion="scrub"
+      data-canvas-mode="none" style="--scene-vh: 180;">
+      <div class="scene__stage s08-full-stage">
+        <div class="cinema-bg s08-bg" aria-hidden="true">
+          <img id="s08-ac-img" class="cinema-bg__img" src="assets/images/s08-ac-closeup.jpg" alt="" width="1920"
+            height="1080" decoding="async">
+          <div class="s08-full-scrim"></div>
+        </div>
+
+        <div class="scene__container s08-editorial" id="s08-copy">
+          <div class="s08-copy-left">
+            <p class="t-eyebrow s08-eyebrow">08 / CLIMATE CONTROL</p>
+            <h2 class="t-headline s08-headline">24°C, zero shuttle drift.</h2>
+            <p class="t-micro s08-sub">Airflow runs along both sidelines, never across mid-court. Cool air through long
+              matches, true flight on every shot.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 09 — BA PHÂN KHÚC SÂN ĐẤU (190vh · Horizontal Gallery · ZERO ROUND HOTSPOTS!) -->
+    <section class="scene scene--09" id="scene-09" data-scene="9" data-theme="light" data-vh="190" data-motion="scrub"
+      data-canvas-mode="none" style="--scene-vh: 190;">
+      <div class="scene__stage s09-stage">
+        <div class="scene__container s09-top">
+          <p class="t-eyebrow">09 / COURT TIERS</p>
+          <h2 class="t-headline">Choose the court that fits your game.</h2>
+        </div>
+
+        <div class="s09-viewport">
+          <div class="s09-track" id="s09-track">
+            <article class="court-card">
+              <div class="court-card__media">
+                <img src="assets/images/s04-arena-banners.jpg" alt="ShuttleSlot Standard Arena badminton court"
+                  width="1920" height="1080" decoding="async">
+                <div class="court-card__scrim" aria-hidden="true"></div>
+              </div>
+              <div class="court-card__meta">
+                <span class="court-card__badge">01 · 12 COURTS</span>
+                <h3 class="court-card__title">STANDARD ARENA</h3>
+                <div class="court-card__specs">
+                  <span>Shock-absorbing BWF mat</span>
+                  <span>45° anti-glare side lighting</span>
+                  <span>Draft-free perimeter AC</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="court-card">
+              <div class="court-card__media">
+                <img src="assets/images/court-vip.jpg" alt="ShuttleSlot VIP Private badminton court"
+                  width="1408" height="768" decoding="async">
+                <div class="court-card__scrim" aria-hidden="true"></div>
+              </div>
+              <div class="court-card__meta">
+                <span class="court-card__badge">02 · 06 COURTS</span>
+                <h3 class="court-card__title">VIP PRIVATE</h3>
+                <div class="court-card__specs">
+                  <span>Acoustic wood privacy walls</span>
+                  <span>Dedicated 0.0 m/s AC</span>
+                  <span>Private guest lounge</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="court-card">
+              <div class="court-card__media">
+                <img src="assets/images/court-competition.jpg"
+                  alt="ShuttleSlot Competition Pro tournament badminton court" width="1408" height="768"
+                  decoding="async">
+                <div class="court-card__scrim" aria-hidden="true"></div>
+              </div>
+              <div class="court-card__meta">
+                <span class="court-card__badge">03 · 02 COURTS</span>
+                <h3 class="court-card__title">COMPETITION PRO</h3>
+                <div class="court-card__specs">
+                  <span>Tournament-height ceiling</span>
+                  <span>Pro high-contrast surface</span>
+                  <span>Tournament-ready seating</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         CHƯƠNG III — ĐỒ THUÊ HÀNG HIỆU, QUẦY PHA CHẾ & MẶT TRỜI 3 ẢNH (S10 – S13)
+         =================================================================== -->
+
+    <!-- SCENE 10 — DEEP BWF EMERALD SHOWROOM: CENTER TEXT + 4 SHARP GEAR FRAMES (185vh) -->
+    <section class="scene scene--10" id="scene-10" data-scene="10" data-theme="dark" data-vh="185" data-motion="scrub"
+      data-canvas-mode="none" style="--scene-vh: 185;">
+      <div class="scene__stage s10-stage">
+        <div class="s10-court-lines" aria-hidden="true">
+          <span class="s10-line-outer"></span>
+          <span class="s10-line-mid"></span>
+          <span class="s10-line-center"></span>
+          <span class="s10-center-halo"></span>
+        </div>
+
+        <div class="scene__container s10-showcase">
+          <div class="s10-flank s10-flank--left">
+            <figure class="gear-museum-card gear-museum-card--a" id="s10-item-rackets">
+              <div class="gear-museum-card__media">
+                <img class="is-corner-crop" src="assets/images/gear-rackets-branded.jpg" alt="Badminton rackets for rent"
+                  width="1920" height="1440" decoding="async">
+              </div>
+              <figcaption><span>01</span> CARBON RACKETS</figcaption>
+            </figure>
+
+            <figure class="gear-museum-card gear-museum-card--b" id="s10-item-shoes">
+              <div class="gear-museum-card__media">
+                <img src="assets/images/gear-shoes-lining.jpg" alt="Li-Ning badminton shoes for rent" width="1152"
+                  height="864" decoding="async">
+              </div>
+              <figcaption><span>02</span> LI-NING SHOES</figcaption>
+            </figure>
+          </div>
+
+          <div class="s10-center-copy" id="s10-center-copy">
+            <p class="t-eyebrow s10-eyebrow">10 / GEAR RENTAL</p>
+            <h2 class="t-hero s10-headline">
+              Forgot your gear?<br><span class="s10-accent">Rent right at court.</span>
+            </h2>
+            <p class="t-micro s10-lead">
+              Rackets, shoes, shuttles, and towels ready at the counter.
+            </p>
+
+          </div>
+
+          <div class="s10-flank s10-flank--right">
+            <figure class="gear-museum-card gear-museum-card--c" id="s10-item-shuttles">
+              <div class="gear-museum-card__media">
+                <img src="assets/images/gear-shuttles-g100.jpg" alt="G100 feather shuttlecock tube" width="1152" height="864"
+                  decoding="async">
+              </div>
+              <figcaption><span>03</span> G100 SHUTTLES</figcaption>
+            </figure>
+
+            <figure class="gear-museum-card gear-museum-card--d" id="s10-item-towel">
+              <div class="gear-museum-card__media">
+                <img class="is-corner-crop" src="assets/images/gear-towel-lining.jpg" alt="Li-Ning towel and headband"
+                  width="1920" height="1440" decoding="async">
+              </div>
+              <figcaption><span>04</span> TOWELS &amp; HEADBANDS</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 11 — FULL-BLEED QUẦY PHA CHẾ TRÀ SỮA & MÁY BÁN TỰ ĐỘNG (180vh · CINEMA STAGE!) -->
+    <section class="scene scene--11" id="scene-11" data-scene="11" data-theme="dark" data-vh="180" data-motion="scrub"
+      data-canvas-mode="none" style="--scene-vh: 180;">
+      <div class="scene__stage s11-full-stage" id="s11-media-frame">
+        <div class="cinema-bg s11-bg" aria-hidden="true">
+          <video id="s11-bar-video" class="cinema-bg__video" muted loop playsinline preload="auto"></video>
+          <img id="s11-media-img" class="cinema-bg__img" src="assets/images/courtside-drink-bar.jpg"
+            alt="Courtside staffed drink bar and vending machine at ShuttleSlot" width="1920"
+            height="1080" decoding="async">
+          <div class="s11-full-scrim"></div>
+        </div>
+
+        <div class="scene__container s11-editorial" id="s11-copy">
+          <div class="s11-copy-left">
+            <p class="t-eyebrow s11-eyebrow">11 / REFRESHMENT BAR</p>
+            <h2 class="t-headline s11-headline">Refuel between sets.</h2>
+            <p class="t-micro s11-caption" id="s11-caption">
+              Staffed courtside bar serving fruit teas, electrolyte salted-lime coolers &amp; milk tea right beside the courts.
+            </p>
+          </div>
+
+          <div class="s11-controls-right">
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 12 — HÀNH TRÌNH 3 ẢNH MẶT TRỜI MỌC -> TRƯA -> LẶN (260vh · Solar Arc 05:00 -> 23:00) -->
+    <section class="scene scene--12" id="scene-12" data-scene="12" data-theme="light" data-vh="260" data-motion="scrub"
+      data-canvas-mode="solar-arc" style="--scene-vh: 260;">
+      <div class="scene__stage">
+        <div class="s12-sun-layers" aria-hidden="true">
+          <img class="s12-sun-img s12-sun-img--dawn" id="s12-sun-dawn" src="assets/images/s12-sun-01-dawn.jpg"
+            alt="Sunrise over ShuttleSlot badminton arena at 05:00" width="1920" height="1080"
+            decoding="async">
+          <img class="s12-sun-img s12-sun-img--noon" id="s12-sun-noon" src="assets/images/s12-sun-02-noon.jpg"
+            alt="Midday sun illuminating the arena hall at 12:00" width="1920" height="1080"
+            decoding="async">
+          <img class="s12-sun-img s12-sun-img--night" id="s12-sun-night" src="assets/images/s12-sun-03-sunset-night.jpg"
+            alt="Sunset twilight and glowing arena lights through 23:00" width="1920" height="1080"
+            decoding="async">
+          <div class="s12-sun-scrim" id="s12-sun-scrim"></div>
+        </div>
+
+        <div class="scene__container s12-wrap is-day" id="s12-wrap">
+          <p class="t-eyebrow s12-eyebrow">12 / FROM DAWN TO LATE NIGHT · 05:00 — 23:00</p>
+          <div class="t-giant-telemetry s12-clock" id="s12-clock">05:00</div>
+          <p class="s12-period" id="s12-period">FIRST LIGHT AT DAWN</p>
+          <p class="t-micro s12-desc" id="s12-desc">Early sessions for players who rally before work.</p>
+          <div class="s12-phase-bar" aria-hidden="true">
+            <span class="is-active" id="s12-phase-1">05:00 · DAWN</span>
+            <span id="s12-phase-2">12:00 · MIDDAY</span>
+            <span id="s12-phase-3">18:00 — 23:00 · DUSK &amp; NIGHT LIGHTS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 13 — BỐ CỤC MỚI: EDITORIAL SPLIT POSTER & HAIRLINE LEDGER (180vh · Bỏ 4 hộp cũ!) -->
+    <section class="scene scene--13" id="scene-13" data-scene="13" data-theme="dark" data-vh="180" data-motion="scrub"
+      data-canvas-mode="none" style="--scene-vh: 180;">
+      <div class="scene__stage">
+        <div class="cinema-bg s13-bg" aria-hidden="true">
+          <img class="cinema-bg__img" src="assets/images/s13-club-night.jpg" alt="" width="1920" height="1080"
+            decoding="async">
+          <div class="s13-bg__scrim"></div>
+        </div>
+
+        <div class="scene__container s13-editorial">
+          <div class="s13-manifesto-col" id="s13-manifesto">
+            <p class="t-eyebrow">13 / CLUBS &amp; LEAGUES</p>
+            <h2 class="t-hero s13-big-title">
+              <span>Solo is training.</span>
+              <span class="is-emerald">Club play is the thrill.</span>
+            </h2>
+            <p class="t-micro s13-lead">
+              Lock in your favorite weekly court for club nights, or host a full tournament for your crew.
+            </p>
+          </div>
+
+          <div class="s13-ledger" id="s13-ledger">
+            <div class="s13-ledger-row" id="s13-row-1">
+              <span class="s13-ledger-val">-5%</span>
+              <div class="s13-ledger-body">
+                <h3>Recurring Bookings</h3>
+                <p class="t-micro">Hold your prime weekly time slot for your club.</p>
+              </div>
+            </div>
+            <div class="s13-ledger-row" id="s13-row-2">
+              <span class="s13-ledger-val">8 COURTS</span>
+              <div class="s13-ledger-body">
+                <h3>Tournament Hosting</h3>
+                <p class="t-micro">Bach Khoa arena comes with pro courts and scoreboards.</p>
+              </div>
+            </div>
+            <div class="s13-ledger-row" id="s13-row-3">
+              <span class="s13-ledger-val">VIP</span>
+              <div class="s13-ledger-body">
+                <h3>Zero Missed Sessions</h3>
+                <p class="t-micro">If your court is under maintenance, get a free VIP upgrade.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         CHƯƠNG IV — BẢN ĐỒ KHÔNG TỌA ĐỘ, THẺ KHẮC LINH VẬT & KẾT MÀN (S14 – S17)
+         =================================================================== -->
+
+    <!-- SCENE 14 — BẢN ĐỒ HÀ NỘI + POINT + ẢNH SÂN + THÔNG TIN SÂN (190vh · ZERO TỌA ĐỘ GPS!) -->
+    <section class="scene scene--14" id="scene-14" data-scene="14" data-theme="dark" data-vh="190" data-motion="scrub"
+      data-canvas-mode="none" style="--scene-vh: 190;">
+      <div class="scene__stage">
+        <div class="scene__container venue-hub-layout">
+          <div class="venue-map-stage" id="s14-map-stage">
+            <img class="venue-map-img" id="s14-map-img" src="assets/images/map-hanoi-dark.jpg"
+              alt="Central Hanoi map showing ShuttleSlot badminton arena locations" width="1280" height="800"
+              decoding="async">
+            <div class="venue-map-vignette" aria-hidden="true"></div>
+            <div class="map-top-badge">ARENA NETWORK MAP · HANOI</div>
+
+            <button type="button" class="map-pin is-active" data-venue-pin="hn-hbt" style="left: 61.88%; top: 62.09%;"
+              aria-label="ShuttleSlot Bach Khoa">
+              <span class="map-pin__pulse"></span>
+              <span class="map-pin__dot"></span>
+              <span class="map-pin__label">Bach Khoa · 08 Courts</span>
+            </button>
+
+            <button type="button" class="map-pin" data-venue-pin="hn-cg" style="left: 37.99%; top: 38.14%;"
+              aria-label="ShuttleSlot Cau Giay">
+              <span class="map-pin__pulse"></span>
+              <span class="map-pin__dot"></span>
+              <span class="map-pin__label">Cau Giay · 06 Courts</span>
+            </button>
+
+            <div class="area-pill">
+              <span class="area-pill__dot"></span>
+              <span id="s14-area-badge">1 DAI CO VIET · HAI BA TRUNG</span>
+            </div>
+          </div>
+
+          <div class="venue-side-column">
+            <div class="venue-photo-preview" id="s14-photo-stage">
+              <img class="venue-photo is-active" id="s14-photo-hbt" src="assets/images/court-competition.jpg"
+                alt="ShuttleSlot Bach Khoa badminton arena interior" width="1408" height="768" decoding="async">
+              <img class="venue-photo" id="s14-photo-cg" src="assets/images/s04-arena-banners.jpg"
+                alt="ShuttleSlot Cau Giay badminton arena interior" width="1920" height="1080" decoding="async">
+              <div class="venue-photo-scrim" aria-hidden="true"></div>
+            </div>
+
+            <div class="venue-dossier" id="s14-venue-card">
+              <div class="venue-tabs" role="tablist" aria-label="Select Hanoi arena">
+                <button type="button" class="venue-tab is-active" data-venue-switch="hn-hbt" role="tab"
+                  aria-selected="true">Bach Khoa</button>
+                <button type="button" class="venue-tab" data-venue-switch="hn-cg" role="tab" aria-selected="false">Cau
+                  Giay</button>
+              </div>
+
+              <p class="t-eyebrow" id="s14-eyebrow">14 / HANOI ARENAS</p>
+              <h2 class="t-headline venue-name" id="s14-name">ShuttleSlot Bach Khoa</h2>
+              <p class="venue-district" id="s14-district">1 Dai Co Viet, Hai Ba Trung, Hanoi</p>
+
+              <div class="venue-facts">
+                <div>
+                  <span class="venue-facts__lbl">CAPACITY</span>
+                  <span class="venue-facts__val" id="s14-courts">08 COURTS (05 STD · 02 VIP · 01 PRO)</span>
+                </div>
+                <div>
+                  <span class="venue-facts__lbl">OPENING HOURS</span>
+                  <span class="venue-facts__val" id="s14-hours">Mon–Fri 06:00–22:00 · Sat–Sun 05:00–23:00</span>
+                </div>
+              </div>
+
+              <p class="t-micro venue-highlight" id="s14-highlight">
+                Steps from Bach Khoa, featuring a competition pro court.
+              </p>
+
+              <a href="/booking.html?branch_id=1" data-app-href="/booking.html?branch_id=1"
+                id="s14-book-link" class="venue-cta">
+                <span>View schedule for this arena</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 15 — BẢN ĐỒ TP.HCM + POINT + ẢNH SÂN + THÔNG TIN SÂN (180vh · ZERO TỌA ĐỘ GPS!) -->
+    <section class="scene scene--15" id="scene-15" data-scene="15" data-theme="dark" data-vh="180" data-motion="scrub"
+      data-canvas-mode="none" style="--scene-vh: 180;">
+      <div class="scene__stage">
+        <div class="scene__container venue-hub-layout">
+          <div class="venue-map-stage">
+            <img class="venue-map-img" src="assets/images/map-hcm-dark.jpg"
+              alt="South Saigon District 7 map showing ShuttleSlot Phu My Hung location" width="1280" height="800"
+              decoding="async">
+            <div class="venue-map-vignette" aria-hidden="true"></div>
+            <div class="map-top-badge">ARENA NETWORK MAP · HO CHI MINH CITY</div>
+
+            <button type="button" class="map-pin is-active" data-venue-pin="hcm-q7" style="left: 50%; top: 50%;"
+              aria-label="ShuttleSlot Phu My Hung">
+              <span class="map-pin__pulse"></span>
+              <span class="map-pin__dot"></span>
+              <span class="map-pin__label">Phu My Hung · 06 Courts</span>
+            </button>
+
+            <div class="area-pill">
+              <span class="area-pill__dot"></span>
+              <span>801 NGUYEN VAN LINH · DISTRICT 7</span>
+            </div>
+          </div>
+
+          <div class="venue-side-column">
+            <div class="venue-photo-preview">
+              <img class="venue-photo is-active" src="assets/images/court-vip.jpg"
+                alt="ShuttleSlot Phu My Hung District 7 badminton arena interior" width="1408" height="768"
+                decoding="async">
+              <div class="venue-photo-scrim" aria-hidden="true"></div>
+            </div>
+
+            <div class="venue-dossier" id="s15-venue-card">
+              <p class="t-eyebrow">15 / SOUTH SAIGON ARENA</p>
+              <h2 class="t-headline venue-name">ShuttleSlot Phu My Hung</h2>
+              <p class="venue-district">801 Nguyen Van Linh, Phu My Hung, District 7, HCMC</p>
+
+              <div class="venue-facts">
+                <div>
+                  <span class="venue-facts__lbl">CAPACITY</span>
+                  <span class="venue-facts__val">06 COURTS (03 STD · 02 VIP · 01 PRO)</span>
+                </div>
+                <div>
+                  <span class="venue-facts__lbl">OPENING HOURS</span>
+                  <span class="venue-facts__val">Mon–Fri 06:00–22:00 · Sat–Sun 05:00–23:00</span>
+                </div>
+              </div>
+
+              <p class="t-micro venue-highlight">
+                Competition pro court and private VIP courts in District 7.
+              </p>
+
+              <a href="/booking.html?branch_id=3" data-app-href="/booking.html?branch_id=3"
+                class="venue-cta">
+                <span>View Phu My Hung schedule</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <div class="s15-expansion" id="s15-expansion">
+                <span class="s15-expansion__dot"></span>
+                <span>EXPANDING SOON: DA NANG &amp; HAI PHONG</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 16 — THẺ KHẮC LINH VẬT ĐẨY LÊN CAO + 06 ĐÁNH GIÁ KHÁCH HÀNG CÓ AVATAR (195vh) -->
+    <section class="scene scene--16" id="scene-16" data-scene="16" data-theme="dark" data-vh="195" data-motion="scrub"
+      data-canvas-mode="prestige-bokeh" style="--scene-vh: 195;">
+      <div class="scene__stage s16-stage">
+        <div class="cinema-bg s16-bg" aria-hidden="true">
+          <img class="cinema-bg__img" src="assets/images/court-competition.jpg" alt="" width="1408" height="768"
+            decoding="async">
+          <div class="s16-bg__scrim"></div>
+        </div>
+
+        <div class="scene__container s16-wrap">
+          <div class="s16-head">
+            <p class="t-eyebrow">16 / SHUTTLESLOT INNER CIRCLE</p>
+            <h2 class="t-headline s16-title">The more you play, the bigger the perks.</h2>
+          </div>
+
+          <!-- Top-Aligned 4 Luxury Metallic Cards (Native Engraved Animal Artworks!) -->
+          <div class="s16-tiers" id="s16-tiers">
+            <!-- BRONZE: Swift Falcon -->
+            <article class="tier-card" data-tier="bronze" data-beast="falcon">
+              <img class="tier-card__art is-loaded" src="assets/images/cards/card-bronze-falcon.jpg" alt="" width="1440"
+                height="810" decoding="async" aria-hidden="true">
+              <div class="tier-card__scrim" aria-hidden="true"></div>
+              <div class="tier-card__top">
+                <div class="tier-card__brand">
+                  <span class="tier-card__chip" aria-hidden="true"></span>
+                  <span class="tier-card__name">BRONZE</span>
+                </div>
+                <span class="tier-card__discount">0%</span>
+              </div>
+              <div class="tier-card__meta">
+                <span class="tier-card__threshold">STARTER</span>
+                <span class="tier-card__pass">SWIFT FALCON</span>
+              </div>
+              <ul class="tier-card__perks">
+                <li class="tier-card__perk-item">Earn 1 pt per 10,000 VND spent</li>
+                <li class="tier-card__perk-item">Digital wallet &amp; tiered cancellation refunds</li>
+                <li class="tier-card__perk-item">Apply vouchers &amp; 5% off recurring bookings</li>
+              </ul>
+              <div class="tier-card__foot"><span>TIER 01</span><span>BRONZE</span></div>
+            </article>
+
+            <!-- SILVER: Shadow Panther -->
+            <article class="tier-card" data-tier="silver" data-beast="panther">
+              <img class="tier-card__art is-loaded" src="assets/images/cards/card-silver-panther.jpg" alt=""
+                width="1440" height="810" decoding="async" aria-hidden="true">
+              <div class="tier-card__scrim" aria-hidden="true"></div>
+              <div class="tier-card__top">
+                <div class="tier-card__brand">
+                  <span class="tier-card__chip" aria-hidden="true"></span>
+                  <span class="tier-card__name">SILVER</span>
+                </div>
+                <span class="tier-card__discount">-5%</span>
+              </div>
+              <div class="tier-card__meta">
+                <span class="tier-card__threshold">FROM 2M VND</span>
+                <span class="tier-card__pass">SHADOW PANTHER</span>
+              </div>
+              <ul class="tier-card__perks">
+                <li class="tier-card__perk-item">5% off court fees across all time slots</li>
+                <li class="tier-card__perk-item">Auto-upgrade at 2M VND total spend</li>
+                <li class="tier-card__perk-item">Stacks with vouchers &amp; recurring discounts</li>
+              </ul>
+              <div class="tier-card__foot"><span>TIER 02</span><span>SILVER</span></div>
+            </article>
+
+            <!-- GOLD: Golden Tiger -->
+            <article class="tier-card" data-tier="gold" data-beast="tiger">
+              <img class="tier-card__art is-loaded" src="assets/images/cards/card-gold-tiger.jpg" alt="" width="1440"
+                height="810" decoding="async" aria-hidden="true">
+              <div class="tier-card__scrim" aria-hidden="true"></div>
+              <div class="tier-card__top">
+                <div class="tier-card__brand">
+                  <span class="tier-card__chip" aria-hidden="true"></span>
+                  <span class="tier-card__name">GOLD</span>
+                </div>
+                <span class="tier-card__discount">-10%</span>
+              </div>
+              <div class="tier-card__meta">
+                <span class="tier-card__threshold">FROM 5M VND</span>
+                <span class="tier-card__pass">GOLDEN TIGER</span>
+              </div>
+              <ul class="tier-card__perks">
+                <li class="tier-card__perk-item">10% off court fees across all arenas</li>
+                <li class="tier-card__perk-item">Play Now, Pay Later (up to 02 bookings)</li>
+                <li class="tier-card__perk-item">Fast wallet checkout &amp; loyalty points</li>
+              </ul>
+              <div class="tier-card__foot"><span>TIER 03</span><span>GOLD</span></div>
+            </article>
+
+            <!-- PLATINUM: Imperial Dragon -->
+            <article class="tier-card" data-tier="platinum" data-beast="dragon">
+              <img class="tier-card__art is-loaded" src="assets/images/cards/card-platinum-dragon.jpg" alt=""
+                width="1440" height="810" decoding="async" aria-hidden="true">
+              <div class="tier-card__scrim" aria-hidden="true"></div>
+              <div class="tier-card__top">
+                <div class="tier-card__brand">
+                  <span class="tier-card__chip" aria-hidden="true"></span>
+                  <span class="tier-card__name">PLATINUM</span>
+                </div>
+                <span class="tier-card__discount">-15%</span>
+              </div>
+              <div class="tier-card__meta">
+                <span class="tier-card__threshold">FROM 10M VND</span>
+                <span class="tier-card__pass">IMPERIAL DRAGON</span>
+              </div>
+              <ul class="tier-card__perks">
+                <li class="tier-card__perk-item">15% off court fees across all arenas</li>
+                <li class="tier-card__perk-item">Play Now, Pay Later (up to 05 bookings)</li>
+                <li class="tier-card__perk-item">Top tier · Stacks with vouchers &amp; recurring</li>
+              </ul>
+              <div class="tier-card__foot"><span>TIER 04</span><span>PLATINUM</span></div>
+            </article>
+          </div>
+
+          <!-- Expanded Lower Customer Reviews Wall (6 Reviews with Member Avatars) -->
+          <div class="s16-reviews-head">
+            <span class="t-eyebrow">VOICES FROM OUR MEMBER COMMUNITY</span>
+            <span class="s16-rating-summary">4.9 / 5.0 · 2,400+ VERIFIED REVIEWS</span>
+          </div>
+
+          <div class="s16-quotes" id="s16-quotes">
+            <blockquote class="quote-card">
+              <div class="quote-card__header">
+                <div class="quote-card__avatar-wrap is-platinum">
+                  <img class="quote-card__avatar" src="assets/images/avatars/avatar-01.jpg"
+                    alt="Member Minh Quan avatar" width="42" height="42" decoding="async">
+                </div>
+                <div>
+                  <strong class="quote-card__author">Minh Quan</strong>
+                  <span class="quote-card__meta">Platinum · Bach Khoa · ★★★★★</span>
+                </div>
+              </div>
+              <p class="quote-card__text">“Zero glare from the lights, and the mats feel super gentle on my knees after two hours of doubles.”</p>
+            </blockquote>
+
+            <blockquote class="quote-card">
+              <div class="quote-card__header">
+                <div class="quote-card__avatar-wrap is-gold">
+                  <img class="quote-card__avatar" src="assets/images/avatars/avatar-02.jpg" alt="Member Thu Ha avatar"
+                    width="42" height="42" decoding="async">
+                </div>
+                <div>
+                  <strong class="quote-card__author">Thu Ha</strong>
+                  <span class="quote-card__meta">Gold · Phu My Hung · ★★★★★</span>
+                </div>
+              </div>
+              <p class="quote-card__text">“The VIP court stays crisp and cool with zero air draft throwing off the shuttle.”</p>
+            </blockquote>
+
+            <blockquote class="quote-card">
+              <div class="quote-card__header">
+                <div class="quote-card__avatar-wrap is-gold">
+                  <img class="quote-card__avatar" src="assets/images/avatars/avatar-03.jpg"
+                    alt="Member Hoang Nam avatar" width="42" height="42" decoding="async">
+                </div>
+                <div>
+                  <strong class="quote-card__author">Hoang Nam</strong>
+                  <span class="quote-card__meta">Gold · Cau Giay · ★★★★★</span>
+                </div>
+              </div>
+              <p class="quote-card__text">“Rental rackets and Li-Ning shoes are spotless, fresh, and feel solid in hand.”</p>
+            </blockquote>
+
+            <blockquote class="quote-card">
+              <div class="quote-card__header">
+                <div class="quote-card__avatar-wrap is-silver">
+                  <img class="quote-card__avatar" src="assets/images/avatars/avatar-04.jpg"
+                    alt="Member Khanh Linh avatar" width="42" height="42" decoding="async">
+                </div>
+                <div>
+                  <strong class="quote-card__author">Khanh Linh</strong>
+                  <span class="quote-card__meta">Silver · Bach Khoa · ★★★★★</span>
+                </div>
+              </div>
+              <p class="quote-card__text">“Great freshly made teas at the drink bar, and the vending machine is super convenient.”</p>
+            </blockquote>
+
+            <blockquote class="quote-card">
+              <div class="quote-card__header">
+                <div class="quote-card__avatar-wrap is-platinum">
+                  <img class="quote-card__avatar" src="assets/images/avatars/avatar-05.jpg"
+                    alt="Member Duc Anh avatar" width="42" height="42" decoding="async">
+                </div>
+                <div>
+                  <strong class="quote-card__author">Duc Anh</strong>
+                  <span class="quote-card__meta">Platinum · Phu My Hung · ★★★★★</span>
+                </div>
+              </div>
+              <p class="quote-card__text">“Our club locks in weekly slots year-round—the priority VIP upgrade service is top-notch.”
+              </p>
+            </blockquote>
+
+            <blockquote class="quote-card">
+              <div class="quote-card__header">
+                <div class="quote-card__avatar-wrap is-silver">
+                  <img class="quote-card__avatar" src="assets/images/avatars/avatar-06.jpg"
+                    alt="Member Ngoc Mai avatar" width="42" height="42" decoding="async">
+                </div>
+                <div>
+                  <strong class="quote-card__author">Ngoc Mai</strong>
+                  <span class="quote-card__meta">Silver · Cau Giay · ★★★★★</span>
+                </div>
+              </div>
+              <p class="quote-card__text">“Courts are bright and ready from 5 AM. Early morning sessions feel amazing.”</p>
+            </blockquote>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 17 — KẾT MÀN NẮM VỢT NGUYÊN BẢN (185vh · ZERO PHOTOSHOP!) -->
+    <section class="scene scene--17" id="scene-17" data-scene="17" data-theme="dark" data-vh="185"
+      data-motion="trigger-x" data-canvas-mode="volumetric-lights" style="--scene-vh: 185;">
+      <div class="scene__stage s17-stage" id="s17-stage">
+        <div class="cinema-bg s17-bg" id="s17-bg" aria-hidden="true">
+          <video id="s17-grip-video" class="cinema-bg__video" muted playsinline preload="auto"></video>
+          <img class="cinema-bg__img s17-img-poised" id="s17-img-poised" src="assets/images/finale-hand-poised.jpg"
+            alt="Hand reaching out from shadow toward a badminton racket beside a G100 shuttle tube and Li-Ning towel"
+            width="1920" height="1080" decoding="async">
+          <img class="cinema-bg__img s17-img-gripped" id="s17-img-gripped" src="assets/images/finale-hand-gripped.jpg"
+            alt="Hand firmly gripping the badminton racket handle ready to step on court" width="1920" height="1080" decoding="async">
+          <div class="s17-grip-flash" id="s17-grip-flash"></div>
+          <div class="s17-bg__scrim"></div>
+        </div>
+
+        <div class="scene__container s17-center" id="s17-center">
+          <p class="t-eyebrow">17 / BOOK YOUR COURT</p>
+          <h2 class="t-hero s17-headline">
+            <span>YOUR TURN</span>
+            <span class="is-emerald">TO SERVE.</span>
+          </h2>
+
+          <div class="s17-actions">
+            <a href="/index.html" data-app-href="/index.html" id="s17-cta-book"
+              class="btn-primary-luminous btn-magnetic">
+              <span id="s17-cta-label">Book a Court Today</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="/pricing.html" data-app-href="/pricing.html" class="btn-glass-outline btn-magnetic">
+              <span>View Court Pricing</span>
+            </a>
+          </div>
+        </div>
+
+        <footer id="site-footer" aria-label="ShuttleSlot company information">
+          <div class="footer-grid">
+            <div>
+              <div class="brand-mark">
+                <span class="brand-mark__court" aria-hidden="true"></span>
+                <span class="brand-mark__text">SHUTTLESLOT</span>
+              </div>
+              <p class="t-micro footer-tagline">Pro-grade indoor badminton arena network.</p>
+            </div>
+
+            <div>
+              <div class="footer-col__title">ARENAS</div>
+              <ul class="footer-links">
+                <li><a href="/booking.html?branch_id=1" data-app-href="/booking.html?branch_id=1">Hanoi · Bach Khoa</a></li>
+                <li><a href="/booking.html?branch_id=2" data-app-href="/booking.html?branch_id=2">Hanoi · Cau Giay</a></li>
+                <li><a href="/booking.html?branch_id=3" data-app-href="/booking.html?branch_id=3">HCMC · Phu My Hung</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="footer-col__title">EXPERIENCE</div>
+              <ul class="footer-links">
+                <li><a href="/index.html" data-app-href="/index.html">Arena Map</a></li>
+                <li><a href="/pricing.html" data-app-href="/pricing.html">Time-Slot Pricing</a></li>
+                <li><a href="/profile.html" data-app-href="/profile.html">Inner Circle Membership</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="footer-col__title">CONNECT</div>
+              <ul class="footer-links">
+                <li>HN: 024 3868 1111 · HCMC: 028 5412 3333</li>
+                <li>support@shuttleslot.vn</li>
+                <li><a href="/my-bookings.html" data-app-href="/my-bookings.html">Track My Bookings ↗</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <span>© 2026 SHUTTLESLOT ARENAS. ALL RIGHTS RESERVED.</span>
+            <button type="button" class="back-to-top" id="back-to-top">↑ BACK TO TOP</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lenis Smooth Scroll & GSAP 3 + ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+
+</html>

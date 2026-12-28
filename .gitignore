@@ -16,3 +16,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Generated slide binaries (rebuild via: python slides/build_pptx.py)
+slides/*.pptx

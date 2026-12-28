@@ -1,0 +1,217 @@
+================================================================================
+TRA CỨU NHANH SLIDE TỪ NORMALIZATION TRỞ ĐI — SHUTTLESLOT
+(Chỉ ghi: cái gì, dùng để làm gì, chạy khi nào trong app)
+Phạm vi: Slide 19 (11/16) -> Slide 24 (16/16)
+================================================================================
+
+--------------------------------------------------------------------------------
+SLIDE 19 (11/16) — NORMALIZATION (3NF PROOF) & CONTROLLED DENORMALIZATION
+--------------------------------------------------------------------------------
+1. Chứng minh 3NF từng bước trên 1 bảng đại diện:
+   org.PricingRules(PricingRuleID, BranchID, CourtType, DayCategory, TimeBand, PricePerSlot)
+   - 1NF: mọi cột chứa giá trị nguyên tử, không có ô đa trị hay cột giá lặp.
+   - 2NF: với khóa ứng viên ghép tự nhiên (BranchID, CourtType, DayCategory, TimeBand)
+     -> PricePerSlot: thiếu bất kỳ 1 trong 4 cột đều không xác định được đơn giá
+     => không có phụ thuộc bộ phận.
+   - 3NF: không có phụ thuộc bắc cầu — thông tin chi nhánh ở org.Branches, giờ slot
+     ở org.TimeSlots, ngày lễ ở org.Holidays => mọi cột không khóa chỉ phụ thuộc
+     trực tiếp vào khóa (hiển thị trực tiếp trên /pricing.html).
+
+2. Phi chuẩn hóa có chủ đích (cột tổng lưu sẵn):
+   - booking.Bookings.TotalCourtAmount: tự đồng bộ bởi trigger
+     booking.trg_BookingSlots_SyncCourtAmount mỗi khi slot thay đổi.
+   - booking.Invoices (CourtSubtotal, PosSubtotal, RentalSubtotal, PaidAmount):
+     tự đồng bộ bởi trigger POS/Rental và các SP thanh toán/checkout để xuất hóa
+     đơn nhanh không cần SUM lại nhiều bảng.
+   - booking.Invoices (TotalDiscount, FinalAmount) & LineTotal/TotalRentalFee:
+     PERSISTED computed column, SQL Server tự tính cứng.
+
+
+--------------------------------------------------------------------------------
+SLIDE 20 (12/16) — CONSTRAINTS, INDEXES & 50,000-ROW BENCHMARK
+--------------------------------------------------------------------------------
+1. Ràng buộc & Index chính trong db/02_constraints_and_indexes.sql:
+   - UX_BookingSlots_NoDoubleBook (Filtered Unique Index):
+     + Làm gì: khóa duy nhất (CourtID, PlayDate, SlotID) CHỈ với SlotStatus IN ('Held','Booked').
+     + Khi nào chạy: mọi lúc INSERT/UPDATE vào booking.BookingSlots -> chặn trùng
+       lịch ở tầng engine, đồng thời tự nhả slot để đặt lại ngay khi đơn Cancelled/Expired.
+   - UX_Customers_Email_NotNull (Filtered Unique Index):
+     + Làm gì: chống trùng Email nhưng vẫn cho phép nhiều khách bỏ trống (NULL).
+     + Khi nào: khi đăng ký/cập nhật hồ sơ customer.Customers.
+   - IX_BookingSlots_DateStatus_Cover (Covering Index):
+     + Làm gì: tăng tốc tải lưới lịch sân 30 phút cả ngày mà không bị Key Lookup.
+     + Khi nào: mỗi khi mở trang chọn sân /booking.html.
+   - IX_Bookings_BranchStatusDate:
+     + Làm gì: tăng tốc load danh sách đơn theo chi nhánh + trạng thái mới nhất.
+     + Khi nào: khi lễ tân mở bảng điều phối /staff.html.
+   - IX_Bookings_GuestPhone:
+     + Làm gì: tra cứu đơn bằng SĐT không cần đăng nhập (Covering Seek).
+     + Khi nào: khách vãng lai tra đơn ở Quick Lookup (/index.html hoặc /my-bookings.html).
+   - IX_Bookings_PendingHold:
+     + Làm gì: lọc nhanh các đơn PendingPayment đã quá hạn giữ chỗ 15 phút.
+     + Khi nào: mỗi khi chạy job/SP booking.usp_ExpireUnpaidBookings.
+   - IX_Invoices_BranchDate_Cover / IX_Payments_InvoicePaidAt / IX_Customers_TierSpent /
+     IX_CourtMaintenance_CourtDateStatus:
+     + Tăng tốc báo cáo doanh thu, lịch sử thanh toán, lọc hạng thành viên và check bảo trì.
+
+2. Benchmark 50.000 dòng (db/09_benchmark_50k.sql — ảnh matplotlib bên phải):
+   - Base Table Scan (booking.Invoices): quét bảng gốc tính doanh thu CN1 -> 152 logical reads (16 ms CPU).
+   - Indexed View analytics.vw_BranchDailyRevenue_Indexed WITH (NOEXPAND): dùng trên
+     dashboard Quản lý (/manager.html) -> 5 logical reads (0 ms CPU, giảm 96.7% / nhanh 30.4x).
+   - IX_Bookings_GuestPhone: tra đơn theo SĐT trong 50k đơn -> 4 logical reads (1 ms).
+
+
+--------------------------------------------------------------------------------
+SLIDE 21 (13/16) — DATABASE PROGRAMMING (11 SPs, 6 Triggers, 6 Functions, 10 Views)
+--------------------------------------------------------------------------------
+A. 11 STORED PROCEDURES (db/05_stored_procedures.sql):
+   1. booking.usp_CreateBooking
+      - Làm gì: tạo đơn + khóa các slot + áp voucher + tạo hóa đơn trong 1 transaction.
+      - Khi nào: khách hoặc lễ tân bấm đặt sân (/booking.html hoặc /staff.html).
+   2. booking.usp_ConfirmBookingPayment
+      - Làm gì: xác nhận thanh toán (Tiền mặt/Chuyển khoản/Ví), đổi đơn sang Confirmed
+        và slot sang Booked.
+      - Khi nào: khách bấm xác nhận thanh toán (/my-bookings.html) hoặc lễ tân thu tiền.
+   3. booking.usp_CancelBooking
+      - Làm gì: hủy đơn, nhả slot, tính % hoàn (100%/50%/0%), hoàn tiền vào Ví (nếu đã trả).
+      - Khi nào: khách hủy đơn (/my-bookings.html) hoặc quản lý hủy do bảo trì (hoàn 100%).
+   4. booking.usp_ExpireUnpaidBookings
+      - Làm gì: quét đơn PendingPayment quá 15 phút -> chuyển Expired và nhả slot.
+      - Khi nào: gọi tự động trước khi load lịch sân / đặt sân mới để giải phóng slot hết hạn.
+   5. booking.usp_RescheduleBooking
+      - Làm gì: đổi ngày/khung giờ/sân cho đơn đã đặt, tính lại tiền sân chênh lệch.
+      - Khi nào: khách hoặc lễ tân đổi lịch đơn còn hiệu lực.
+   6. booking.usp_CreateRecurringBooking
+      - Làm gì: tạo gói lịch cố định hàng tuần (giảm 5%) và sinh toàn bộ đơn + slot tương ứng.
+      - Khi nào: khách đặt tab Recurring Weekly Schedule (/booking.html).
+   7. org.usp_CreateMaintenanceAndDetectConflicts
+      - Làm gì: tạo lịch bảo trì sân và tự tìm các đơn khách đang bị trùng để gắn cờ
+        NeedsReassignment + gửi thông báo.
+      - Khi nào: quản lý lập lịch bảo trì trên /manager.html.
+   8. booking.usp_ReassignCourtForMaintenance
+      - Làm gì: chuyển đơn bị dính bảo trì sang sân trống khác cùng giờ (ưu tiên khách VIP)
+        và thông báo cho khách.
+      - Khi nào: quản lý bấm nút dời sân cho đơn xung đột trên /manager.html.
+   9. pos.usp_CheckoutAndCompleteBooking
+      - Làm gì: chốt trả sân, ghi nhận trả vợt/giày + phí hư hỏng (nếu có), thu phần
+        tiền còn thiếu (đặc biệt đơn Play Later + tiền POS) và chuyển đơn sang Completed.
+      - Khi nào: lễ tân bấm Checkout trên /staff.html.
+  10. customer.usp_TopUpWallet
+      - Làm gì: nạp tiền vào ví khách và ghi lịch sử vào customer.WalletTransactions.
+      - Khi nào: khách bấm nạp ví ở /profile.html hoặc lễ tân nạp hộ.
+  11. analytics.usp_GetManagerAnalytics
+      - Làm gì: tổng hợp KPI doanh thu, khung giờ cao điểm, tỷ lệ lấp đầy cho chi nhánh
+        (đọc từ Indexed View WITH (NOEXPAND)).
+      - Khi nào: quản lý mở dashboard /manager.html.
+
+B. 6 TRIGGERS (db/06_triggers.sql — đều viết set-based đa dòng):
+   1. pos.trg_InvoiceProductItems_AfterChange (trên pos.InvoiceProductItems — ảnh VS Code trên slide)
+      - Làm gì: tính chênh lệch mua/sửa/xóa qua inserted UNION ALL deleted; thiếu hàng
+        thì ROLLBACK + THROW 50010; đủ hàng thì trừ pos.Products.StockQuantity và cập
+        nhật lại booking.Invoices.PosSubtotal.
+      - Khi nào: mỗi khi lễ tân bán/sửa/xóa nước hoặc cầu ở màn POS (/staff.html).
+   2. pos.trg_EquipmentRentals_AfterChange (trên pos.EquipmentRentals)
+      - Làm gì: trừ kho khi cho thuê vợt/giày, cộng trả kho khi đổi trạng thái Returned,
+        chặn thuê vượt tồn kho và đồng bộ booking.Invoices.RentalSubtotal.
+      - Khi nào: lễ tân tạo/cập nhật/trả đồ thuê trên /staff.html.
+   3. booking.trg_BookingSlots_SyncCourtAmount (trên booking.BookingSlots)
+      - Làm gì: tự tính lại Bookings.TotalCourtAmount và Invoices.CourtSubtotal.
+      - Khi nào: khi thêm/sửa/xóa/đổi giá slot của đơn (đặt mới, đổi lịch).
+   4. booking.trg_Payments_UpdateLoyaltyAndTier (trên booking.Payments)
+      - Làm gì: cộng TotalSpent, cộng điểm thưởng và tự nâng hạng (Member -> Silver ->
+        Gold -> Platinum) khi khách chi tiêu đạt mốc.
+      - Khi nào: ngay khi phát sinh giao dịch thanh toán thành công (Status = 'Success').
+   5. org.trg_PricingRules_Audit (trên org.PricingRules)
+      - Làm gì: ghi bản ghi thay đổi bảng giá vào audit.AuditLogs (song song với Temporal Table).
+      - Khi nào: quản lý/admin sửa đơn giá trong bảng giá.
+   6. org.trg_Courts_PreventHardDelete (INSTEAD OF DELETE trên org.Courts)
+      - Làm gì: chặn xóa cứng sân để không hỏng hóa đơn lịch sử, tự chuyển thành soft-delete
+        (IsDeleted = 1, Status = 'Inactive').
+      - Khi nào: khi có lệnh DELETE trực tiếp lên org.Courts.
+
+C. 6 FUNCTIONS (db/03_functions.sql):
+   1. org.fn_GetDayCategory(@PlayDate): trả về 'Holiday' / 'Weekend' / 'Weekday' -> dùng khi tra giá.
+   2. org.fn_GetSlotUnitPrice(@BranchID, @CourtType, @PlayDate, @SlotID): trả đơn giá 1 slot theo 4 yếu tố -> gọi lúc báo giá & tạo đơn.
+   3. booking.fn_CalculateRefundRate(@FirstSlotStart, @CancelTime, @IsMaintenance): trả 100 / 50 / 0 (%) -> gọi trong usp_CancelBooking.
+   4. booking.fn_GetAvailableSlots(@BranchID, @PlayDate): TVF trả các slot còn trống (loại slot Held/Booked & bảo trì) -> gọi khi vẽ lịch /booking.html.
+   5. booking.fn_GetCommonFreeSlots(@BranchID, @PlayDate, @SlotID): tìm sân trống thay thế cùng khung giờ -> gọi khi dời sân bảo trì.
+   6. booking.fn_ExpandRecurringDates(@StartDate, @EndDate, @DaysOfWeekCsv): bung chuỗi '2,4,6' ra danh sách ngày cụ thể -> gọi trong usp_CreateRecurringBooking.
+
+D. 10 VIEWS (db/04_views.sql & db/04b_views_reporting_c.sql):
+   - analytics.vw_BranchDailyRevenue_Indexed (Indexed View): tổng hợp doanh thu theo chi nhánh & ngày -> gọi trên /manager.html & benchmark 50k.
+   - analytics.vw_UnifiedCashflow: gộp dòng tiền vào/ra (Payment + Refund) -> xem đối soát doanh thu.
+   - analytics.vw_DailyCourtSchedule: lịch tổng hợp toàn bộ sân trong ngày -> dùng cho lịch lễ tân.
+   - analytics.vw_PeakHourStats: thống kê khung giờ đông khách nhất -> biểu đồ /manager.html.
+   - analytics.vw_BranchRatings: điểm sao trung bình & số review mỗi chi nhánh -> hiển thị trên /welcome/ và /index.html.
+   - analytics.vw_BranchCourtCatalog: danh mục sân kèm tiện ích của từng chi nhánh -> trang đặt sân & báo cáo.
+   - analytics.vw_CustomerBookingHistory: lịch sử đặt sân tổng hợp của khách -> trang /my-bookings.html.
+   - analytics.vw_LowStockAlert: cảnh báo mặt hàng POS sắp hết tồn kho -> màn quản lý kho.
+   - analytics.vw_TopSellingProducts: top nước uống/phụ kiện bán chạy -> báo cáo /manager.html.
+   - analytics.vw_VoucherEffectiveness: thống kê lượt dùng & tổng tiền giảm của từng voucher -> báo cáo khuyến mãi.
+
+
+--------------------------------------------------------------------------------
+SLIDE 22 (14/16) — TRANSACTION & CONCURRENCY (usp_CreateBooking)
+--------------------------------------------------------------------------------
+- SP chính trên slide: booking.usp_CreateBooking (ảnh VS Code db/05_stored_procedures.sql).
+- Khi nào chạy: mọi yêu cầu đặt sân mới (từ khách đặt online lẫn lễ tân tạo đơn).
+- Cơ chế bảo vệ khi nhiều người bấm đặt trùng 1 sân cùng lúc:
+  1. BEGIN TRAN / TRY-CATCH: gom 3 lệnh INSERT (Bookings, BookingSlots, Invoices) thành
+     1 khối nguyên tử — lỗi ở bất kỳ bước nào thì ROLLBACK toàn bộ.
+  2. Lớp 1 (sp_getapplock theo BranchID + PlayDate + WITH (UPDLOCK, HOLDLOCK)):
+     xếp hàng các request cùng chi nhánh & cùng ngày, check trùng và ném THROW 50001
+     ('SLOT_ALREADY_BOOKED') -> API trả HTTP 409 Conflict. Chi nhánh/ngày khác vẫn chạy song song.
+  3. Lớp 2 (Filtered Unique Index UX_BookingSlots_NoDoubleBook): chốt chặn cuối ở tầng lưu trữ.
+- Kịch bản chứng minh trên slide (biểu đồ phải — chạy từ nút "Launch 10 Concurrent Bots!" trên /admin.html):
+  + Bắn 10 luồng đồng thời tạo 10 phiên SQL Server thật (@@SPID 86..95) cùng đặt Court 1, Slot 21.
+  + Kết quả thật: đúng 1 bot thắng (Bot #06 / SPID 88 -> HTTP 201), 9 bot còn lại bị chặn
+    (HTTP 409 / lỗi 50001), 0 đơn trùng.
+
+
+--------------------------------------------------------------------------------
+SLIDE 23 (15/16) — DATABASE SECURITY
+--------------------------------------------------------------------------------
+1. Lớp ứng dụng:
+   - Mật khẩu staff & customer: băm bcrypt trước khi lưu.
+   - Thanh toán: chuyển khoản chỉ mô phỏng mã giao dịch, không lưu thông tin thẻ.
+   - Chống SQL Injection: 100% query thật dùng tham số hóa (? / :keyword).
+     + Demo trên /admin.html (thẻ trên-phải): nhập `' OR 1=1 --` -> bản nối chuỗi lộ 20 sân,
+       bản tham số hóa trả 0 dòng.
+
+2. Lớp phân quyền SQL Server RBAC (db/07_security_roles.sql — ảnh VS Code):
+   - 4 Database Roles:
+     + role_customer: chỉ gọi các SP/view đặt sân, nạp ví, xem lịch sử của khách.
+     + role_receptionist: vận hành quầy (check-in, POS, thuê đồ, thu tiền, checkout).
+     + role_manager: quản lý chi nhánh, bảng giá, bảo trì, xem báo cáo; bị DENY DELETE
+       trên Bookings & Payments.
+     + role_sys_admin: quản trị hạ tầng (Branches, StaffUsers, SystemSettings, Holidays,
+       AuditLogs, view doanh thu).
+   - 2 lệnh DENY quyền riêng tư (dòng 104–105 trên ảnh VS Code):
+     + DENY SELECT, INSERT, UPDATE, DELETE ON SCHEMA::customer TO [role_sys_admin]
+       -> chặn Admin đọc/sửa toàn bộ dữ liệu khách, ví, thông báo, đánh giá.
+     + DENY SELECT (GuestName, GuestPhone) ON booking.Bookings TO [role_sys_admin]
+       -> chặn Admin đọc tên và SĐT khách vãng lai ở mức cột.
+   - Demo trên /admin.html (thẻ dưới-phải — nút "Run Live SQL Server Permission Probe"):
+     chạy thật `EXECUTE AS USER = 'user_sys_admin_demo'` -> đọc org.Branches & audit.AuditLogs
+     thành công (Allowed), đọc customer.Customers & booking.Bookings.GuestPhone bị SQL Server
+     chặn trả Error 229 (sau đó gọi REVERT trả phiên).
+
+
+--------------------------------------------------------------------------------
+SLIDE 24 (16/16) — SYNCHRONIZATION & VERIFICATION
+--------------------------------------------------------------------------------
+1. Bản đồ đồng bộ chức năng Web <-> DB (bảng 6 dòng trên slide):
+   - Đặt sân (/booking.html)          -> usp_CreateBooking           -> Bookings, BookingSlots, Invoices
+   - Thanh toán (/my-bookings.html)   -> usp_ConfirmBookingPayment   -> Payments, Invoices, Customers (+ Trigger Loyalty)
+   - Hủy & hoàn tiền                  -> usp_CancelBooking           -> Bookings, BookingSlots, Payments, WalletTransactions
+   - Bảo trì & dời sân (/manager.html)-> usp_CreateMaintenance... / usp_ReassignCourt... -> CourtMaintenance, Bookings, Notifications
+   - Quầy POS & trả sân (/staff.html) -> usp_CheckoutAndCompleteBooking (+ Trigger POS/Rental) -> Invoices, Products, EquipmentRentals, Payments
+   - Lịch cố định & Báo cáo           -> usp_CreateRecurringBooking / usp_GetManagerAnalytics -> RecurringPlans, vw_BranchDailyRevenue_Indexed
+
+2. 4 Cổng kiểm thử tự động (scripts/verify_gates.py — 33/33 PASS):
+   - Gate G1: reset sạch DB và chạy lại toàn bộ script 01..08b không lỗi (đúng 27 bảng + 1 bảng lịch sử).
+   - Gate G2: 18 test contract trực tiếp trên SQL Server (chống trùng slot, hoàn 100/50/0%,
+     trừ kho & lỗi 50010, cộng điểm/nâng hạng, DENY Error 229, Temporal history).
+   - Gate G3: 7 suite test API End-to-End (đặt sân, thanh toán, hủy, POS, bảo trì, SQLi, 10-bot concurrency).
+   - Gate G4: 8 test UI Smoke & Reporting (mọi trang trả HTTP 200, báo cáo khớp dữ liệu DB thật).
+================================================================================

@@ -1,0 +1,184 @@
+/* ==========================================================================
+   ShuttleSlot Flagship — Base, Typography & Global Layers (Spec 02 v3.0)
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--bg-obsidian);
+  color: var(--text-dark-primary);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-dark-primary);
+  min-height: 100svh;
+  overflow-x: clip;
+  line-height: 1.5;
+  transition: background-color 0.28s linear;
+}
+
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-emerald-bright);
+  outline-offset: 3px;
+}
+
+/* === TYPOGRAPHY SCALE (Spec 02 §3) === */
+.t-giant-telemetry {
+  font-family: var(--font-mono);
+  font-size: clamp(4.2rem, 10.6vw, 9.8rem);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+}
+
+.t-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5.2vw, 5.0rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+.t-headline {
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.6vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.t-context {
+  font-family: var(--font-display);
+  font-size: clamp(1.28rem, 2.15vw, 2.0rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+}
+
+.t-metric {
+  font-family: var(--font-mono);
+  font-size: clamp(1.45rem, 2.4vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+}
+
+.t-micro {
+  font-family: var(--font-display);
+  font-size: clamp(0.88rem, 1.0vw, 0.98rem);
+  font-weight: 400;
+  line-height: 1.56;
+}
+
+.t-eyebrow {
+  font-family: var(--font-mono);
+  font-size: clamp(0.66rem, 0.76vw, 0.76rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-emerald-bright);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.t-eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .t-eyebrow {
+  color: var(--accent-emerald-deep);
+}
+
+.is-emerald {
+  color: var(--accent-emerald-bright);
+}
+
+.is-lime {
+  color: var(--accent-shuttle-lime);
+}
+
+[data-theme="light"] .is-emerald {
+  color: var(--accent-emerald-deep);
+}
+
+/* === PERSISTENT LIVING CANVAS & FILM GRAIN === */
+#stage-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-canvas);
+  pointer-events: none;
+}
+
+.ambient-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.032;
+  transition: opacity 0.4s ease;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body.theme-light-mode .ambient-grain {
+  opacity: 0.01;
+}
+
+/* === REDUCED MOTION === */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

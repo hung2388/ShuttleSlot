@@ -1,0 +1,78 @@
+/* ==========================================================================
+   ShuttleSlot Flagship — Design Tokens (Spec 02 v3.0)
+   ========================================================================== */
+:root {
+  /* === CHƯƠNG I & IV: OBSIDIAN & EXECUTIVE MIDNIGHT === */
+  --bg-obsidian: #05080f;
+  --bg-arena-deep: #060c14;
+  --bg-pine-deep: #071117;
+  --bg-dusk-navy: #0a121c;
+  --bg-midnight: #060e14;
+  --bg-deep-slate: #070e12;
+
+  --surface-dark-glass: rgba(12, 22, 34, 0.64);
+  --surface-dark-elevated: rgba(17, 30, 44, 0.84);
+  --border-dark-hairline: rgba(248, 250, 252, 0.11);
+  --border-dark-strong: rgba(248, 250, 252, 0.22);
+  --text-dark-primary: #f8fafc;
+  --text-dark-secondary: #94a3b8;
+  --text-dark-muted: rgba(248, 250, 252, 0.22);
+
+  /* === CHƯƠNG II & III: ARCHITECTURAL DAYLIGHT === */
+  --bg-porcelain: #f4f7f5;
+  --bg-soft-stone: #edf2ef;
+  --bg-warm-ivory: #f6f7f4;
+  --bg-golden-afternoon: #efe7d8;
+
+  --surface-light-card: #ffffff;
+  --surface-light-glass: rgba(255, 255, 255, 0.84);
+  --border-light-hairline: rgba(11, 18, 32, 0.10);
+  --border-light-strong: rgba(11, 18, 32, 0.22);
+  --text-light-primary: #0b1220;
+  --text-light-secondary: #475569;
+  --text-light-muted: rgba(11, 18, 32, 0.36);
+
+  /* === SIGNATURE BRAND ACCENTS === */
+  --accent-emerald: #10b981;
+  --accent-emerald-bright: #34d399;
+  --accent-emerald-deep: #059669;
+  --accent-emerald-glow: rgba(16, 185, 129, 0.28);
+  --accent-shuttle-lime: #d9f99d;
+  --accent-gold: #f59e0b;
+  --accent-brass: #b45309;
+
+  /* === MEMBERSHIP METALLIC SHADERS (SCENE 15) === */
+  --tier-bronze-bg: linear-gradient(135deg, #3b2314 0%, #8a562a 48%, #24140c 100%);
+  --tier-silver-bg: linear-gradient(135deg, #2e3b4e 0%, #9fb0c4 48%, #1c2635 100%);
+  --tier-gold-bg: linear-gradient(135deg, #52360c 0%, #dfa93f 50%, #2f1e05 100%);
+  --tier-platinum-bg: linear-gradient(135deg, #0b1220 0%, #15362e 50%, #05080f 100%);
+
+  /* === SCRIM OVERLAYS === */
+  --scrim-bottom-dark: linear-gradient(to top, rgba(5, 8, 15, 0.88) 0%, rgba(5, 8, 15, 0.38) 52%, rgba(5, 8, 15, 0.08) 100%);
+  --scrim-left-dark: linear-gradient(to right, rgba(5, 8, 15, 0.88) 0%, rgba(5, 8, 15, 0.42) 48%, transparent 100%);
+
+  /* === TYPOGRAPHY & MOTION === */
+  --font-display: 'Barlow Condensed', 'Be Vietnam Pro', sans-serif;
+  --font-mono: 'Be Vietnam Pro', sans-serif;
+  --ease-shuttle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  /* === LAYOUT & Z-INDEX === */
+  --header-h: 64px;
+  --container-max: 1360px;
+  --gutter-x: clamp(20px, 4.5vw, 72px);
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  --z-backdrop: 0;
+  --z-scenes: 10;
+  --z-canvas: 12;
+  --z-sprite: 15;
+  --z-copy: 20;
+  --z-header: 100;
+  --z-popover: 150;
+  --z-modal: 200;
+  --z-curtain: 300;
+}

@@ -1,0 +1,438 @@
+/* ==========================================================================
+   ShuttleSlot Flagship — Signature Components (v5.5)
+   Scroll Cue · Hotspots · Animal-Engraved Metallic Tier Cards · CTA · Modal
+   ========================================================================== */
+
+/* === MINIMAL SCROLL CUE (SCENE 01) === */
+.scroll-cue {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.scroll-cue__text {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: rgba(248, 250, 252, 0.58);
+}
+
+.scroll-cue__line {
+  width: 1px;
+  height: 42px;
+  background: rgba(248, 250, 252, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+
+.scroll-cue__drop {
+  position: absolute;
+  top: -14px;
+  left: 0;
+  width: 1px;
+  height: 16px;
+  background: linear-gradient(to bottom, transparent, var(--accent-emerald-bright));
+  animation: scrollDrop 2.0s var(--ease-shuttle) infinite;
+}
+
+@keyframes scrollDrop {
+  0% { transform: translateY(0); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(56px); opacity: 0; }
+}
+
+/* === MAGNETIC CTA BUTTONS === */
+.btn-primary-luminous {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 30px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: #05110d;
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  border: 1px solid rgba(217, 249, 157, 0.55);
+  box-shadow: 0 12px 36px rgba(16, 185, 129, 0.32);
+  cursor: pointer;
+  transition: box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.btn-primary-luminous:hover {
+  box-shadow: 0 16px 46px rgba(16, 185, 129, 0.52);
+  filter: brightness(1.06);
+}
+
+.btn-primary-luminous.is-gripping {
+  box-shadow: 0 0 0 6px rgba(217, 249, 157, 0.28), 0 18px 56px rgba(16, 185, 129, 0.72);
+  filter: brightness(1.12);
+}
+
+.btn-glass-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 28px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text-dark-primary);
+  background: rgba(248, 250, 252, 0.05);
+  border: 1px solid rgba(248, 250, 252, 0.22);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-glass-outline:hover {
+  border-color: var(--accent-emerald-bright);
+  background: rgba(16, 185, 129, 0.14);
+  box-shadow: 0 0 28px rgba(16, 185, 129, 0.22);
+}
+
+/* Removed round info hotspot buttons per v5.5 polish */
+@keyframes hotspotPulse {
+  0% { transform: scale(1); opacity: 0.85; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* === ANIMAL-ENGRAVED LUXURY METALLIC TIER CARDS (SCENE 16 · COMPACT TOP-ALIGNED) === */
+.tier-card {
+  position: relative;
+  min-height: 224px;
+  border-radius: 20px;
+  padding: 16px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  overflow: hidden;
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tier-card[data-tier="bronze"] { background: var(--tier-bronze-bg); color: rgba(251, 191, 146, 0.36); }
+.tier-card[data-tier="silver"] { background: var(--tier-silver-bg); color: rgba(226, 232, 240, 0.38); }
+.tier-card[data-tier="gold"] {
+  background: var(--tier-gold-bg);
+  color: rgba(253, 224, 71, 0.42);
+  border-color: rgba(251, 191, 36, 0.44);
+}
+.tier-card[data-tier="platinum"] {
+  background: var(--tier-platinum-bg);
+  color: rgba(110, 231, 183, 0.50);
+  border-color: rgba(52, 211, 153, 0.58);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.62), 0 0 34px rgba(16, 185, 129, 0.20), inset 0 1px 0 rgba(217, 249, 157, 0.32);
+}
+
+/* Native Generated Metallic Animal Card Artwork Layer (Zero SVG Doodles!) */
+.tier-card__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 44%;
+  transform: scale(1.06);
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.45s var(--ease-shuttle);
+}
+
+.tier-card__art.is-loaded {
+  opacity: 1;
+}
+
+.tier-card:hover .tier-card__art.is-loaded {
+  transform: scale(1.10);
+}
+
+.tier-card__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(96deg, rgba(5, 8, 15, 0.78) 0%, rgba(5, 8, 15, 0.44) 50%, rgba(5, 8, 15, 0.04) 100%);
+}
+
+.tier-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(280px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.24), transparent 65%);
+}
+
+.tier-card:hover::after {
+  opacity: 1;
+}
+
+.tier-card__top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tier-card__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.tier-card__chip {
+  width: 24px;
+  height: 17px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08));
+  position: relative;
+}
+
+.tier-card__chip::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 2px;
+}
+
+.tier-card__name {
+  font-family: var(--font-mono);
+  font-size: 0.80rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #ffffff;
+}
+
+.tier-card__discount {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--accent-shuttle-lime);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(5, 8, 15, 0.46);
+  border: 1px solid rgba(217, 249, 157, 0.34);
+}
+
+.tier-card__meta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.tier-card__threshold {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  color: rgba(248, 250, 252, 0.86);
+}
+
+.tier-card__pass {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(217, 249, 157, 0.92);
+}
+
+.tier-card__perks {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 auto;
+}
+
+.tier-card__perk-item {
+  position: relative;
+  padding-left: 17px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #f8fafc;
+}
+
+.tier-card__perk-item::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-shuttle-lime);
+}
+
+.tier-card__foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.16);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: rgba(248, 250, 252, 0.64);
+}
+
+/* === CORPORATE PARTNER MODAL (#partner-modal) === */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(5, 8, 15, 0.80);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-dialog {
+  width: min(520px, 94vw);
+  max-height: 90svh;
+  overflow-y: auto;
+  border-radius: 24px;
+  background: rgba(9, 17, 26, 0.96);
+  border: 1px solid var(--border-dark-strong);
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.68);
+  padding: 28px 28px 24px;
+  color: var(--text-dark-primary);
+  transform: translateY(18px) scale(0.98);
+  transition: transform 0.3s var(--ease-shuttle);
+}
+
+.modal-backdrop.is-open .modal-dialog {
+  transform: translateY(0) scale(1);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.modal-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-dark-hairline);
+  background: rgba(248, 250, 252, 0.04);
+  color: var(--text-dark-primary);
+  cursor: pointer;
+  font-size: 1.1rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.modal-close:hover {
+  border-color: var(--accent-emerald);
+}
+
+.form-field {
+  margin-bottom: 14px;
+}
+
+.form-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dark-secondary);
+  margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-dark-hairline);
+  background: rgba(5, 10, 18, 0.72);
+  color: var(--text-dark-primary);
+  font-size: 0.92rem;
+  transition: border-color 0.2s ease;
+}
+
+.form-input:focus {
+  border-color: var(--accent-emerald);
+  outline: none;
+}
+
+.form-input.is-invalid {
+  border-color: #fb7185;
+}
+
+.field-error {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.78rem;
+  color: #fb7185;
+  min-height: 1em;
+}
+
+.modal-success {
+  text-align: center;
+  padding: 18px 8px;
+  display: none;
+}
+
+.modal-success.is-visible {
+  display: block;
+}
+
+.modal-success__badge {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid var(--accent-emerald);
+  color: var(--accent-emerald-bright);
+  font-size: 1.4rem;
+  margin-bottom: 14px;
+}

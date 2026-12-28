@@ -1,0 +1,237 @@
+================================================================================
+SHUTTLESLOT — PROBLEM STATEMENT, BUSINESS RULES & DATABASE DESIGN SPECIFICATION
+Course: Database Lab (Microsoft SQL Server 2022/2025 + FastAPI)
+Database: ShuttleSlotDB (6 Domain Schemas · 27 Base Tables + 1 Temporal History)
+================================================================================
+
+1. PROBLEM STATEMENT (REAL-WORLD OPERATIONAL CHALLENGES)
+--------------------------------------------------------------------------------
+Badminton is one of the highest-frequency indoor sports in Vietnam, yet most
+multi-branch court chains still rely on phone calls, Zalo chat, and manual
+spreadsheets. As court volume scales across branches and peak hours, four
+critical data and operational failures emerge:
+
+  [P1] Double-Booking During Peak Hours (17:00 - 21:00)
+       Multiple players or walk-in receptionists attempt to reserve the same
+       court at the same time slot. Without atomic database locking, two
+       bookings overwrite or collide on identical slots.
+
+  [P2] Complex Dynamic Pricing & Historical Price Drift
+       Court rates vary across 4 independent dimensions: Branch (3) x Court
+       Type (Standard/VIP/Competition) x Day Category (Weekday/Weekend/Holiday)
+       x Time Band (OffPeak/Normal/Peak/LateNight) = 108 distinct price rules.
+       A single 90-minute booking (e.g., 16:30 - 18:00) spans two time bands
+       with different prices, and updating rates later must never alter past
+       invoices.
+
+  [P3] Unpaid Ghost Holds, Late Cancellations & Sudden Maintenance
+       Unpaid reservations block prime courts indefinitely unless automatically
+       expired. Ad-hoc cancellations cause refund disputes, while emergency
+       court maintenance requires identifying affected bookings and reassigning
+       players (e.g., free upgrade to an available VIP court) without data loss.
+
+  [P4] Disconnected POS / Rentals, Zero Analytics & Customer PII Exposure
+       Drinks, shuttlecocks, and rented rackets/shoes tracked outside the
+       booking invoice lead to negative stock, unreturned rental gear, and
+       manual revenue reconciliation. Meanwhile, giving system administrators
+       unrestricted SELECT access exposes customer phone numbers and emails.
+
+
+2. BUSINESS RULES & FUNCTIONAL REQUIREMENTS (THE BASIS FOR DATA DESIGN)
+--------------------------------------------------------------------------------
+Before drawing any ERD, every business rule is formalized so that every table,
+key, constraint, trigger, and stored procedure traces directly to a requirement.
+
+[Domain A — Organization, Courts & Dynamic Pricing (Schema: org)]
+  BR-01  The chain operates multiple branches (currently 3: HN-HBT, HN-CG,
+         HCM-Q7), each with Weekday (06:00-22:00) and Weekend (05:00-23:00)
+         operating hours and geographic coordinates for map discovery.
+  BR-02  Each branch contains multiple indoor courts (20 total) categorized by
+         CourtType (Standard, VIP, Competition) and SurfaceType (PVC, Wood,
+         Cement), with many-to-many court amenities (BWF mat, LED, AC, Wifi).
+  BR-03  Playable time is discretized into 36 fixed 30-minute TimeSlots from
+         05:00 to 23:00, classified into 4 TimeBands: OffPeak, Normal, Peak,
+         and LateNight.
+  BR-04  PricingRules define PricePerSlot by (Branch, CourtType, DayCategory,
+         TimeBand), where Holidays override Weekday/Weekend. Every price change
+         must preserve a queryable historical timeline (Temporal Versioning)
+         and an explicit audit log.
+  BR-05  Courts with existing bookings must NEVER be hard-deleted; only soft
+         deletion (IsDeleted = 1) is permitted.
+
+[Domain B — Booking, Concurrency, Cancellation & Recurring (Schema: booking)]
+  BR-06  Both registered Customers and unauthenticated Guests (name + phone)
+         can book one or more 30-minute slots across courts.
+  BR-07  A court-date-slot combination can only be actively Held or Booked by
+         at most ONE booking at any instant, enforced under concurrent load.
+  BR-08  Online Prepaid bookings enter PendingPayment with a 15-minute hold
+         timeout; unpaid holds expire automatically and release their slots.
+  BR-09  Cancellation refund policy is strictly time-based:
+           >= 24 hours before play -> 100% refund
+            6 to 24 hours before   ->  50% refund
+           < 6 hours before play   ->   0% refund
+         Member refunds credit their internal Wallet immediately; Guest refunds
+         record a PendingBankTransfer transaction.
+  BR-10  Customers may book weekly RecurringPlans (skipping conflicting dates)
+         with an automatic 5% recurring discount, and may apply Vouchers
+         subject to MinOrderAmount, MaxDiscountAmount, validity window, and
+         per-user / global usage quotas.
+  BR-11  Rescheduling moves active slots atomically and recalculates subtotal.
+         When Manager schedules emergency CourtMaintenance, conflicting
+         bookings are flagged (NeedsReassignment = 1), notified, and eligible
+         for free reassignment to any free replacement court (including VIP).
+
+[Domain C — Membership Tiers, Loyalty & Wallet (Schema: customer)]
+  BR-12  Members progress automatically through 4 Tiers based on TotalSpent:
+           Bronze   (0 VND):        0% court discount, PayLater = No
+           Silver   (2,000,000):    5% court discount, PayLater = No
+           Gold     (5,000,000):   10% court discount, PayLater <= 2 unpaid
+           Platinum (10,000,000):  15% court discount, PayLater <= 5 unpaid
+  BR-13  Completed payments earn 1 LoyaltyPoint per 10,000 VND and trigger
+         automatic tier upgrade + customer notification. Every Wallet change
+         (top-up, booking payment, refund) records an immutable ledger entry.
+  BR-14  Only Customers with a Completed booking may submit a 1-5 star Review.
+
+[Domain D — POS Inventory & Equipment Rentals (Schema: pos)]
+  BR-15  Each branch maintains its own POS catalog (Consumable drinks/shuttles
+         and Rental gear). Selling POS items deducts StockQuantity atomically
+         and rolls back on insufficient stock.
+  BR-16  Rented rackets/shoes are tracked per Invoice; checkout/completion of
+         a booking is blocked (409) until all rented items are marked Returned
+         or Damaged (with optional damage fee).
+
+[Domain E — Security, RBAC & PII Privacy (Schemas: org, customer, audit)]
+  BR-17  Four distinct database roles exist: role_customer, role_staff,
+         role_manager, and role_sys_admin.
+  BR-18  Privacy-by-Design: role_sys_admin manages branches, staff accounts,
+         settings, and non-PII audit logs, but is explicitly DENIED access to
+         the entire customer schema and to GuestName/GuestPhone columns on
+         booking.Bookings at the SQL Server engine level (Error 229).
+
+
+3. DATA ANALYSIS: DERIVING ENTITIES & RELATIONSHIPS FROM BUSINESS RULES
+--------------------------------------------------------------------------------
+Tracing BR-01..BR-18 directly yields 27 physical tables organized into 6 clean
+domain schemas (plus 1 System-Versioned Temporal History table):
+
+  1. Schema `org` (11 tables + 1 history):
+     Branches --1:N--> BranchOperatingHours (BR-01)
+     Branches --1:N--> Courts --M:N--> Amenities via CourtAmenities (BR-02)
+     TimeSlots (36 fixed slots) & Holidays (BR-03, BR-04)
+     Branches --1:N--> PricingRules + PricingRulesHistory [Temporal] (BR-04)
+     Branches --1:N--> StaffUsers; SystemSettings (BR-17)
+     Courts   --1:N--> CourtMaintenance (BR-11)
+
+  2. Schema `customer` (5 tables):
+     MembershipTiers --1:N--> Customers (BR-12)
+     Customers --1:N--> WalletTransactions, Notifications, Reviews (BR-13, BR-14)
+
+  3. Schema `booking` (7 tables):
+     Vouchers --1:N--> VoucherUsages (BR-10)
+     RecurringPlans --1:N--> Bookings (BR-10)
+     Bookings --1:N--> BookingSlots <--N:1-- Courts & TimeSlots (BR-06, BR-07)
+     Bookings --1:1--> Invoices --1:N--> Payments (BR-08, BR-09)
+
+  4. Schema `pos` (3 tables):
+     Branches --1:N--> Products (BR-15)
+     Invoices --1:N--> InvoiceProductItems <--N:1-- Products (BR-15)
+     Invoices --1:N--> EquipmentRentals    <--N:1-- Products (BR-16)
+
+  5. Schema `audit` (1 table):
+     AuditLogs (non-PII administrative & pricing change trail, BR-04, BR-18)
+
+  6. Schema `analytics` (0 base tables; 10 Views + 1 Analytics SP):
+     1 Indexed View (vw_BranchDailyRevenue_Indexed) + 9 operational/reporting
+     views powering dashboards without duplicating base transactional data.
+
+  KEY MODELING DECISION — Why split `booking.BookingSlots` from `booking.Bookings`?
+  A naive design stores (CourtID, PlayDate, StartTime, EndTime) directly on
+  Bookings. That breaks down because:
+    (a) Overlapping range checks cannot be enforced with a simple UNIQUE index.
+    (b) Multi-court bookings or cross-band slots (e.g., 16:30 Normal + 17:00 Peak)
+        cannot store distinct per-slot prices cleanly.
+  Decomposing into `BookingSlots (BookingID, CourtID, PlayDate, SlotID, UnitPrice,
+  SlotStatus)` allows a single Filtered Unique Index on (CourtID, PlayDate, SlotID)
+  WHERE SlotStatus IN ('Held','Booked') to guarantee physical double-booking
+  prevention while storing exact per-slot price snapshots.
+
+
+4. SCHEMA REFINEMENT & NORMALIZATION (ITERATIVE DESIGN)
+--------------------------------------------------------------------------------
+After drafting the initial entities, the schema is refined in 4 concrete ways:
+
+  1. 3NF / BCNF Decomposition:
+     - M:N Courts <-> Amenities resolved via junction table `org.CourtAmenities`.
+     - Operating hours factored into `org.BranchOperatingHours` (no repeating
+       Weekday/Weekend columns on `org.Branches`).
+     - Dynamic pricing matrix normalized into `org.PricingRules` instead of
+       embedding price columns on `org.Courts`.
+
+  2. Controlled Denormalization & Historical Snapshots:
+     - `UnitPrice` is snapshotted on `booking.BookingSlots`, `pos.InvoiceProductItems`,
+       and `pos.EquipmentRentals` so future rate changes never mutate past bills.
+     - 5 `PERSISTED` Computed Columns (`TimeSlots.SlotDurationMinutes`,
+       `Invoices.TotalDiscount`, `Invoices.FinalAmount`,
+       `InvoiceProductItems.LineTotal`, `EquipmentRentals.TotalRentalFee`) ensure
+       arithmetic consistency and allow indexing/fast reads.
+
+  3. Temporal Versioning & Referential Safety:
+     - `org.PricingRules` upgraded to `SYSTEM_VERSIONING = ON` backed by
+       `org.PricingRulesHistory` for zero-code point-in-time `AS OF` queries.
+     - Soft Delete (`IsDeleted`) + `INSTEAD OF DELETE` trigger prevents losing
+       historical booking references when retiring a court.
+
+  4. Physical Concurrency & Performance Tuning:
+     - Filtered Unique Index `UX_BookingSlots_ActiveLock` + `SERIALIZABLE` /
+       `UPDLOCK, HOLDLOCK` prevents race conditions.
+     - Indexed View `analytics.vw_BranchDailyRevenue_Indexed` (`WITH SCHEMABINDING`)
+       + Composite Covering Indexes (`IX_Bookings_GuestPhone`, etc.) accelerate
+       high-volume reporting and guest lookup.
+
+
+5. DATA-TO-FEATURE ALIGNMENT MATRIX (SYNCING SCHEMA WITH APPLICATION)
+--------------------------------------------------------------------------------
+Every web feature maps 1-to-1 to concrete SQL Server objects (zero orphan tables):
+
+  Web Page / Flow            | Core Tables Touched                   | DB Objects Invoked
+  ---------------------------+---------------------------------------+--------------------------------------
+  Welcome & Branch Map       | Branches, BranchOperatingHours,       | vw_BranchRatings, vw_BranchCourtCatalog
+  (/welcome/, /index.html)   | Courts, Reviews                       |
+  ---------------------------+---------------------------------------+--------------------------------------
+  30-Min Matrix Booking &    | Bookings, BookingSlots, Invoices,     | fn_GetAvailableSlots, fn_GetSlotUnitPrice,
+  Recurring + Voucher        | Payments, Vouchers, VoucherUsages,    | usp_CreateBooking, usp_CreateRecurringBooking,
+  (/booking.html)            | RecurringPlans                        | usp_ConfirmBookingPayment, trg_BookingSlots
+  ---------------------------+---------------------------------------+--------------------------------------
+  Guest Lookup, Cancel &     | Bookings, Invoices, Payments,         | fn_CalculateRefundRate, usp_CancelBooking,
+  Reschedule (/my-bookings)  | WalletTransactions, Reviews           | usp_RescheduleBooking, usp_ReassignCourt...
+  ---------------------------+---------------------------------------+--------------------------------------
+  Customer Profile & Wallet  | Customers, MembershipTiers,           | usp_TopUpWallet,
+  (/profile.html)            | WalletTransactions, Notifications     | trg_Payments_UpdateLoyaltyAndTier
+  ---------------------------+---------------------------------------+--------------------------------------
+  Staff POS, Rentals & K80   | Products, InvoiceProductItems,        | trg_InvoiceProductItems_AfterChange,
+  Receipt (/staff.html)      | EquipmentRentals, Invoices, Payments  | trg_EquipmentRentals_AfterChange,
+                             |                                       | pos.usp_CheckoutAndCompleteBooking
+  ---------------------------+---------------------------------------+--------------------------------------
+  Manager Analytics, Pricing | PricingRules (+History),              | vw_BranchDailyRevenue_Indexed (NOEXPAND),
+  AS OF & Maintenance        | CourtMaintenance, Invoices, Courts    | usp_GetManagerAnalytics,
+  (/manager.html)            |                                       | org.usp_CreateMaintenanceAndDetectConflicts
+  ---------------------------+---------------------------------------+--------------------------------------
+  Admin RBAC & DB Lab Demo   | StaffUsers, Branches, AuditLogs,      | role_sys_admin (DENY PII Error 229),
+  (/admin.html)              | BookingSlots (N-Bot @@SPID test)      | Parameterized vs Vulnerable SQLi Sandbox
+
+
+6. ERD DRAWING GUIDE (FOR SLIDE 5 DIAGRAM)
+--------------------------------------------------------------------------------
+When drawing the clean visual ERD for Slide 5, group the 27 tables into 5 visual
+color-coded zones (mirroring docs/ERD_and_Relational_Schema.md):
+  - Zone 1 [Blue — org]: Branches, BranchOperatingHours, Courts, Amenities,
+    CourtAmenities, TimeSlots, Holidays, PricingRules (+PricingRulesHistory),
+    CourtMaintenance, StaffUsers, SystemSettings
+  - Zone 2 [Green — customer]: MembershipTiers, Customers, WalletTransactions,
+    Notifications, Reviews
+  - Zone 3 [Red/Crimson — booking (Core Spine)]: Vouchers, VoucherUsages,
+    RecurringPlans, Bookings, BookingSlots [UNIQUE ActiveLock], Invoices, Payments
+  - Zone 4 [Amber — pos]: Products, InvoiceProductItems, EquipmentRentals
+  - Zone 5 [Gray — audit]: AuditLogs
+  (Highlight the central spine: Branches -> Courts -> BookingSlots <- Bookings -> Invoices -> Payments/POS)
+================================================================================

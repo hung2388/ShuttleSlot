@@ -3,9 +3,8 @@ from __future__ import annotations
 import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
-
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.app.db.session import exec_sp_resultsets
@@ -64,4 +63,7 @@ def health_check():
 
 # Mount Frontend static files at "/" (same origin -> zero CORS issues)
 if FRONTEND_DIR.exists():
+    @app.get("/", include_in_schema=False)
+    def welcome_redirect():
+        return RedirectResponse("/welcome/")
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

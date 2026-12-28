@@ -35,13 +35,13 @@ export async function renderNavbar(activePath = '') {
 
   let roleLinks = '';
   if (user?.role === 'Customer') {
-    roleLinks = `<li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'profile' ? 'active fw-bold' : ''}" href="/profile.html"><i class="bi bi-person-badge"></i> Hồ sơ &amp; Ví</a></li>`;
+    roleLinks = `<li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'profile' ? 'active fw-bold' : ''}" href="/profile.html"><i class="bi bi-person-badge"></i> Profile &amp; Wallet</a></li>`;
   } else if (user?.role === 'Staff') {
-    roleLinks = `<li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'staff' ? 'active fw-bold' : ''}" href="/staff.html"><i class="bi bi-shop"></i> Quầy POS</a></li>`;
+    roleLinks = `<li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'staff' ? 'active fw-bold' : ''}" href="/staff.html"><i class="bi bi-shop"></i> Counter POS</a></li>`;
   } else if (user?.role === 'Manager') {
     roleLinks = `
-      <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'staff' ? 'active fw-bold' : ''}" href="/staff.html"><i class="bi bi-shop"></i> Quầy POS</a></li>
-      <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'manager' ? 'active fw-bold' : ''}" href="/manager.html"><i class="bi bi-graph-up-arrow"></i> Quản lý</a></li>`;
+      <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'staff' ? 'active fw-bold' : ''}" href="/staff.html"><i class="bi bi-shop"></i> Counter POS</a></li>
+      <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'manager' ? 'active fw-bold' : ''}" href="/manager.html"><i class="bi bi-graph-up-arrow"></i> Manager</a></li>`;
   } else if (user?.role === 'Admin') {
     roleLinks = `<li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'admin' ? 'active fw-bold' : ''}" href="/admin.html"><i class="bi bi-shield-lock"></i> Admin &amp; DB Lab</a></li>`;
   }
@@ -55,7 +55,7 @@ export async function renderNavbar(activePath = '') {
           <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="ss-notif-badge">0</span>
         </a>
         <div class="dropdown-menu dropdown-menu-end p-2" style="width:320px;max-height:360px;overflow-y:auto" id="ss-notif-list">
-          <div class="small text-muted px-2">Đang tải thông báo...</div>
+          <div class="small text-muted px-2">Loading notifications...</div>
         </div>
       </li>`;
   }
@@ -68,26 +68,27 @@ export async function renderNavbar(activePath = '') {
         ${user.role === 'Customer'
           ? `<a href="/profile.html" class="badge bg-light text-dark border text-decoration-none text-truncate" style="max-width:210px" title="${user.role}: ${displayName}"><i class="bi bi-person-circle text-success me-1"></i>${displayName}</a>`
           : `<span class="badge bg-light text-dark border text-truncate" style="max-width:210px" title="${user.role}: ${displayName}">${user.role}: ${displayName}</span>`}
-        <button class="btn btn-sm btn-outline-light text-nowrap flex-shrink-0" id="ss-logout-btn">Đăng xuất</button>
+        <button class="btn btn-sm btn-outline-light text-nowrap flex-shrink-0" id="ss-logout-btn">Sign Out</button>
       </li>`
-    : `<li class="nav-item"><a class="btn btn-sm btn-emerald text-nowrap" href="/login.html"><i class="bi bi-person-circle"></i> Đăng nhập / Demo</a></li>`;
+    : `<li class="nav-item"><a class="btn btn-sm btn-emerald text-nowrap" href="/login.html"><i class="bi bi-person-circle"></i> Sign In / Demo</a></li>`;
 
   navHost.innerHTML = `
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
       <div class="container-fluid px-3">
-        <a class="navbar-brand text-white" href="/index.html">
-          <i class="bi bi-trophy-fill text-success me-1"></i> ShuttleSlot
+        <a class="navbar-brand text-white d-flex align-items-center gap-2" href="/welcome/" title="ShuttleSlot Welcome">
+          <img src="/assets/icons/logo-64.png" alt="ShuttleSlot" width="26" height="26" style="border-radius:6px">
+          <span>ShuttleSlot</span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ssNav">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="ssNav">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
-            <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'index' ? 'active fw-bold' : ''}" href="/index.html"><i class="bi bi-map"></i> Bản đồ sân</a></li>
-            <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'booking' ? 'active fw-bold' : ''}" href="/booking.html"><i class="bi bi-calendar-check"></i> Đặt sân</a></li>
-            <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'pricing' ? 'active fw-bold' : ''}" href="/pricing.html"><i class="bi bi-tags"></i> Bảng giá</a></li>
-            <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'my-bookings' ? 'active fw-bold' : ''}" href="/my-bookings.html"><i class="bi bi-ticket-perforated"></i> Tra cứu</a></li>
-            <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'about' ? 'active fw-bold' : ''}" href="/about.html"><i class="bi bi-info-circle"></i> Giới thiệu</a></li>
+            <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'index' ? 'active fw-bold' : ''}" href="/index.html"><i class="bi bi-map"></i> Court Map</a></li>
+            <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'booking' ? 'active fw-bold' : ''}" href="/booking.html"><i class="bi bi-calendar-check"></i> Book Court</a></li>
+            <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'pricing' ? 'active fw-bold' : ''}" href="/pricing.html"><i class="bi bi-tags"></i> Pricing</a></li>
+            <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'my-bookings' ? 'active fw-bold' : ''}" href="/my-bookings.html"><i class="bi bi-ticket-perforated"></i> My Bookings</a></li>
+            <li class="nav-item"><a class="nav-link text-nowrap ${activePath === 'about' ? 'active fw-bold' : ''}" href="/about.html"><i class="bi bi-info-circle"></i> About</a></li>
             ${roleLinks}
           </ul>
           <ul class="navbar-nav align-items-center">${rightHtml}</ul>
@@ -108,7 +109,7 @@ export async function renderNavbar(activePath = '') {
         badge.classList.remove('d-none');
       }
       if (!data.notifications.length) {
-        list.innerHTML = '<div class="small text-muted p-2">Chưa có thông báo nào.</div>';
+        list.innerHTML = '<div class="small text-muted p-2">No notifications yet.</div>';
       } else {
         list.innerHTML = data.notifications.map(n => `
           <div class="p-2 border-bottom ${n.IsRead ? '' : 'bg-light'}">
@@ -128,30 +129,34 @@ export function renderFooter() {
       <div class="container py-4">
         <div class="row g-3 align-items-start">
           <div class="col-md-5">
-            <div class="fw-bold fs-5 text-white mb-1"><i class="bi bi-trophy-fill text-success me-1"></i> ShuttleSlot</div>
-            <p class="small text-secondary mb-0">Hệ thống đặt sân cầu lông đa chi nhánh &amp; quản lý vận hành sân chuyên nghiệp. Dữ liệu thời gian thực trên nền tảng Microsoft SQL Server.</p>
+            <div class="fw-bold fs-5 text-white mb-1 d-flex align-items-center gap-2">
+              <img src="/assets/icons/logo-64.png" alt="ShuttleSlot" width="24" height="24" style="border-radius:6px">
+              <span>ShuttleSlot</span>
+            </div>
+            <p class="small text-secondary mb-0">Multi-branch badminton court booking &amp; venue operations platform. Real-time transactional integrity powered by Microsoft SQL Server.</p>
           </div>
           <div class="col-6 col-md-3">
-            <div class="small fw-semibold text-white mb-2">Khám phá</div>
+            <div class="small fw-semibold text-white mb-2">Explore</div>
             <ul class="list-unstyled small mb-0 d-flex flex-column gap-1">
-              <li><a href="/index.html">Bản đồ sân</a></li>
-              <li><a href="/booking.html">Đặt sân online</a></li>
-              <li><a href="/pricing.html">Bảng giá động</a></li>
-              <li><a href="/about.html">Giới thiệu &amp; Đánh giá</a></li>
+              <li><a href="/welcome/">Welcome Page</a></li>
+              <li><a href="/index.html">Branch Map</a></li>
+              <li><a href="/booking.html">Book a Court</a></li>
+              <li><a href="/pricing.html">Dynamic Pricing</a></li>
+              <li><a href="/about.html">About &amp; Reviews</a></li>
             </ul>
           </div>
           <div class="col-6 col-md-4">
-            <div class="small fw-semibold text-white mb-2">Khách hàng</div>
+            <div class="small fw-semibold text-white mb-2">Account</div>
             <ul class="list-unstyled small mb-0 d-flex flex-column gap-1">
-              <li><a href="/my-bookings.html">Tra cứu &amp; Lịch đặt của tôi</a></li>
-              <li><a href="/profile.html">Hồ sơ, Hạng thành viên &amp; Ví</a></li>
-              <li><a href="/login.html">Đăng nhập / Tài khoản Demo</a></li>
+              <li><a href="/my-bookings.html">Lookup &amp; My Bookings</a></li>
+              <li><a href="/profile.html">Profile, Membership &amp; Wallet</a></li>
+              <li><a href="/login.html">Sign In / Demo Accounts</a></li>
             </ul>
           </div>
         </div>
         <div class="border-top border-secondary border-opacity-25 mt-3 pt-3 d-flex flex-wrap justify-content-between small text-secondary gap-2">
-          <span>© 2026 ShuttleSlot — Hệ thống đặt sân cầu lông</span>
-          <span>Chính sách hủy: ≥24h hoàn 100% · 6–24h hoàn 50% · &lt;6h không hoàn</span>
+          <span>© 2026 ShuttleSlot — Badminton Court Booking System</span>
+          <span>Cancellation policy: ≥24h 100% refund · 6–24h 50% refund · &lt;6h no refund</span>
         </div>
       </div>
     </footer>`;

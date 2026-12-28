@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ShuttleSlot — Bản đồ & Đặt sân cầu lông</title>
-  <link rel="icon" href="data:,">
+  <title>ShuttleSlot — Branch Map &amp; Court Booking</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16x16.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#059669">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -17,13 +23,13 @@
   <main class="container py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
       <div>
-        <h3 class="fw-bold mb-1">Hệ thống sân cầu lông ShuttleSlot</h3>
-        <p class="text-muted mb-0">Chọn chi nhánh trên bản đồ (2 cơ sở Hà Nội, 1 cơ sở TP.HCM) — Đặt sân không cần đăng nhập!</p>
+        <h3 class="fw-bold mb-1">ShuttleSlot Badminton Court Network</h3>
+        <p class="text-muted mb-0">Select a branch on the map (2 in Hanoi, 1 in Ho Chi Minh City) — Book instantly with or without an account!</p>
       </div>
       <div class="btn-group" role="group">
-        <button class="btn btn-outline-success active" data-city="ALL">Tất cả (3)</button>
-        <button class="btn btn-outline-success" data-city="Hà Nội">Hà Nội</button>
-        <button class="btn btn-outline-success" data-city="TP. Hồ Chí Minh">TP. Hồ Chí Minh</button>
+        <button class="btn btn-outline-success active" data-city="ALL">All (3)</button>
+        <button class="btn btn-outline-success" data-city="Hà Nội">Hanoi</button>
+        <button class="btn btn-outline-success" data-city="TP. Hồ Chí Minh">Ho Chi Minh City</button>
       </div>
     </div>
 
@@ -39,14 +45,14 @@
     <!-- Guest Quick Phone Lookup -->
     <div class="card border-0 shadow-sm">
       <div class="card-body">
-        <h5 class="fw-bold mb-2"><i class="bi bi-search text-success me-1"></i> Tra cứu đơn đặt nhanh (Không cần đăng nhập)</h5>
-        <p class="text-muted small mb-3">Nhập đúng Số điện thoại đã đặt sân để xem mã vé, hóa đơn hoặc hủy sân.</p>
+        <h5 class="fw-bold mb-2"><i class="bi bi-search text-success me-1"></i> Quick Booking Lookup (No Login Required)</h5>
+        <p class="text-muted small mb-3">Enter the phone number used during booking to view your ticket, invoice, or cancel a reservation.</p>
         <form id="quick-lookup-form" class="row g-2">
           <div class="col-md-8">
-            <input type="text" class="form-control" id="quick-phone" placeholder="Ví dụ: 0912345678 hoặc 0901000003" required>
+            <input type="text" class="form-control" id="quick-phone" placeholder="e.g. 0912345678 or 0901000003" required>
           </div>
           <div class="col-md-4">
-            <button type="submit" class="btn btn-emerald w-100"><i class="bi bi-arrow-right-circle"></i> Tra cứu đơn</button>
+            <button type="submit" class="btn btn-emerald w-100"><i class="bi bi-arrow-right-circle"></i> Look Up Bookings</button>
           </div>
         </form>
       </div>
@@ -75,6 +81,12 @@
     let allBranches = [];
     let markers = [];
 
+    function displayCity(city) {
+      if (city === 'Hà Nội') return 'Hanoi';
+      if (city === 'TP. Hồ Chí Minh') return 'Ho Chi Minh City';
+      return city;
+    }
+
     function renderBranches(cityFilter = 'ALL') {
       markers.forEach(m => map.removeLayer(m));
       markers = [];
@@ -90,8 +102,8 @@
         const marker = L.marker([b.Latitude, b.Longitude]).addTo(map).bindPopup(`
           <strong>${b.BranchName}</strong><br>
           <span class="small">${b.Address}</span><br>
-          <span class="small text-warning">★ ${b.AvgRating} (${b.ReviewCount} đánh giá)</span><br>
-          <a href="/booking.html?branch_id=${b.BranchID}" class="btn btn-sm btn-success mt-2 text-white">Xem lịch & Đặt sân</a>
+          <span class="small text-warning">★ ${b.AvgRating} (${b.ReviewCount} reviews)</span><br>
+          <a href="/booking.html?branch_id=${b.BranchID}" class="btn btn-sm btn-success mt-2 text-white">View Schedule &amp; Book</a>
         `);
         markers.push(marker);
 
@@ -101,21 +113,21 @@
           <div class="card-body p-3">
             <div class="d-flex justify-content-between align-items-start">
               <div>
-                <span class="badge bg-success-subtle text-success border border-success-subtle mb-1">${b.City}</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle mb-1">${displayCity(b.City)}</span>
                 <h6 class="fw-bold mb-1">${b.BranchName}</h6>
                 <div class="small text-muted"><i class="bi bi-geo-alt"></i> ${b.Address}</div>
                 <div class="small text-muted mt-1">
-                  <i class="bi bi-clock"></i> T2-T6: ${wk?.open_time || '06:00'}-${wk?.close_time || '22:00'} | T7-CN: ${we?.open_time || '05:00'}-${we?.close_time || '23:00'}
+                  <i class="bi bi-clock"></i> Mon–Fri: ${wk?.open_time || '06:00'}–${wk?.close_time || '22:00'} | Sat–Sun: ${we?.open_time || '05:00'}–${we?.close_time || '23:00'}
                 </div>
               </div>
               <div class="text-end">
                 <div class="fw-bold text-warning">★ ${b.AvgRating}</div>
-                <div class="small text-muted">${b.ActiveCourtCount} sân</div>
+                <div class="small text-muted">${b.ActiveCourtCount} courts</div>
               </div>
             </div>
             <div class="mt-2 d-flex gap-2">
-              <a href="/booking.html?branch_id=${b.BranchID}" class="btn btn-sm btn-emerald flex-grow-1">Đặt sân ngay</a>
-              <button class="btn btn-sm btn-outline-secondary focus-btn" data-lat="${b.Latitude}" data-lng="${b.Longitude}"><i class="bi bi-crosshair"></i></button>
+              <a href="/booking.html?branch_id=${b.BranchID}" class="btn btn-sm btn-emerald flex-grow-1">Book Now</a>
+              <button class="btn btn-sm btn-outline-secondary focus-btn" data-lat="${b.Latitude}" data-lng="${b.Longitude}" title="Center on map"><i class="bi bi-crosshair"></i></button>
             </div>
           </div>`;
         card.querySelector('.focus-btn').addEventListener('click', () => {
