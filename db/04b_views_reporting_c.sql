@@ -42,6 +42,7 @@ SELECT
     cu.CustomerID,
     cu.FullName,
     mt.TierName,
+    b.BranchID,
     b.BookingID,
     b.BookingCode,
     br.BranchName,
@@ -63,6 +64,7 @@ CREATE OR ALTER VIEW analytics.vw_LowStockAlert
 AS
 SELECT
     p.ProductID,
+    b.BranchID,
     b.BranchCode,
     b.BranchName,
     p.SKU,
@@ -79,7 +81,7 @@ WHERE p.IsDeleted = 0
   AND p.StockQuantity <= p.ReorderLevel;
 GO
 
--- View 4: Top Selling POS Products (excludes deleted products, cancelled/expired bookings & refunded invoices)
+-- View 4: Top Selling POS Products (realized revenue: Paid invoices & non-cancelled/expired bookings only)
 CREATE OR ALTER VIEW analytics.vw_TopSellingProducts
 AS
 SELECT
@@ -93,7 +95,7 @@ SELECT
     p.ItemKind,
     p.UnitPrice                                                    AS CurrentUnitPrice,
     p.StockQuantity,
-    COUNT(DISTINCT s.InvoiceItemID)                                AS SaleCount,
+    COUNT(s.InvoiceItemID)                                         AS SaleCount,
     COUNT(DISTINCT s.InvoiceID)                                    AS InvoiceCount,
     ISNULL(SUM(s.Quantity), 0)                                     AS TotalQuantitySold,
     CAST(COALESCE(SUM(s.LineTotal), 0) AS DECIMAL(14,0))           AS TotalRevenue,
@@ -113,7 +115,7 @@ LEFT JOIN (
     FROM pos.InvoiceProductItems AS pi
     INNER JOIN booking.Invoices AS i
         ON i.InvoiceID = pi.InvoiceID
-       AND i.PaymentStatus <> 'Refunded'
+       AND i.PaymentStatus = 'Paid'
     INNER JOIN booking.Bookings AS bk
         ON bk.BookingID = i.BookingID
        AND bk.Status NOT IN ('Cancelled', 'Expired')
@@ -134,7 +136,8 @@ GROUP BY
 HAVING ISNULL(SUM(s.Quantity), 0) > 0;
 GO
 
--- View 5: Voucher Effectiveness (LEFT JOIN keeps unused vouchers with 0; NULLIF prevents divide-by-zero)
+-- View 5: Voucher Effectiveness (realized usage on Paid, non-cancelled/expired bookings;
+-- LEFT JOIN keeps unused vouchers with 0; RecordedUsedCount retains raw Vouchers.UsedCount for audit)
 CREATE OR ALTER VIEW analytics.vw_VoucherEffectiveness
 AS
 SELECT
@@ -170,9 +173,9 @@ LEFT JOIN (
     INNER JOIN booking.Bookings AS bk
         ON bk.BookingID = u.BookingID
        AND bk.Status NOT IN ('Cancelled', 'Expired')
-    LEFT JOIN booking.Invoices AS i
+    INNER JOIN booking.Invoices AS i
         ON i.BookingID = bk.BookingID
-       AND i.PaymentStatus <> 'Refunded'
+       AND i.PaymentStatus = 'Paid'
 ) AS vu ON vu.VoucherID = v.VoucherID
 GROUP BY
     v.VoucherID,

@@ -1,4 +1,5 @@
 import { apiFetch } from './api.js';
+import { escapeHtml } from './utils.js';
 
 export function getUser() {
   try {
@@ -61,13 +62,15 @@ export async function renderNavbar(activePath = '') {
   }
 
   const displayName = user ? (user.FullName || user.full_name || user.username || '') : '';
+  const safeRole = escapeHtml(user?.role || '');
+  const safeDisplayName = escapeHtml(displayName);
   const rightHtml = user
     ? `
       ${notifHtml}
       <li class="nav-item d-flex align-items-center gap-2 flex-nowrap">
         ${user.role === 'Customer'
-          ? `<a href="/profile.html" class="badge bg-light text-dark border text-decoration-none text-truncate" style="max-width:210px" title="${user.role}: ${displayName}"><i class="bi bi-person-circle text-success me-1"></i>${displayName}</a>`
-          : `<span class="badge bg-light text-dark border text-truncate" style="max-width:210px" title="${user.role}: ${displayName}">${user.role}: ${displayName}</span>`}
+          ? `<a href="/profile.html" class="badge bg-light text-dark border text-decoration-none text-truncate" style="max-width:210px" title="${safeRole}: ${safeDisplayName}"><i class="bi bi-person-circle text-success me-1"></i>${safeDisplayName}</a>`
+          : `<span class="badge bg-light text-dark border text-truncate" style="max-width:210px" title="${safeRole}: ${safeDisplayName}">${safeRole}: ${safeDisplayName}</span>`}
         <button class="btn btn-sm btn-outline-light text-nowrap flex-shrink-0" id="ss-logout-btn">Sign Out</button>
       </li>`
     : `<li class="nav-item"><a class="btn btn-sm btn-emerald text-nowrap" href="/login.html"><i class="bi bi-person-circle"></i> Sign In / Demo</a></li>`;
@@ -113,8 +116,8 @@ export async function renderNavbar(activePath = '') {
       } else {
         list.innerHTML = data.notifications.map(n => `
           <div class="p-2 border-bottom ${n.IsRead ? '' : 'bg-light'}">
-            <div class="fw-semibold small">${n.Title}</div>
-            <div class="small text-muted">${n.Message}</div>
+            <div class="fw-semibold small">${escapeHtml(n.Title)}</div>
+            <div class="small text-muted">${escapeHtml(n.Message)}</div>
           </div>`).join('');
       }
     } catch { /* ignore */ }

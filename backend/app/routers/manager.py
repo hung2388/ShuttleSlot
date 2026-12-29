@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -147,6 +147,8 @@ def create_court(body: CreateCourtRequest, user: dict[str, Any] = Depends(requir
             },
         )
         return {"message": "Đã thêm sân mới thành công."}
+    except HTTPException:
+        raise
     except Exception as exc:
         raise_from_sql_error(exc)
 
@@ -161,6 +163,8 @@ def update_court(court_id: int, body: UpdateCourtRequest, user: dict[str, Any] =
         if body.status:
             execute_write("UPDATE org.Courts SET Status = :v WHERE CourtID = :id", {"v": body.status, "id": court_id})
         return {"message": "Đã cập nhật sân."}
+    except HTTPException:
+        raise
     except Exception as exc:
         raise_from_sql_error(exc)
 
@@ -183,6 +187,8 @@ def create_maintenance(body: CreateMaintenanceRequest, user: dict[str, Any] = De
             "conflicts": sets[1] if len(sets) > 1 else [],
             "replacement_courts": sets[2] if len(sets) > 2 else [],
         }
+    except HTTPException:
+        raise
     except Exception as exc:
         raise_from_sql_error(exc)
 
@@ -215,6 +221,12 @@ def update_pricing_rule(body: UpdatePricingRequest, user: dict[str, Any] = Depen
                 "UPDATE org.PricingRules SET PricePerSlot = ? WHERE PricingRuleID = ?",
                 (body.price_per_slot, body.pricing_rule_id),
             )
+            if cur.rowcount == 0:
+                cur.close()
+                raise HTTPException(
+                    status_code=404,
+                    detail={"error_code": "NOT_FOUND", "message": "Không tìm thấy quy tắc giá cần cập nhật."},
+                )
             cur.execute(
                 """
                 SELECT
@@ -255,19 +267,35 @@ def update_pricing_rule(body: UpdatePricingRequest, user: dict[str, Any] = Depen
             "pre_update_utc": before_utc,
             "sys_start_time": sys_start_time,
         }
+    except HTTPException:
+        raise
     except Exception as exc:
         raise_from_sql_error(exc)
 
 
 @router.get("/pricing/history")
 def get_pricing_temporal_history(
-    as_of: str = Query(..., description="UTC timestamp e.g. 2026-12-19T06:00:00"),
+    as_of: str = Query(..., description="UTC timestamp e.g. 2026-12-19T06:00:00 or 2026-12-19T06:00:00Z"),
     branch_id: int | None = Query(default=None),
     user: dict[str, Any] = Depends(require_roles("Manager")),
 ):
     """Queries SQL Server 2022/2025 Temporal Table using FOR SYSTEM_TIME AS OF!"""
+    raw_as_of = as_of.strip()
     try:
-        normalized_as_of = as_of.strip().replace(" ", "T")
+        parsed_dt = datetime.fromisoformat(raw_as_of.replace("Z", "+00:00"))
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error_code": "INVALID_TIMESTAMP",
+                "message": "Mốc thời gian as_of không hợp lệ. Vui lòng dùng định dạng ISO 8601 UTC (ví dụ: 2026-12-19T06:00:00 hoặc 2026-12-19T06:00:00Z).",
+            },
+        )
+    if parsed_dt.tzinfo is not None:
+        parsed_dt = parsed_dt.astimezone(timezone.utc).replace(tzinfo=None)
+    normalized_as_of = parsed_dt.isoformat(timespec="microseconds")
+
+    try:
         rows = query_all(
             """
             DECLARE @as_of_dt DATETIME2(7) = CAST(:as_of AS DATETIME2(7));
@@ -278,7 +306,9 @@ def get_pricing_temporal_history(
             """,
             {"as_of": normalized_as_of, "bid": branch_id},
         )
-        return {"as_of_utc": as_of, "count": len(rows), "pricing_rules": rows}
+        return {"as_of_utc": normalized_as_of, "count": len(rows), "pricing_rules": rows}
+    except HTTPException:
+        raise
     except Exception as exc:
         raise_from_sql_error(exc)
 
@@ -319,6 +349,8 @@ def create_product(body: UpsertProductRequest, user: dict[str, Any] = Depends(re
             },
         )
         return {"message": "Đã thêm sản phẩm POS."}
+    except HTTPException:
+        raise
     except Exception as exc:
         raise_from_sql_error(exc)
 
@@ -331,6 +363,8 @@ def update_product(product_id: int, body: UpdateStockRequest, user: dict[str, An
         if body.stock_quantity is not None:
             execute_write("UPDATE pos.Products SET StockQuantity = :s WHERE ProductID = :id", {"s": body.stock_quantity, "id": product_id})
         return {"message": "Đã cập nhật sản phẩm."}
+    except HTTPException:
+        raise
     except Exception as exc:
         raise_from_sql_error(exc)
 
@@ -360,6 +394,8 @@ def create_voucher(body: CreateVoucherRequest, user: dict[str, Any] = Depends(re
             },
         )
         return {"message": "Đã tạo mã Voucher mới."}
+    except HTTPException:
+        raise
     except Exception as exc:
         raise_from_sql_error(exc)
 
@@ -404,6 +440,8 @@ def manager_create_branch_staff(body: ManagerCreateStaffRequest, user: dict[str,
             {"bid": bid, "u": body.username.strip(), "ph": hash_password(body.password), "fn": body.full_name.strip()},
         )
         return {"message": "Đã tạo tài khoản Lễ tân (Staff) mới cho chi nhánh."}
+    except HTTPException:
+        raise
     except Exception as exc:
         raise_from_sql_error(exc)
 

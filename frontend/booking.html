@@ -589,7 +589,7 @@
         walletCard.classList.add('disabled');
         walletBadge.textContent = `Balance: ${formatVND(walletBal)} (insufficient)`;
         walletBadge.className = 'badge bg-danger-subtle text-danger border border-danger-subtle font-mono';
-        walletDesc.innerHTML = 'Please <a href="/profile.html" target="_blank">top up your wallet</a> or choose VietQR.';
+        walletDesc.innerHTML = 'Please <a href="/profile.html" target="_blank" rel="noopener noreferrer">top up your wallet</a> or choose VietQR.';
       } else {
         walletRadio.disabled = false;
         walletCard.classList.remove('disabled');
@@ -822,6 +822,11 @@
       const method = document.querySelector('input[name="chk-method"]:checked')?.value || 'BankTransfer';
       const paymentTerm = method === 'PayLater' ? 'PayLater' : 'Prepaid';
 
+      if (method === 'Wallet' && latestQuote && Number(latestQuote.wallet_balance || 0) < Number(latestQuote.final_amount || 0)) {
+        showErrorModal('Insufficient wallet balance for this booking. Please top up your wallet or choose VietQR.', { title: 'Insufficient Wallet Balance' });
+        return;
+      }
+
       const btn = document.getElementById('submit-booking-btn');
       const origHtml = btn.innerHTML;
       isSubmittingBooking = true;
@@ -850,10 +855,21 @@
           return;
         }
         if (method === 'Wallet') {
-          await apiFetch(`/api/bookings/${encodeURIComponent(bk.BookingID)}/confirm-payment`, {
-            method: 'POST',
-            body: JSON.stringify({ payment_method: 'Wallet' }),
-          });
+          try {
+            await apiFetch(`/api/bookings/${encodeURIComponent(bk.BookingID)}/confirm-payment`, {
+              method: 'POST',
+              body: JSON.stringify({ payment_method: 'Wallet' }),
+            });
+          } catch (payErr) {
+            pendingCreatedHold = false;
+            showErrorModal(payErr, {
+              title: `Booking ${bk.BookingCode} Created — Payment Failed`,
+              onReload: () => { checkoutModal.hide(); loadGrid(); },
+            });
+            checkoutModal.hide();
+            await loadGrid();
+            return;
+          }
           showToast(`Wallet payment successful! Booking code: ${bk.BookingCode}`);
           checkoutModal.hide();
           await loadGrid();
@@ -869,21 +885,45 @@
         document.getElementById('qr-final-amount').textContent = formatVND(bk.FinalAmount);
         document.getElementById('qr-lookup-link').href = `/my-bookings.html?phone=${encodeURIComponent(phone)}`;
 
+        const confirmPaidBtn = document.getElementById('confirm-paid-btn');
+        const countdownEl = document.getElementById('hold-countdown');
+        const holdAlertEl = countdownEl.closest('.alert');
+        confirmPaidBtn.disabled = false;
+        if (holdAlertEl) {
+          holdAlertEl.classList.remove('alert-danger');
+          holdAlertEl.classList.add('alert-warning');
+          holdAlertEl.innerHTML = 'Slots temporarily held! Time remaining: <strong class="font-mono" id="hold-countdown">15:00</strong>';
+        }
+
         let sec = 900;
         if (bk.HoldExpiresAt) {
-          const diff = Math.floor((new Date(bk.HoldExpiresAt).getTime() - Date.now()) / 1000);
+          const isoExp = String(bk.HoldExpiresAt).trim().replace(' ', 'T');
+          const diff = Math.floor((new Date(isoExp).getTime() - Date.now()) / 1000);
           if (Number.isFinite(diff) && diff > 0 && diff <= 1800) sec = diff;
         }
         const tick = () => {
+          const cd = document.getElementById('hold-countdown');
+          if (!cd) return;
           const m = String(Math.floor(sec / 60)).padStart(2, '0');
           const s = String(sec % 60).padStart(2, '0');
-          document.getElementById('hold-countdown').textContent = `${m}:${s}`;
+          cd.textContent = `${m}:${s}`;
         };
         tick();
         clearInterval(countdownTimer);
-        countdownTimer = setInterval(() => {
+        countdownTimer = setInterval(async () => {
           sec = Math.max(0, sec - 1);
           tick();
+          if (sec === 0) {
+            clearInterval(countdownTimer);
+            confirmPaidBtn.disabled = true;
+            if (holdAlertEl) {
+              holdAlertEl.classList.remove('alert-warning');
+              holdAlertEl.classList.add('alert-danger');
+              holdAlertEl.innerHTML = 'Hold expired! Please close this modal and reload the court grid to book again.';
+            }
+            pendingCreatedHold = false;
+            await loadGrid();
+          }
         }, 1000);
       } catch (err) {
         if (err.status === 409) {
@@ -951,15 +991,39 @@
       };
     }
 
+    function validateRecBody(body) {
+      if (!/^[0-9+]{9,15}$/.test(body.guest_phone)) {
+        return 'Contact phone must be 9–15 digits (optional leading +).';
+      }
+      if (!body.start_date || !body.end_date || body.end_date < body.start_date) {
+        return 'End date must be on or after start date.';
+      }
+      if (!Number.isInteger(body.start_slot_id) || !Number.isInteger(body.end_slot_id) ||
+          body.start_slot_id < 1 || body.end_slot_id > 36 || body.end_slot_id < body.start_slot_id) {
+        return 'Slot range is invalid (must be between 1 and 36, and End Slot >= Start Slot).';
+      }
+      const dows = body.days_of_week_csv.split(',').map(x => x.trim()).filter(Boolean);
+      if (!dows.length || !dows.every(d => /^[1-7]$/.test(d))) {
+        return 'Days of week must be comma-separated numbers from 1 (Mon) to 7 (Sun), e.g. 2,4,6.';
+      }
+      return null;
+    }
+
     document.getElementById('rec-preview-btn').addEventListener('click', async () => {
+      const body = getRecBody();
+      const recErr = validateRecBody(body);
+      if (recErr) {
+        showErrorModal(recErr, { title: 'Invalid Recurring Schedule' });
+        return;
+      }
       const btn = document.getElementById('rec-preview-btn');
       btn.disabled = true;
       try {
-        const res = await apiFetch('/api/recurring/preview', { method: 'POST', body: JSON.stringify(getRecBody()) });
+        const res = await apiFetch('/api/recurring/preview', { method: 'POST', body: JSON.stringify(body) });
         document.getElementById('rec-result-box').innerHTML = `
           <div class="alert alert-info small">
-            Total <strong>${res.total_dates}</strong> sessions: <span class="text-success fw-bold">${res.available_count} available</span>,
-            <span class="text-danger fw-bold">${res.conflict_count} conflicts (auto-skipped)</span> — <strong>5% off</strong>!
+            Total <strong>${Number(res.total_dates || 0)}</strong> sessions: <span class="text-success fw-bold">${Number(res.available_count || 0)} available</span>,
+            <span class="text-danger fw-bold">${Number(res.conflict_count || 0)} conflicts (auto-skipped)</span> — <strong>${Number(res.discount_percent || 5)}% off</strong>!
           </div>`;
       } catch (err) {
         showErrorModal(err, { title: 'Recurring Preview Failed' });
@@ -969,14 +1033,22 @@
     });
 
     document.getElementById('rec-create-btn').addEventListener('click', async () => {
+      const body = getRecBody();
+      const recErr = validateRecBody(body);
+      if (recErr) {
+        showErrorModal(recErr, { title: 'Invalid Recurring Schedule' });
+        return;
+      }
       const btn = document.getElementById('rec-create-btn');
       btn.disabled = true;
       try {
-        const res = await apiFetch('/api/recurring', { method: 'POST', body: JSON.stringify(getRecBody()) });
-        showToast(`Created recurring plan ${res.summary.PlanCode}: ${res.summary.CreatedCount} sessions booked, ${res.summary.SkippedCount} conflicts skipped!`);
+        const res = await apiFetch('/api/recurring', { method: 'POST', body: JSON.stringify(body) });
+        const created = Number(res.summary.CreatedCount || 0);
+        const skipped = Number(res.summary.SkippedCount || 0);
+        showToast(`Created recurring plan ${res.summary.PlanCode}: ${created} sessions booked, ${skipped} skipped!`);
         document.getElementById('rec-result-box').innerHTML = `
           <div class="alert alert-success small">
-            Plan <strong>${escapeHtml(res.summary.PlanCode)}</strong> — Booked: <strong>${res.summary.CreatedCount}</strong> sessions | Total (5% off): <strong>${formatVND(res.summary.TotalFinalAmount)}</strong>
+            Plan <strong>${escapeHtml(res.summary.PlanCode)}</strong> — Booked: <strong>${created}</strong> | Skipped: <strong>${skipped}</strong> | Total (${Number(res.summary.DiscountPercent || 5)}% off): <strong>${formatVND(res.summary.TotalFinalAmount)}</strong>
           </div>`;
       } catch (err) {
         showErrorModal(err, { title: 'Failed to Create Recurring Plan' });

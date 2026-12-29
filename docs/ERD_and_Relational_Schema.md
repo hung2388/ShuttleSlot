@@ -514,10 +514,10 @@ erDiagram
 | 4 | `analytics.vw_PeakHourStats` | `04_views.sql` | Standard View | Mật độ & doanh thu theo `TimeBand` / `SlotID` |
 | 5 | `analytics.vw_BranchRatings` | `04_views.sql` | Standard View | Điểm trung bình sao & lượt đánh giá trên bản đồ Leaflet |
 | 6 | `analytics.vw_BranchCourtCatalog` | `04b_views_reporting_c.sql` | Reporting View (C) | Danh mục sân active kèm `STRING_AGG` tiện ích |
-| 7 | `analytics.vw_CustomerBookingHistory` | `04b_views_reporting_c.sql` | Reporting View (C) | Lịch sử đặt sân khách hàng (PII — chặn `Admin`) |
-| 8 | `analytics.vw_LowStockAlert` | `04b_views_reporting_c.sql` | Reporting View (C) | Cảnh báo tồn kho POS `StockQuantity <= ReorderLevel` |
-| 9 | `analytics.vw_TopSellingProducts` | `04b_views_reporting_c.sql` | Reporting View (C) | Thống kê sản phẩm POS bán chạy (`GROUP BY` + `HAVING`, `ISNULL`/`COALESCE`, bỏ đơn hủy/hết hạn/hoàn tiền) |
-| 10 | `analytics.vw_VoucherEffectiveness` | `04b_views_reporting_c.sql` | Reporting View (C) | Hiệu quả voucher (`LEFT JOIN` hiện cả mã 0 lượt dùng, `NULLIF` chống chia cho 0) |
+| 7 | `analytics.vw_CustomerBookingHistory` | `04b_views_reporting_c.sql` | Reporting View (C) | Lịch sử đặt sân khách hàng (kèm `BranchID` để lọc chi nhánh; PII — chặn `Admin`) |
+| 8 | `analytics.vw_LowStockAlert` | `04b_views_reporting_c.sql` | Reporting View (C) | Cảnh báo tồn kho POS `StockQuantity <= ReorderLevel` (kèm `BranchID`) |
+| 9 | `analytics.vw_TopSellingProducts` | `04b_views_reporting_c.sql` | Reporting View (C) | Thống kê sản phẩm POS bán chạy (`GROUP BY` + `HAVING`, `ISNULL`/`COALESCE`, chỉ tính hóa đơn `Paid` & đơn chưa hủy/hết hạn) |
+| 10 | `analytics.vw_VoucherEffectiveness` | `04b_views_reporting_c.sql` | Reporting View (C) | Hiệu quả voucher (`LEFT JOIN` hiện cả mã 0 lượt dùng, `NULLIF` chống chia cho 0; doanh thu/giảm giá tính trên hóa đơn `Paid`, giữ `RecordedUsedCount` để đối chiếu) |
 
 ### 4.4 Non-Clustered, Filtered & Covering Indexes (`db/02_constraints_and_indexes.sql` + `db/04_views.sql`)
 

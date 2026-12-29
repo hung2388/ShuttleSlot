@@ -151,10 +151,6 @@ INNER JOIN org.Branches AS br ON br.BranchID = b.BranchID
 INNER JOIN booking.Invoices AS i ON i.BookingID = b.BookingID
 LEFT JOIN customer.Customers AS cu ON cu.CustomerID = b.CustomerID
 LEFT JOIN customer.MembershipTiers AS mt ON mt.TierID = cu.TierID
-LEFT JOIN (
-    SELECT DISTINCT InvoiceID
-    FROM pos.InvoiceProductItems
-) AS posInv ON posInv.InvoiceID = i.InvoiceID
 WHERE b.Status NOT IN ('Cancelled', 'Expired')
   AND i.PaymentStatus = 'Paid'
 GROUP BY br.BranchCode, br.BranchName, ISNULL(mt.TierName, 'WalkInGuest')
@@ -181,6 +177,7 @@ SELECT
         ORDER BY v.InvoiceDate
         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
     ) AS CumulativeBranchRevenue,
+    -- Average of the 3 most recent records that have paid invoices (not zero-filled calendar days)
     CAST(
         AVG(v.TotalNetRevenue) OVER (
             PARTITION BY v.BranchID
@@ -293,7 +290,7 @@ GO
     WHERE c.IsDeleted = 0 AND c.Status = 'Active'
 ),
 BookedLast30Days AS (
-    SELECT DISTINCT bs.CourtID
+    SELECT bs.CourtID
     FROM booking.BookingSlots AS bs
     INNER JOIN booking.Bookings AS b ON b.BookingID = bs.BookingID
     WHERE bs.SlotStatus IN ('Held', 'Booked')
@@ -301,7 +298,7 @@ BookedLast30Days AS (
       AND bs.PlayDate >= DATEADD(DAY, -30, CAST(SYSDATETIME() AS DATE))
 ),
 PeakAndReviewedCourts AS (
-    SELECT DISTINCT bs.CourtID
+    SELECT bs.CourtID
     FROM booking.BookingSlots AS bs
     INNER JOIN org.TimeSlots AS ts ON ts.SlotID = bs.SlotID
     WHERE bs.SlotStatus = 'Booked'
@@ -309,7 +306,7 @@ PeakAndReviewedCourts AS (
 
     INTERSECT
 
-    SELECT DISTINCT r.CourtID
+    SELECT r.CourtID
     FROM customer.Reviews AS r
 ),
 CourtSegments AS (

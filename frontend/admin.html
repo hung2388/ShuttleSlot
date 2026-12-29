@@ -665,14 +665,24 @@
       try {
         const kw = document.getElementById('sqli-input').value;
         const res = await apiFetch(`/api/demo/sqli-compare?keyword=${encodeURIComponent(kw)}`);
+        const vuln = res.vulnerable || {};
+        const safe = res.parameterized || {};
+        const vulnRows = Array.isArray(vuln.rows) ? vuln.rows.slice(0, 5) : [];
+        const vulnDetailHtml = vuln.error
+          ? `<div class="small text-danger mt-1 font-mono text-break">SQL Error: ${escapeHtml(vuln.error)}</div>`
+          : (vulnRows.length
+              ? `<div class="small text-muted mt-1">Sample rows returned (max 5):</div>
+                 <ul class="small font-mono mb-0 ps-3">${vulnRows.map(r => `<li>${escapeHtml(JSON.stringify(r))}</li>`).join('')}</ul>`
+              : '');
         document.getElementById('sqli-output').innerHTML = `
           <div class="p-2 mb-2 rounded bg-danger-subtle border border-danger-subtle">
-            <strong>❌ Vulnerable (String Concatenation):</strong> Exposed <strong>${res.vulnerable.row_count}</strong> court row(s)!<br>
-            <code class="small text-break">${escapeHtml(res.vulnerable.sql)}</code>
+            <strong>❌ Vulnerable (String Concatenation):</strong> ${vuln.error ? 'Execution error!' : `Exposed <strong>${Number(vuln.row_count || 0)}</strong> row(s)!`}<br>
+            <code class="small text-break">${escapeHtml(vuln.sql)}</code>
+            ${vulnDetailHtml}
           </div>
           <div class="p-2 rounded bg-success-subtle border border-success-subtle">
-            <strong>✅ Parameterized Query (System Standard):</strong> Returned <strong>${res.parameterized.row_count}</strong> court row(s) (Completely Safe!)<br>
-            <code class="small text-break">${escapeHtml(res.parameterized.sql)}</code>
+            <strong>✅ Parameterized Query (System Standard):</strong> Returned <strong>${Number(safe.row_count || 0)}</strong> row(s) (Completely Safe!)<br>
+            <code class="small text-break">${escapeHtml(safe.sql)}</code>
           </div>`;
       } catch (err) {
         showErrorModal(err);
@@ -1015,8 +1025,8 @@
             city: document.getElementById('b-city').value,
             address: addr || name,
             phone,
-            latitude: Number(document.getElementById('b-lat').value || 21.0285),
-            longitude: Number(document.getElementById('b-lng').value || 105.8542),
+            latitude: Number(document.getElementById('b-lat').value || (document.getElementById('b-city').value === 'TP. Hồ Chí Minh' ? 10.7769 : 21.0285)),
+            longitude: Number(document.getElementById('b-lng').value || (document.getElementById('b-city').value === 'TP. Hồ Chí Minh' ? 106.7009 : 105.8542)),
           }),
         });
         codeEl.value = '';

@@ -877,7 +877,7 @@
           const cname = btn.dataset.name;
           openConfirmModal(
             'Confirm Court Soft Delete',
-            `Are you sure you want to soft-delete <strong>${cname} (#${cid})</strong>? This sets <code>IsDeleted = 1, Status = 'Inactive'</code> while preserving all past bookings and invoices.`,
+            `Are you sure you want to soft-delete <strong>${escapeHtml(cname)} (#${escapeHtml(cid)})</strong>? This sets <code>IsDeleted = 1, Status = 'Inactive'</code> while preserving all past bookings and invoices.`,
             async () => {
               try {
                 await apiFetch(`/api/manager/courts/${cid}`, { method: 'DELETE' });
@@ -1437,9 +1437,10 @@
       const vt = toEl.value;
       const maxu = Number(maxuEl.value);
 
+      const discountType = document.getElementById('v-type').value;
       let err = false;
       if (code.length < 3 || code.length > 30) { setInvalid(codeEl, true); err = true; } else setInvalid(codeEl, false);
-      if (!val || val <= 0) { setInvalid(valEl, true); err = true; } else setInvalid(valEl, false);
+      if (!val || val <= 0 || (discountType === 'Percent' && val > 100)) { setInvalid(valEl, true); err = true; } else setInvalid(valEl, false);
       if (!vf) { setInvalid(fromEl, true); err = true; } else setInvalid(fromEl, false);
       if (!vt || (vf && vt < vf)) { setInvalid(toEl, true); err = true; } else setInvalid(toEl, false);
       if (!maxu || maxu <= 0) { setInvalid(maxuEl, true); err = true; } else setInvalid(maxuEl, false);

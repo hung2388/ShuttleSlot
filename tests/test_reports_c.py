@@ -234,6 +234,49 @@ def test_demo_concurrency_10_bots_distinct_spids_with_cleanup():
             cleanup_booking(winner_booking_id)
 
 
+def test_reports_c_staff_branch_scoping_and_temporal_timestamp_validation():
+    staff_hdr = auth_headers(login_token("staff_hn1"))  # BranchID = 1
+    mgr_hdr = auth_headers(login_token("manager_hn1"))
+
+    # Staff cannot request another branch's reports
+    for path in (
+        "/api/reports/customer-booking-history",
+        "/api/reports/low-stock",
+        "/api/reports/top-products",
+    ):
+        res_other = client.get(path, params={"branch_id": 2}, headers=staff_hdr)
+        assert res_other.status_code == 403, f"Expected 403 on {path} for branch 2, got {res_other.status_code}"
+
+        res_own = client.get(path, headers=staff_hdr)
+        assert res_own.status_code == 200, res_own.text
+        for item in res_own.json()["items"]:
+            assert item["BranchID"] == 1, f"Cross-branch leak on {path}: {item}"
+
+    # Temporal AS OF accepts ISO Z suffix and returns 400 on malformed timestamp
+    res_z = client.get(
+        "/api/manager/pricing/history",
+        params={"as_of": "2026-12-28T00:00:00Z", "branch_id": 1},
+        headers=mgr_hdr,
+    )
+    assert res_z.status_code == 200, res_z.text
+
+    res_bad_ts = client.get(
+        "/api/manager/pricing/history",
+        params={"as_of": "not-a-timestamp", "branch_id": 1},
+        headers=mgr_hdr,
+    )
+    assert res_bad_ts.status_code == 400, res_bad_ts.text
+    assert res_bad_ts.json()["detail"]["error_code"] == "INVALID_TIMESTAMP"
+
+    # Non-existent PricingRuleID must return 404 instead of 200/500
+    res_missing_price = client.put(
+        "/api/manager/pricing",
+        json={"pricing_rule_id": 999999, "price_per_slot": 50000},
+        headers=mgr_hdr,
+    )
+    assert res_missing_price.status_code == 404, res_missing_price.text
+
+
 def test_member_c_extra_pages_serve_cleanly():
     for path, marker in [
         ("/about.html", "ss-navbar"),
